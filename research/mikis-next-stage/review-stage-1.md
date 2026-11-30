@@ -1,0 +1,3 @@
+# Stage 1. Independent review
+
+Read items.json in the supplied order. Each reader fills in their own CSV. Use only the supplied passages. Duplicate the row for each factual assertion. Record whether the passages suffice, cite an exact span, and mark whether the assertion is supported, contradicted or uncertain. Use register_notes to record speaker attribution and register, especially when an answer quotes a literary narrator. Record OCR ambiguity and justified uncertainty in rationale. Leave core_facts_covered and correct_boundary for stage 2. Return the completed form to the coordinator before opening stage 2.
