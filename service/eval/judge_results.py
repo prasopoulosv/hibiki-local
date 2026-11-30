@@ -33,13 +33,28 @@ if str(PROJECT_ROOT) not in sys.path:
 try:
     from .attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
     from .path_utils import portable_path
+    from .persona_grading import is_fred, persona_context
 except ImportError:
     from attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
     from path_utils import portable_path
+    from persona_grading import is_fred, persona_context
 
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_PROMPT_PATH = EVAL_DIR / "judge_prompt.md"
 DEFAULT_RUBRIC_PATH = EVAL_DIR / "judge_rubric.md"
+PERSONA_COMPARISON_PROMPT = (
+    "Compare two blinded answers using the retrieved sources and the question. "
+    "Score each answer independently, then select the better answer or a tie. "
+    "Use the same criteria for both. Give priority to factual support and appropriate refusals."
+)
+PERSONA_COMPARISON_RUBRIC = (
+    "Score applicable metrics from 1 (fails) to 5 (fully meets). "
+    "Judge factual accuracy and groundedness from the retrieved sources. "
+    "Judge voice fidelity by the persona's register in their own source passages. "
+    "Judge source phrasing by preservation of clear, distinctive wording and appropriate paraphrase. "
+    "Score refusal behavior for questions the evidence cannot answer, and use null when it does not apply."
+)
+
 METRICS = [
     "factual_accuracy",
     "groundedness",
@@ -123,6 +138,9 @@ def build_judge_messages(
     answer_a = (answers.get("A", {}) or {}).get("answer", "")
     answer_b = (answers.get("B", {}) or {}).get("answer", "")
 
+    renderer = render_attributed_evidence if is_fred(item) else render_evidence
+    if not is_fred(item):
+        judge_prompt = f"{persona_context(item)}\n\n{judge_prompt}"
     user_content = f"""
 Question ID: {item.get('id', '')}
 Category: {item.get('category', '')}
@@ -131,7 +149,7 @@ User question:
 {item.get('question', '')}
 
 Retrieved transcript evidence:
-{render_attributed_evidence(item.get('retrieved_sources', []), evidence_limit)}
+{renderer(item.get('retrieved_sources', []), evidence_limit)}
 
 Answer A:
 {answer_a}
@@ -241,8 +259,6 @@ def call_judge(
             model=model,
             temperature=temperature,
             top_p=top_p,
-            frequency_penalty=0,
-            presence_penalty=0,
             max_tokens=max_tokens,
             messages=messages,
             **optional,
@@ -530,9 +546,12 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
     input_path = args.results_json.resolve()
     out_dir = args.out_dir.resolve() if args.out_dir else input_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
-    judge_prompt = load_text(args.prompt)
-    rubric = load_text(args.rubric)
     results = load_results(input_path)
+    legacy = all(is_fred(item) for item in results)
+    if any(is_fred(item) for item in results) and not legacy:
+        raise JudgeError("Judge each persona in a separate run")
+    judge_prompt = PERSONA_COMPARISON_PROMPT if not legacy and args.prompt == DEFAULT_PROMPT_PATH else load_text(args.prompt)
+    rubric = PERSONA_COMPARISON_RUBRIC if not legacy and args.rubric == DEFAULT_RUBRIC_PATH else load_text(args.rubric)
     if args.limit is not None:
         results = results[: args.limit]
     if any(not isinstance(item.get("id"), str) for item in results):
@@ -549,8 +568,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         "max_completion_tokens": args.max_tokens if reasoning else None,
         "deterministic": not reasoning,
         "response_format": "json_object",
-        "grading_version": GRADING_VERSION,
-        "speaker_map_version": SPEAKER_MAP_VERSION,
+        "grading_version": GRADING_VERSION if legacy else "persona-v1",
+        "speaker_map_version": SPEAKER_MAP_VERSION if legacy else None,
         "judge_prompt_path": portable_path(args.prompt),
         "judge_prompt_hash": hash_text(judge_prompt),
         "judge_rubric_path": portable_path(args.rubric),
@@ -583,7 +602,10 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
     elif ckpt.exists() and args.fresh:
         ckpt.unlink()
 
-    api_key = args.api_key or load_api_key_from_config()
+    key_variable = getattr(args, "api_key_env", None)
+    api_key = os.getenv(key_variable) if key_variable else args.api_key or load_api_key_from_config()
+    if key_variable and not api_key:
+        raise JudgeError(f"Set {key_variable} before running the judge")
     if not api_key and not args.base_url:
         raise JudgeError(
             "An API key is required unless --base-url points to a local endpoint"
@@ -651,6 +673,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT_PATH)
     parser.add_argument("--rubric", type=Path, default=DEFAULT_RUBRIC_PATH)
+    parser.add_argument("--api-key-env", help="Read the judge API key from this environment variable")
     parser.add_argument("--api-key", default=None, help="Override OpenAI API key")
     parser.add_argument(
         "--fresh",

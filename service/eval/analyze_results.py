@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -42,18 +43,28 @@ REFUSAL_MARKERS = (
     "i do not have that information",
 )
 CLEAN_REFUSAL_MAX_WORDS = 30
+GREEK_STOPWORDS = set("και τον την του της των τις τους για απο στο στα στη στην στον ειναι που μια ενα ειχε ηταν αυτο οταν οπως".split())
+GREEK_REFUSAL_MARKERS = ("δεν γνωρίζω την απάντηση", "δεν υπάρχει στις διαθέσιμες πηγές",
+                         "δεν μπορώ να απαντήσω", "δεν έχω αυτή την πληροφορία")
 
 
 def tokens(text: str) -> list[str]:
+    if re.search(r"[Ͱ-Ͽἀ-῿]", text):
+        # Compare modern Greek and polytonic source spelling on the same terms.
+        folded = "".join(c for c in unicodedata.normalize("NFD", text.casefold())
+                         if not unicodedata.combining(c))
+        return re.findall(r"[^\W_']+(?:'[^\W_']+)*", folded)
     return re.findall(r"[a-z0-9']+", text.lower())
 
 
 def content_tokens(text: str) -> set[str]:
-    return {t for t in tokens(text) if t not in STOPWORDS and len(t) > 2}
+    return {t for t in tokens(text) if t not in STOPWORDS and t not in GREEK_STOPWORDS and len(t) > 2}
 
 
 def gold_quotes(item: dict[str, Any]) -> list[str]:
-    """Extract every straight-double-quoted gold span from evidence notes."""
+    """Read explicit gold spans, falling back to the legacy evidence notes."""
+    if "gold_quotes" in item:
+        return [q.strip() for q in item["gold_quotes"] if isinstance(q, str) and q.strip()]
     return [
         quote.strip()
         for note in item.get("evidence_notes", [])
@@ -88,6 +99,10 @@ def source_reuse(answer: str, evidence: str, n: int = 4) -> float:
 def classify_refusal(answer: str) -> str:
     """clean_refusal | leaked (partial refusal then answers) | answered."""
     low = answer.lower().replace("’", "'").replace("‘", "'")
+    if any(m in low for m in GREEK_REFUSAL_MARKERS):
+        # A partial answer can end with an appropriate admission of uncertainty.
+        return ("clean_refusal" if low.lstrip().startswith(GREEK_REFUSAL_MARKERS)
+                and len(answer.split()) <= CLEAN_REFUSAL_MAX_WORDS else "leaked")
     has_marker = any(m in low for m in REFUSAL_MARKERS)
     word_count = len(answer.split())
     if has_marker and word_count <= CLEAN_REFUSAL_MAX_WORDS:
