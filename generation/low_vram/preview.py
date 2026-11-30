@@ -40,12 +40,15 @@ def _voice(text: str, language: str, reference: Path, work: Path) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     if not (root / "installed.json").is_file():
         subprocess.run([sys.executable, str(voice), "--download", str(root)], check=True)
+    short_reference = work / "voice-reference.wav"
+    subprocess.run(_ffmpeg("-i", str(reference), "-t", "6", "-vn", "-c:a", "pcm_s16le", str(short_reference)),
+                   check=True)
     job = work / "speech.json"
     job.write_text(json.dumps({"response": {"answer": text}}, ensure_ascii=False), encoding="utf-8")
     output = work / "speech.wav"
     subprocess.run(
-        [sys.executable, str(voice), "--job-data", str(job), "--reference-audio", str(reference),
-         "--output", str(output), "--language", language],
+        [sys.executable, str(voice), "--job-data", str(job), "--reference-audio", str(short_reference),
+         "--output", str(output), "--language", language, "--num-step", "8"],
         env={**os.environ, "OMNIVOICE_ROOT": str(root), "CUDA_VISIBLE_DEVICES": "",
              "HIBIKI_GPU_BACKEND": "directml"},
         check=True,
