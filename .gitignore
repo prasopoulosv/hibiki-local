@@ -12,3 +12,6 @@ tools-local/
 # service/db_initializations/gallery_db/processed_data/download_images.py, not shipped.
 /service/db_initializations/gallery_db/processed_data/images/
 /service/db_initializations/gallery_db/processed_data/image_download_failures.json
+
+# Local SQLite files reconstructed from portable index parts.
+/service/data/*/docs_db/collection/*/storage.sqlite

@@ -8,6 +8,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import globals
 from utils.embedding_utils import count_tokens, get_embedding
 import json
+from db_schemas.index_parts import restore_collection_indexes
 
 # Get client and ensure DB path exists
 def get_client_for_persona(persona: str):
@@ -29,6 +30,7 @@ def get_client_for_persona(persona: str):
     if not os.path.exists(path):
         raise FileNotFoundError(f"Database directory not found at: {path}")
     
+    restore_collection_indexes(path)
     return QdrantClient(path=path)
 
 # Get client and create DB path if it doesn't exist
@@ -40,6 +42,7 @@ def get_or_create_client_for_persona(persona: str):
     
     # Create all directories if they don't exist
     os.makedirs(path, exist_ok=True)
+    restore_collection_indexes(path)
     return QdrantClient(path=path)
 
 # Create collection if not exists

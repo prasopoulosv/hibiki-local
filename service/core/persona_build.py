@@ -85,10 +85,12 @@ def evaluation(persona: str) -> None:
 
 def validate(persona: str) -> None:
     from qdrant_client import QdrantClient
+    from db_schemas.index_parts import restore_collection_indexes
     from core.prompt_store import validate_prompt_placeholders
     folder = personas.data_dir(persona)
     validate_prompt_placeholders((folder / "persona_prompt.txt").read_text(encoding="utf-8"), persona)
     for db in ("docs_db", "gallery_db", "service_db"):
+        restore_collection_indexes(folder / db)
         with closing(QdrantClient(path=str(folder / db))) as client:
             if not client.collection_exists("1"):
                 raise ValueError(f"Missing {db} collection")
