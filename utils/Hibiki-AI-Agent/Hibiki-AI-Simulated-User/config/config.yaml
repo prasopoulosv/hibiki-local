@@ -1,0 +1,22 @@
+service_api:
+  url: 'http://localhost:8000/api/chat/'
+
+  # Model
+model:
+  name: "gpt-5.6-luna"
+  reasoning: true # reasoning models take no temperature; max_tokens covers thinking plus the reply
+  temperature: 0.7 # add randomness for question generating (non-reasoning models only)
+  max_tokens: 16000 # tokens
+  api_key: null
+  api_key_ENV_var: OPENAI_API_KEY
+
+agent:
+  threshold: 7   # 0.7 = 7 out of 10 questions
+  batch_size:  10
+  window_size: 10
+  time: 600  # "couple of minutes" -> 5 minutes; change as needed
+  time_out: 60
+  placeholder: "Appreciate your question! I’m working on a response right now—give me a moment and try again soon."
+
+persona_setup:
+  persona_name: "fred_hirasuna"

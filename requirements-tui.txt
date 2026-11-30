@@ -1,0 +1,2 @@
+# Optional terminal dashboard; bootstrap and --plain do not require it.
+textual==8.2.0

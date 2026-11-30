@@ -1,0 +1,66 @@
+.context-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background-color: var(--surface);
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  color: var(--text);
+  text-align: left;
+  container-type: inline-size;
+}
+
+.context-photos {
+  margin-bottom: 14px;
+}
+
+.context-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+
+.context-about {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 10px;
+}
+
+.context-note {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+
+.context-sources {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.context-sources li + li {
+  margin-top: 4px;
+}
+
+.context-credit {
+  /* Credits and citations are often long web addresses: break them, don't overflow. */
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Photos sit at the top of the panel, sized to it rather than to a fixed box. */
+.context-panel .image-container {
+  max-width: 100%;
+  padding: 0;
+}
+
+.context-panel .img-populator {
+  aspect-ratio: auto;
+  height: clamp(160px, 26vh, 320px);
+}

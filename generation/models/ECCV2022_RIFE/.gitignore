@@ -1,0 +1,14 @@
+*.pyc
+*.py~
+*.py#
+
+*.pkl
+output/img0.png
+train_log/__init__.py
+*.mp4
+
+test/
+.idea/
+*.npz
+
+*.zip

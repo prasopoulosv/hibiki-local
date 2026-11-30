@@ -1,0 +1,136 @@
+/* A small number after the persona's own words, in the answer's own color. */
+.ref-number {
+  border: 0;
+  background: none;
+  padding: 0 1px;
+  margin-left: 1px;
+  color: inherit;
+  font: inherit;
+  /* <sup> has no line height (Bootstrap), which would leave nothing to tap. */
+  line-height: 1.2;
+  font-weight: 600;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.ref-number:hover,
+.ref-number[aria-expanded="true"] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ref-number:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+.passage-popup {
+  margin-top: 8px;
+  max-width: min(92%, 640px);
+  padding: 10px 14px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.passage-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.passage-close {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.passage-scroll {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.passage-text {
+  margin: 0;
+}
+
+/* The words the answer repeats: underlined, not colored. */
+.passage-text u {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.passage-popup cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 12px;
+  color: var(--text-muted);
+  /* Citations are often long web addresses: break them, don't overflow. */
+  overflow-wrap: anywhere;
+}
+
+.passage-item + .passage-item {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.passage-more {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #dc3545;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Phones: the passage slides up from the bottom of the screen. */
+@media (max-width: 575.98px) {
+  .passage-popup {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1050;
+    max-width: none;
+    max-height: 65dvh;
+    margin: 0;
+    overflow-y: auto;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.18);
+    animation: passage-up 0.18s ease-out;
+  }
+
+  .passage-scroll {
+    max-height: none;
+  }
+}
+
+@keyframes passage-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passage-popup {
+    animation: none;
+  }
+}

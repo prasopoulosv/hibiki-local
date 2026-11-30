@@ -1,0 +1,17 @@
+[project]
+name = "hibiki-ai-utils"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "sentence-transformers",
+    "nltk",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scikit-learn",
+    "PyPDF2",
+    "openai",
+    "requests",
+    "pydantic",
+    "tqdm",
+]

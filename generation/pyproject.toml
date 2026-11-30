@@ -1,0 +1,70 @@
+[project]
+name = "hibiki-ai-generation"
+version = "0.1.0"
+license = "Apache-2.0"
+requires-python = ">= 3.10"
+
+dependencies = [
+    # API
+    "fastapi",
+    "pydantic",
+    "uvicorn",
+    "requests",
+    "python-multipart",
+
+    # Database
+    "SQLAlchemy",
+
+    # ML / Deep Learning
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    "torchaudio==2.5.1",
+    "numpy>=1.22,<2",
+    "scipy",
+    "sentence-transformers",
+    "transformers==4.48.0",
+    "accelerate",
+    "diffusers",
+    "einops",
+
+    # Video / Image Processing
+    "opencv-contrib-python",
+    "Pillow",
+    "imageio",
+    "imageio-ffmpeg",
+    "ffmpeg-python==0.2.0",
+    "moviepy<2",
+    "sk-video",
+    "scikit-image",
+    "decord",
+    "face-alignment",
+    "mediapipe",
+    "lpips",
+
+    # Audio
+    "librosa",
+    "soundfile",
+    "sounddevice",
+
+    # Utilities
+    "PyYAML",
+    "omegaconf",
+    "tqdm",
+    "huggingface-hub",
+    "gdown",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu121"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+[tool.uv]
+override-dependencies = [
+    "numpy>=1.22,<2",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
+torchaudio = { index = "pytorch-cu121" }

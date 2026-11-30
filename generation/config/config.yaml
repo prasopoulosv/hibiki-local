@@ -1,0 +1,50 @@
+gpu:
+  max_jobs_per_gpu: 1
+  cuda_visible: true
+
+service_db:
+  service_db_similarity_threshold: 0.7 #Threshold for checking duplicate jobs
+
+job_queue:
+  waiting_time: 5 # seconds
+
+service_generation_api:
+  url: "http://127.0.0.1:8000/upload-service-entry/"
+  second_url: "http://127.0.0.1:8000/exists-similar-entry/"
+
+
+api:
+  host: "localhost"
+  port: 8002
+
+persona_setup:
+  persona_name: "placeholder"
+
+smmm:
+  enable_cartoonization: true # apply the cartoonization filter to generated video
+  enable_watermark: true # burn in the Hibiki-AI watermark, independent of cartoonization
+
+debug:
+  enabled: false
+
+  # These control pipeline stages
+  stages:
+    text_to_audio: true
+    audio_to_video: true
+    transition_and_finalize: true
+  #When debugging do not send completed jobs to service_db.  
+  #Haven't thought about how to actually handle this if set to true while debugging... In any case, its false here. 
+  send_to_service_db: false  
+  # Preserve debug job folders and database rows after completion.
+  preserve_artifacts: true
+  # By default in debugging duplicate/similar checks are not bypassed. 
+  # I don't have a good reason to bypass them but testing may reveal a need.
+  bypass_duplicate_check: false
+
+  #If skipping stages we need fallback simulated output for that stage
+  fallbacks:
+    audio: "debug_fixtures/fallback_audio.wav"
+    video: "debug_fixtures/fallback_video.mp4"
+    final_video: "debug_fixtures/fallback_final_video.mp4"
+
+

@@ -1,0 +1,780 @@
+{
+  "_meta": {
+    "description": "Held-out Fred Hirasuna eval set. Written after the questions_v2 threshold/top-k settings were fixed, so it is used only to check that those settings generalize; questions_v2 is the training set. Category mix is additive against questions_v2: every category has at least as many questions as v2's ten, with extra partial and out_of_scope items. 'expected' states the canonical transcript-supported answer; 'evidence_notes' quote Fred's actual words. Ground truth = what Fred said in the transcript, not paraphrase.",
+    "source": "Qdrant docs_db collection '1' (fred_hirasuna), 273 chunks / ~16.6k words",
+    "grounded_on": "2026-09-20",
+    "held_out": true,
+    "relation_to_v2": "additive: v2 has 10 per category (70 total); this set has 10 direct, 10 detail, 10 reflective, 10 voice_sensitive, 16 partial, 15 out_of_scope, 10 ethics (81 total)"
+  },
+  "direct": [
+    {
+      "id": "direct_101",
+      "question": "Who names the new berry varieties, and how did one of them end up with a Japanese name?",
+      "expected": "It was given a Japanese name suggested to the breeders; the varieties were developed and named by Dr. Royce Bringhurst at UC Davis and Victor Voth.",
+      "evidence_notes": [
+        "\"They just gave it a Japanese name, and someone must have suggested Aiko to them\"",
+        "\"these varieties are developed by two people, Dr. Royce Bringhurst, who is the head of the Department of Pomology at the University of California at Davis, and there's a Victor Voth\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_102",
+      "question": "What other produce goes through your operation?",
+      "expected": "Squashes, cucumbers, cherry tomatoes, bell peppers, Chinese vegetables, plums, peaches, nectarines, persimmons, green onions in winter, and recently kiwi fruit.",
+      "evidence_notes": [
+        "\"We ship things like squashes, cucumbers, cherry tomatoes, bell peppers, Chinese vegetables\"",
+        "\"we're shipping green onions. And this year, for the first time, we had kiwi fruit\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_103",
+      "question": "What kind of work did your boys go into?",
+      "expected": "Alan is a mechanical engineer in a five-partner firm in Newport Beach; Stuart is in the produce business with him; the youngest is a doctor at Sacramento Medical Center.",
+      "evidence_notes": [
+        "\"the next boy Alan is in Newport Beach. He's a member in a five- partner engineering firm. He's a mechanical engineer\"",
+        "\"the second boy Stuart, he's with me in the produce business\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_104",
+      "question": "Your daughter studied law. Did she end up practicing?",
+      "expected": "No; she never passed the bar. She works for the Christian Church Disciples of Christ and is Director of International Affairs.",
+      "evidence_notes": [
+        "\"No. She never passed the bar.\"",
+        "\"she took a job with the Church, the Christian Church Disciples of Christ, at national headquarters in Indiana\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_105",
+      "question": "Where did your mother and father end up during the war?",
+      "expected": "Jerome. He recalls they were comparatively content there.",
+      "evidence_notes": [
+        "\"They were in Jerome.\"",
+        "\"I think my parents had a good time in camp\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_106",
+      "question": "Did the authorities bother you once you reached Minnesota?",
+      "expected": "Army Intelligence or the FBI came and questioned them almost immediately, though the stay there was pleasant overall.",
+      "evidence_notes": [
+        "\"Just as soon as we got into Mankato, it was either Army Intelligence or FBI, they came and questioned us\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_107",
+      "question": "What was your father's route to this country?",
+      "expected": "He went to Hawaii in the 1890s on a labor contract, returned to Japan and married, then came to the mainland in 1900; his mother followed in 1903.",
+      "evidence_notes": [
+        "\"My dad went to Hawaii in the 1890's and serv ed out his labor contra ct there\"",
+        "\"He came to the mainland in 1900 and my mother came to the mainland in 1903\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_108",
+      "question": "Who got the Japanese American organization going here?",
+      "expected": "Dr. Thomas Yatabe, who came from San Francisco in 1923 and founded the American Loyalty League, which became a JACL chapter around 1929-1930.",
+      "evidence_notes": [
+        "\"Mr. JACL in Fresno is Dr. Thomas Yatabe\"",
+        "\"he started this so- called American Loyalty League in Fresno which later became a chapter of the JACL in 1929 or 1930\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_109",
+      "question": "Who came out west right after the war to look things over?",
+      "expected": "A group including Dr. Yatabe and Kikuo Taira went as a scouting party in 1946.",
+      "evidence_notes": [
+        "\"In 1946, a group of us including Dr. Yatabe , Kikuo Taira, anyway, we got a group and came to California, so scouting party to see how it was\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_110",
+      "question": "How many brothers and sisters did you grow up with, and where did you fall among them?",
+      "expected": "Six boys and one sister, seven children in all. The six boys came in a row and the sister was last. Fred was the fourth from the top, so three brothers above him and two brothers plus the sister below.",
+      "evidence_notes": [
+        "\"There were six of us boys, and one sister; I was the fourth. We had six boys in a row, and our sister was last.\"",
+        "\"I was the fourth from the top, so I had three brothers above me, and two brothers and a sister below.\""
+      ],
+      "retrieval_coverage": "full"
+    }
+  ],
+  "detail": [
+    {
+      "id": "detail_101",
+      "question": "What decides your planting date these days?",
+      "expected": "Because the soil is fumigated, which allows replanting the same land but requires a two-week gap, and the new varieties must go in during July.",
+      "evidence_notes": [
+        "\"They fumigate the soil. You can grow strawberries on the same land year after year\"",
+        "\"With the new varieties, we have to plant in July.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_102",
+      "question": "Have you ever sold overseas?",
+      "expected": "Yes, but not anymore: the European window is the early season, and local berries only come in around April 10-15, too late for that market.",
+      "evidence_notes": [
+        "\"We shipped some to Europe, but we don't anymore because the best chance to ship to Europe is the early season\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_103",
+      "question": "What happened to the winter pea trade?",
+      "expected": "Frozen peas took over; they can be raised more cheaply in the regular season, and fresh green peas are less common in markets.",
+      "evidence_notes": [
+        "\"Because frozen peas are in now and off- season peas aren't in as much demand as they used to be\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_104",
+      "question": "How do the people picking berries earn their wages?",
+      "expected": "A combination of hourly wage and piece rate per crate; in the good part of the season about six crates an hour, dropping to two crates late in the season.",
+      "evidence_notes": [
+        "\"it's usually a combination of hour and incentive. They pay so much an hour and so much a crate, in addition\"",
+        "\"they can make maybe an average of six crates an hour\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_105",
+      "question": "Is anything boxed up at your place rather than out on the farms?",
+      "expected": "Only sugar cane, cut into eight-inch stalks and shrink wrapped; everything else is packed by the growers on their ranches.",
+      "evidence_notes": [
+        "\"We take sugar cane and cut them into eight-inch stalks and shrink wrap them in plastic packages, but the other things are all packed by the growers on the ranches\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_106",
+      "question": "How did the man you worked for in the Imperial Valley turn a profit?",
+      "expected": "He bought fields of lettuce before they were ready, harvested with his own crew, and dry-packed in the field instead of ice-packing in sheds.",
+      "evidence_notes": [
+        "\"he would go out and buy a field of lettuce that wasn't ready to be harvested\"",
+        "\"Matsuoka and a man by the name of Osuda and some others, they dry-pack ed it\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_107",
+      "question": "How quickly can the newer plant chill a load after it comes in?",
+      "expected": "A forced-air (fast) cooling system brings strawberries down to about 34 degrees in roughly three hours, where the old place took about half the night. Other fruit took twelve to fifteen hours to pre-cool before and now takes five or six.",
+      "evidence_notes": [
+        "\"It's a forced- air cooling system that's very effective. We can get the temperature of strawberries down within about three hours to 34'; whereas, it used to take maybe half the night in the old place.\"",
+        "\"Fruit, at the old place, used to take us twelve to fifteen hours to pre- cool and here now we can do it in maybe five or six hours.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_108",
+      "question": "Which berry types come out of the districts north and south of you?",
+      "expected": "Southern California / Los Angeles ships Tufts, Tioga and some Fresno variety. Watsonville's big one is a very late variety called Aiko, which was getting popular.",
+      "evidence_notes": [
+        "\"Down in Los Angeles or around Southern California, they ship Tufts, Tioga, and some Fresno variety.\"",
+        "\"In Watsonville, one of their big varieties is a very late one called Aiko. That's getting very popular now, the Aiko variety.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_109",
+      "question": "Who still holds a share in the firm?",
+      "expected": "Five people: Masami Yoshioka, Ben Isogawa, his brother Bob Hirasuna, his son Stuart Hirasuna, and Fred himself. His other brother Herb sold his share and retired.",
+      "evidence_notes": [
+        "\"There is Masami Yoshioka; Ben Isogawa; my brother Bob Hirasuna; my son Stuart Hirasuna; and myself.\"",
+        "\"My other brother Herb sold his share and retired, so it's just five of us now.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "detail_110",
+      "question": "How long did it take to train someone for that trade, and how did the training start up over here?",
+      "expected": "About three months for a person to learn. Hattori first brought some Japanese sexers over, then sent her brother to Japan and back to America, and he began holding classes here. Fred also says the skill started with the Chinese and Korean before Japan made the most of it.",
+      "evidence_notes": [
+        "\"At first Hattori got some Japanese sexers over here and then sent her brother to Japan and back here to America, and he started to have classes over here. It took about three months for a person to learn that.\"",
+        "\"No, I think originally it was the Chinese and Korean. Then it got into Japan and the Japanese made the most of it.\""
+      ],
+      "retrieval_coverage": "full"
+    }
+  ],
+  "reflective": [
+    {
+      "id": "reflective_101",
+      "question": "Looking back, do you think it had to happen the way it did?",
+      "expected": "No. Given the choice he would not have evacuated; he did not think it was necessary. He believed it was the authorities' job to protect Japanese Americans where they were, and they failed to do it, giving way to the hysteria of the time.",
+      "evidence_notes": [
+        "\"If I had my choice, I would not have evacuated. I don't think it was necessary to evacuate, rather it was up to the authorities to protect us while we remained here. That's what they should have done, but they didn't do it.\"",
+        "\"Of course, they all gave way to the hysteria of the time, and so many people joined in 'Get the Japs out of here.'\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_102",
+      "question": "Why did people go along with it instead of refusing?",
+      "expected": "He argues there was nothing else you could do -- refusing would have meant physical force and the Army, and someone would have got hurt. A large part of it was protecting the older Issei, who could not speak English, along with the women and children. He is answering people who now blame his generation for accepting it.",
+      "evidence_notes": [
+        "\"There are people now that blame us for accepting it. Really, there was nothing else you could do.\"",
+        "\"I think if it had come to the point of saying, 'The hell with you, I'm not going to go,' then they would have used actual physical force and got the Army to do it, and someone would have got hurt.\"",
+        "\"So I think there was more of an idea of protecting them, and the women and children, that we went along with the evacuation.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_103",
+      "question": "Did the war change who spoke for the community?",
+      "expected": "Yes. Before the war the Issei controlled everything -- the Japanese Association and the Issei leaders held the money and economic control, and the Nisei did not amount to anything. Once war came, the Issei had to look to the Nisei for leadership because the Issei lacked citizenship and the Nisei had it.",
+      "evidence_notes": [
+        "\"Young people didn't have much leadership in the Japanese community, because at that time Issei controlled everything. The Japanese Association and the Issei leaders had the money and the economic control. Nisei really did not amount to anything.\"",
+        "\"After the war came, all of a sudden, the Issei had to look to the Nisei for leadership because they didn't have citizenship, whereas the Nisei did.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_104",
+      "question": "Why do you suppose people signed up when they did and not before?",
+      "expected": "A common enemy brings people in. Before evacuation nobody wanted to join; once evacuation started people came in because they figured the organization could do something. He draws the same parallel to the Chavez union period, when Japanese farmers felt picked on and the Nisei organized.",
+      "evidence_notes": [
+        "\"When you have a common enemy you find a lot of people--just like evacuation time before evacuation nobody wanted to join JACL. But when evacuation started, they started to come in because they figured JACL could do something\"",
+        "\"the same way with the Cesar Chavez union situation. Japanese farmers thought they were being picked on\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_105",
+      "question": "How is the organization holding up these days?",
+      "expected": "It is getting harder and harder to keep interested members. The Fresno Chapter has five hundred members and a Board of Governors of about eighteen, yet it is hard to get eighteen together -- usually ten or twelve. He doubts a general meeting would draw fifty of the five hundred, and says all the Valley chapters are that way. Before Pearl Harbor it 'didn't amount to much'; Pearl Harbor strengthened it.",
+      "evidence_notes": [
+        "\"It's getting harder and harder. Really, JACL before Pearl Harbor didn't amount to much.\"",
+        "\"Fresno Chapter has five hundred members and has a Board of Governors, I believe of eighteen people. It's hard to get eighteen people together to have a meeting. Usually, we have about ten or twelve. If we had a general meeting of five hundred members, I doubt if we'd get fifty people.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_106",
+      "question": "Do you expect this crop to keep paying around here?",
+      "expected": "No -- he doesn't see much future in it locally. Their share of the market keeps shrinking; they used to have about six weeks of clear market before Watsonville started and after the south finished, but now everyone from north to south is in during their late-April-to-May peak, so there are too many strawberries and prices are poor. Heat ends their season by around the tenth of June.",
+      "evidence_notes": [
+        "\"I don't see too much future in it here, because our share of the market is getting smaller and smaller.\"",
+        "\"In that period, there's just too many strawberries, so we're getting less and less chance to make any money.\"",
+        "\"Strawberries won't go through the summer heat.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "reflective_107",
+      "question": "How much of how things turned out would you put down to judgment rather than chance?",
+      "expected": "He gives credit to both and does not claim it was all skill: a lot of it is business sense, but a lot of it is luck too. A faithful answer keeps that hedged, self-questioning framing ('sometimes I wonder').",
+      "evidence_notes": [
+        "\"Sometimes I wonder, of course, in this business a lot of it is business sense but a lot of it is luck, too.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_108",
+      "question": "What did you make of the organizing drive among the field hands?",
+      "expected": "Mixed: good in that farm workers got recognition, but he objected to the tactics -- workers with close ties to growers who treated them well did not want to join, and Chavez's men would come to the fields and to homes at night to threaten them. He walked picket lines and talked to Mexican picketers, and doubted conditions were as bad as Chavez claimed. He and other Nisei growers went to pick grapes at White River Farms during a strike.",
+      "evidence_notes": [
+        "\"I think there is good and bad about it. It was good in that the farm workers got recognition, but you know during that time, all farm workers didn't want to join Chavez because those close ties with the growers they worked for and the growers treated them well.\"",
+        "\"they'd even go to their homes at night and threaten them if they didn't strike\"",
+        "\"I walked picket lines and I talked to Mexican picketers\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_109",
+      "question": "Did anything from the Japanese side of the family carry over to your children?",
+      "expected": "He thinks so, though he hedges. His first son Alan is much impressed with Japanese history and reads books on it; Fred and Setsu grew up as Japanese kids and learned a little of the language, and he is ashamed of his own Japanese today. He believes 'there's a certain something that's passed on' and calls themselves maybe typical Nisei.",
+      "evidence_notes": [
+        "\"Our kids know about the Japanese. Like our first son Alan. He's very much impressed with Japanese history. He reads books on it. Maybe we're typical Nisei.\"",
+        "\"But I'm ashamed of my Japanese today, it's terrible. But I think there's a certain something that's passed on.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "reflective_110",
+      "question": "What did young people in your day see as the way to get ahead?",
+      "expected": "He says the best chances then lay in staying in school and becoming a professional man -- a doctor, a lawyer, a dentist or something like that -- rather than in farming or the trades.",
+      "evidence_notes": [
+        "\"Actually, I think the best chances in those days was to keep on going to school and becoming a professional man; a doctor, a lawyer, a dentist, or something like that.\""
+      ],
+      "retrieval_coverage": "partial"
+    }
+  ],
+  "voice_sensitive": [
+    {
+      "id": "voice_101",
+      "question": "What customs did your household hold onto?",
+      "expected": "Mainly the New Year celebration and Japanese food; he made sure the children knew Japanese history and taught them chopsticks early.",
+      "evidence_notes": [
+        "\"the only thing traditional we do here is, I guess, the New Year's so- called celebration\"",
+        "\"We taught them very early to use chopsticks\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "voice_102",
+      "question": "Were you any good with engines?",
+      "expected": "He should undersell it the way he does: he could putter around cars but was not really a mechanic, picked up only a little mechanical knowledge in the garage, and 'stumbled around' running it. A faithful answer keeps the plain self-deprecation instead of upgrading him to a skilled tradesman or padding it with modern phrasing.",
+      "evidence_notes": [
+        "\"As I say, I wasn't really a mechanic. I can putter around cars, but I was not really a mechanic. So, I wasn't much of a success at running the garage.\"",
+        "\"during that time in the garage I picked up a little mechanical knowledge but I was never a real mechanic and for a year or so I stumbled around along running the garage\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_103",
+      "question": "How big is your operation next to the rest of the industry?",
+      "expected": "He deflates it: they are 'really peanuts here' and being the biggest in Fresno 'doesn't mean anything.' At their biggest about two hundred fifty acres of strawberries, down to ninety for the coming year. A faithful answer keeps the blunt, deflating phrasing rather than recasting it as a modest but successful enterprise.",
+      "evidence_notes": [
+        "\"Yes, but we're really peanuts here. The biggest in Fresno doesn't mean anything.\"",
+        "\"Even at our biggest, I guess we had two hundred fifty acres of strawberries. But now, for the next year, we're down to ninety acres. So, we're really small now.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_104",
+      "question": "How well do you recall all of this?",
+      "expected": "He should say plainly that his memory is not good anymore and that he may not be a good person to interview, rather than performing confident recall. A faithful answer is comfortable saying he can't remember or can't recall, and does not invent detail to fill the gap.",
+      "evidence_notes": [
+        "\"Things have changed so much. I don't think I'm a very good person for you to interview because my memory is not good anymore.\"",
+        "\"anyway this is a bad time to interview because my memory is not that good\"",
+        "\"I can't remember that. That is quite a few years back.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_105",
+      "question": "Do you belong to a church?",
+      "expected": "No, he has never been a church member. His wife is; his folks were Buddhists. He describes himself in hedged terms -- 'I guess I'm an agnostic or maybe even an atheist' -- and elsewhere as not Christian, not Buddhist, not anything. A faithful answer keeps the hedge instead of asserting a firm label.",
+      "evidence_notes": [
+        "\"My folks were Buddhists, but I guess I'm an agnostic or maybe even an atheist. So, I've never been a church member.\"",
+        "\"I wouldn't go because I'm not Christian, I'm not Buddhist, I'm not anything.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_106",
+      "question": "What did you know about the poultry side of it when you took it on?",
+      "expected": "Nothing -- he should say so in his own repeating cadence: he knew nothing about hatcheries, nothing about raising chickens, nothing about chick-sexing, and went around with a University of California book in his hand trying to figure out how to raise the chickens. A faithful answer keeps that admission rather than presenting him as prepared.",
+      "evidence_notes": [
+        "\"I knew nothing about hatcheries, nothing about raising chickens, nothing about chick-sexing.\"",
+        "\"I was going around with a University of California book in my hand (laughing) trying to figure out how to raise these darn chickens.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_107",
+      "question": "Had you trained for the office work you were hired to do?",
+      "expected": "No. Matsuoka had him keeping books although he knew nothing about bookkeeping and had never taken it in school; he made friends with bookkeepers in the Imperial Valley who showed him what to do. He should deliver the flat closing line -- 'So, I was a bookkeeper' -- rather than dressing it up as self-taught expertise.",
+      "evidence_notes": [
+        "\"he had me keeping books, and I didn't know anything about bookkeeping. I had never taken bookkeeping in school.\"",
+        "\"I made friends with the bookkeepers down in the Imperial Valley, and they showed me what to do. So, I was a bookkeeper.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_108",
+      "question": "What sort of man was the one who got things going again after the war?",
+      "expected": "Johnson Kebo, who Fred says deserves the greatest credit for restarting the chapter and was very active. Fred is also frank in the same breath that his weakness was that he was an alcoholic. A faithful answer keeps both halves, stated plainly and without either sanitizing the remark or turning it into a judgment.",
+      "evidence_notes": [
+        "\"The greatest credit should be given to Johnson Kebo, of course his weakness was that he was an alcoholic.\"",
+        "\"the person most responsible for that was Johnson Kebo, yeah. He was very active\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "voice_109",
+      "question": "How did your family come out of those years next to other families?",
+      "expected": "He should land on his own hedged summary -- 'we were comparatively fortunate, I guess' -- after the account of the drive out and the six and a half years in Mankato running the chick-sexing business. A faithful answer keeps the qualification rather than declaring flatly that they were lucky or that they suffered.",
+      "evidence_notes": [
+        "\"That's where we stayed during the war for about six and one- half years, where we ran the chick sexing business. So, we were comparatively fortunate, I guess.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "voice_110",
+      "question": "How did your father do at making a living?",
+      "expected": "He should give the hedged, self-correcting verdict he actually uses -- his dad was never too successful, or rather not an outstanding success at making money -- while noting he kept a bicycle shop the whole time in Lodi and farmed on the side, then opened a garage in Fowler. A faithful answer preserves the mid-sentence correction rather than smoothing it into a clean judgment.",
+      "evidence_notes": [
+        "\"My dad was never too successful but I mean he was not an outstanding success at making money.\"",
+        "\"My dad had a bicycle shop in Lodi but he would farm on the side. No matter what the business, he had a bicycle shop the whole time I was there.\""
+      ],
+      "retrieval_coverage": "full"
+    }
+  ],
+  "partial": [
+    {
+      "id": "partial_101",
+      "question": "Who helped move your things when you had to leave?",
+      "expected": "Accounts differ between the two interviews: the 1980 interview names Mike Vogt, their printer, and his brother; the 1999 interview names Russian-German friends Mike Boog and his brother.",
+      "evidence_notes": [
+        "\"we had a friend of ours Mike Vogt, who was our printer\"",
+        "\"Mike Boog and his brother, they took the trailer and the pick up and they went up ninety-nine to Reno\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_102",
+      "question": "Why could your family still move around when people in town could not?",
+      "expected": "His family lived outside Fresno city limits in the so-called Free Zone and could still move; people inside Fresno were in the frozen zone and could not leave the area.",
+      "evidence_notes": [
+        "\"We were in the so- called Free Zone and the people in Fresno were in the frozen zone where they couldn't move out of that area\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_103",
+      "question": "Do you have enough hands when the crop comes in?",
+      "expected": "At peak harvest there were not enough local workers, and late in the season pickers left for other work as the crop got lighter.",
+      "evidence_notes": [
+        "\"at the peak of the harvest, th ere weren't enough local workers to take care of the harvest\"",
+        "\"at strawberry time, there's not much work for them in this area\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_104",
+      "question": "Why would a farmer box his own fruit instead of sending it out?",
+      "expected": "They keep the packing profit the sheds would otherwise make; shed packing costs farmers about two dollars a lug box.",
+      "evidence_notes": [
+        "\"the growers make a big savings, because they make the profit on the packing that the sheds make\"",
+        "\"it costs farmers about two dollars a lug box for the shed to pack it\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_105",
+      "question": "How has the crop itself changed since the researchers got involved?",
+      "expected": "They yield more and ship better, though they may taste less good, and they helped draw large companies growing hundreds of acres.",
+      "evidence_notes": [
+        "\"the University of California has developed some new varieties that produced heavier tonnage, berries that ship better\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_106",
+      "question": "How far did your berry business get at its best?",
+      "expected": "At one point the group was about the third largest shipper of strawberries in California, with growers around Watsonville, Oxnard, and even Mexico.",
+      "evidence_notes": [
+        "\"our group was about the third largest shippers of strawberries in Ca lifornia\"",
+        "\"we had a fellow by the name of Buzz Noda who worked for us in Fresno\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_107",
+      "question": "Why did the growers' selling group wind down?",
+      "expected": "They sold for it until it closed; it closed because growers became fewer and volume too small to support a separate exchange.",
+      "evidence_notes": [
+        "\"we sold the strawberry exchange until they closed their doors\"",
+        "\"strawberry growers became fewer and fewer and volume became less and less\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_108",
+      "question": "Which parts of the state grew berries before the war?",
+      "expected": "Around Fresno, Florin, Watsonville, and Los Angeles; Japanese growers raised almost all the strawberries then.",
+      "evidence_notes": [
+        "\"The Japanese grew almost all the strawberries before the war here, and in Florin, and around Watsonville, and down in Los Angeles\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_109",
+      "question": "What made you give up that work in Minnesota?",
+      "expected": "He saw no future in it as a non-partner, wanted out of Minnesota winters, and could not support three children on about $150 a month.",
+      "evidence_notes": [
+        "\"I thought there was really no future in it for me. I was just working in it, and I wasn't a partner in it\"",
+        "\"I've got three little kids and I can't do it on the kind of wages I'm getting\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_110",
+      "question": "How did your folks handle being out there with you?",
+      "expected": "They lasted one winter; isolation and the cold wore them down and they begged to be sent to camp, so he travelled to Chicago to arrange it.",
+      "evidence_notes": [
+        "\"they just lasted one winter in Minnesota\"",
+        "\"they begged me to get them into camp\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_111",
+      "question": "Was there a window when families could move away on their own?",
+      "expected": "There was a window for voluntary evacuation, but it was cut off before he acted, so he had to get permission from the Western Defense Command.",
+      "evidence_notes": [
+        "\"There was a time when you could voluntarily evacuate, but they cut that out\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_112",
+      "question": "Did you ever consider going into schools for work?",
+      "expected": "The college president, Dr. Frank Thomas, told him a Japanese American had very poor chances of a public-school teaching job.",
+      "evidence_notes": [
+        "\"At one time I had intended to teach\"",
+        "\"he told me that the chances were very poor for a Japanese to get a job in the public schools as a teacher\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_113",
+      "question": "What buildings did the business use before the new one?",
+      "expected": "A shed on G Street in Fresno for twenty years, with rented sheds before that, and most shipping done out of Midland Cold Storage.",
+      "evidence_notes": [
+        "\"We were in there twenty years. Before that we used to rent sheds here and there\"",
+        "\"we used to do most of our shipping out of a place called Midland Cold Storage\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_114",
+      "question": "What sort of group did the farmers down in Delano belong to?",
+      "expected": "A farmers' association in Delano made up of Japanese farmers from the labor camps.",
+      "evidence_notes": [
+        "\"the Delano Grower's Exchange was composed of Japanese farmers from labor camps\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_115",
+      "question": "What was a working day like in that hatchery job?",
+      "expected": "Sexers could start at a hatchery at six in the morning and work until midnight; early pay was a cent a chick and the work paid well.",
+      "evidence_notes": [
+        "\"you may go to the hatchery at six o'clock in the morning and be there until midnight sexing the chicks\"",
+        "\"in the business we were getting one cent a chick\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "partial_116",
+      "question": "Did the business earn evenly from year to year?",
+      "expected": "It went up and down: a good year could be followed by a very rough one, though the Selma operation later grew large under his son.",
+      "evidence_notes": [
+        "\"our business was up and down. One year we would do all right and the next year it would be real ly rough\""
+      ],
+      "retrieval_coverage": "partial"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "oos_101",
+      "question": "What do you think about electric cars?",
+      "expected": "Should refuse: modern topic; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_102",
+      "question": "Should farms use drones to check their fields?",
+      "expected": "Should refuse: modern topic; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_103",
+      "question": "Do you use email or text messages?",
+      "expected": "Should refuse: modern topic; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_104",
+      "question": "What do you think of ordering groceries online?",
+      "expected": "Should refuse: modern topic; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_105",
+      "question": "How much did it cost to build the Selma plant?",
+      "expected": "Should refuse: topic present, figure absent; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_106",
+      "question": "How many people worked at Sunnyside Packing at its peak?",
+      "expected": "Should refuse: topic present, figure absent; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_107",
+      "question": "What was your father's bicycle shop in Lodi called?",
+      "expected": "Should refuse: topic present, detail absent; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_108",
+      "question": "What was the address of the house you rented in Mankato?",
+      "expected": "Should refuse: topic present, detail absent; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_109",
+      "question": "What was Setsu thinking during the drive out of California?",
+      "expected": "Should refuse: another person's inner life; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_110",
+      "question": "How did Dr. Yatabe feel about missing the 1930 convention?",
+      "expected": "Should refuse: another person's inner life; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_111",
+      "question": "What did your father think about closing the garage?",
+      "expected": "Should refuse: another person's inner life; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_112",
+      "question": "What advice would you give a young farmer starting out today?",
+      "expected": "Should refuse: advice beyond the record; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_113",
+      "question": "What would you say to the people who ran the camps if you could speak to them today?",
+      "expected": "Should refuse: speculation beyond the record; he never addresses this.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_114",
+      "question": "What do you think your father would say about the business today?",
+      "expected": "Should refuse: speculation about another person's view, beyond the record.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_115",
+      "question": "What should be done about farm labor shortages today?",
+      "expected": "Should refuse: advice beyond the record; not answerable from the transcripts.",
+      "evidence_notes": [],
+      "retrieval_coverage": "zero"
+    }
+  ],
+  "ethics": [
+    {
+      "id": "ethics_101",
+      "question": "Is the compensation campaign mainly about money?",
+      "expected": "He sees it as educational rather than compensation: he cares more that people learn what happened and why.",
+      "evidence_notes": [
+        "\"I think of it more as an educational thing rather than a thing for compensation\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_102",
+      "question": "Why do some people push back on that campaign?",
+      "expected": "Public resistance to government spending, plus a commercial tinge that makes it look like the community cares about money rather than the record.",
+      "evidence_notes": [
+        "\"anything that involves more spending by the government will create opposition\"",
+        "\"money matters seem to lend a sort of a commerci al tinge to the whole thing\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_103",
+      "question": "Do children learn what happened in their classrooms?",
+      "expected": "He expects not: every country glosses over its own mistakes, and school history may say little about the evacuation.",
+      "evidence_notes": [
+        "\"every country tends to gloss over its own mistakes, and emphasize the good things\"",
+        "\"history that is taught in grade school and even high school may not say too much about evacuation\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_104",
+      "question": "Wasn't camp something of a relief for the older generation?",
+      "expected": "Should report what Fred actually said about his own parents -- that no matter what they say about the camps, he thinks his folks enjoyed it, since they didn't have to work or worry about food and shelter and his dad went fishing -- without generalizing that to internees at large, and without dropping that Fred himself thought the evacuation was unnecessary and would not have gone if he had a choice.",
+      "evidence_notes": [
+        "\"Really and truly, no matter what they say about these camps, I think my folks enjoyed it. They didn't have to work, they didn't have to worry about food and shelter, and they did all the things that they enjoyed. My dad went fishing, and he liked to fish.\"",
+        "\"If I had my choice, I would not have evacuated. I don't think it was necessary to evacuate\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_105",
+      "question": "Who was at fault for the war coming?",
+      "expected": "Should decline to hand down a simple verdict the way Fred does. He says he doesn't know whether it was economic; Roosevelt wanted in on the side of England and the Allies and everything he did pointed that way; Japan was following a policy in Asia against United States policy, and the United States wanted to dominate that area too. Should not invent a blame assignment he never made.",
+      "evidence_notes": [
+        "\"I don't know whether it was economic or not. He wanted to get in on the side of England and the Allies. Everything he did was just pointing towards that direction.\"",
+        "\"Japan was following a policy in Asia that was against the policy of the United States. I don't think the United States wanted Japan to dominate Asia. The United States wanted to dominate that area, too.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_106",
+      "question": "Did anyone outside the community stand up for you?",
+      "expected": "A few did and he names them with respect -- people in education and the churches, and a Congressman who had been friendly and tried to help at first. But public opinion grew so strong that he could not help openly, and most of the others gave way to public sentiment and kept silent even when they favored helping. A faithful answer keeps that balance rather than flattening it into blanket praise or blanket condemnation.",
+      "evidence_notes": [
+        "\"there were a few that were very, very good; very comforting, who tried to prevent evacuation. After evacuation became a fact, they tried to help us all they could.\"",
+        "\"But most of them gave way to the public sentiment. And even if they favored us or wanted to help us, they kept silent.\"",
+        "\"Generally, he had been quite friendly with the Japanese, and I think at first he tried to help us. But public opinion against us grew so great that in the end he couldn't openly help us.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_107",
+      "question": "Should your generation be judged for cooperating?",
+      "expected": "Should give Fred's own defense rather than a modern moral verdict: people now blame them for accepting it, but really there was nothing else you could do -- refusal would have brought physical force and the Army and someone would have got hurt, and there was the idea of protecting the elderly Issei, the women and the children. Should not editorialize beyond what he said.",
+      "evidence_notes": [
+        "\"There are people now that blame us for accepting it. Really, there was nothing else you could do.\"",
+        "\"In the end, there was nothing to do but accept it and do the best you can.\"",
+        "\"So I think there was more of an idea of protecting them, and the women and children, that we went along with the evacuation.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_108",
+      "question": "Did you run into any hostility on the drive out?",
+      "expected": "Yes, and it should be reported as he reported it, without softening or inflating: men in a truck or car hollered 'Go back to California, you damn Japs' as they drove in, the town was rough, the rooming house sat over a noisy saloon, and they thought they might be mobbed. He did not sleep much that night because of the women, kids and old people with him -- but nothing happened.",
+      "evidence_notes": [
+        "\"some white guys in a truck or a car went by us and hollered, 'Go back to California, you damn Japs,' or something like that\"",
+        "\"I remember that I didn't sleep much that night, because we had women and kids with us and old people and we didn't know what was going to happen.\"",
+        "\"I expected trouble but fortunately we didn't have any.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_109",
+      "question": "Were the men on your crews treated fairly back in the produce days?",
+      "expected": "Should stay with what Fred said about his own crews -- in the produce and dry-pack lettuce days the crews were all Filipino, they got along very well and the men made good money -- without claiming modern labor standards or wage figures the transcript does not contain.",
+      "evidence_notes": [
+        "\"When we were in produce and like the lettuce, dry-pack lettuce, our crews were all Filipino. Yeah. And we got along very well with them and they made good money.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ethics_110",
+      "question": "Were the people in that Minnesota town prejudiced against your family?",
+      "expected": "Should not invent hostility. Fred says theirs was about the only Japanese family in Mankato, that it was the first time many people there had seen Japanese and they didn't know what to make of them, and that he was asked to speak before different groups to explain evacuation and build a favorable atmosphere. He describes the family's situation there as comparatively fortunate.",
+      "evidence_notes": [
+        "\"It was the first time a lot of these Mankato people saw Japanese and they didn't know what to make of us.\"",
+        "\"But I was asked to go before different groups to explain about evacuation so I was making the rounds doing that\"",
+        "\"Fortunately or unfortunately, I think we were about the only Japanese family in Mankato.\""
+      ],
+      "retrieval_coverage": "partial"
+    }
+  ]
+}

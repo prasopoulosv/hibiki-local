@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="/logo/favicon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Hibiki-AI</title>
+        <script>
+            // Light or dark before the page draws, so a dark-mode visitor never sees a
+            // white flash: their saved choice (src/theme.js), else their system's setting.
+            (function () {
+                var saved = null;
+                try { saved = localStorage.getItem('hibiki-theme'); } catch (e) {}
+                var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+                document.documentElement.dataset.bsTheme = dark ? 'dark' : 'light';
+            })();
+        </script>
+    </head>
+
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.jsx"></script>
+    </body>
+
+</html>

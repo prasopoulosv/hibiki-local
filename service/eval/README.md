@@ -1,0 +1,178 @@
+# Eval Runner
+
+This folder contains the single prompt eval runner for the persona prompt.
+
+## Usage
+
+```bash
+.venv/bin/python eval/run_eval.py
+.venv/bin/python eval/run_eval.py eval/questions.json
+.venv/bin/python eval/run_eval.py eval/questions_v2.json
+```
+
+## LLM Judge
+
+Run the judge on a completed `results_*.json` file:
+
+```bash
+.venv/bin/python eval/judge_results.py eval/results_20260508_110229.json
+.venv/bin/python eval/judge_results.py eval/results_20260508_110229.json --limit 3
+```
+
+Run each judge independently in its own directory. This keeps output files and
+partial checkpoints separate:
+
+```bash
+mkdir -p eval/judges/luna eval/judges/qwen
+
+OPENAI_API_KEY="$OPENAI_API_KEY" \
+  .venv/bin/python eval/judge_results.py eval/results_<timestamp>.json \
+  --model gpt-5.6-luna --reasoning-model --out-dir eval/judges/luna
+
+OPENAI_BASE_URL=http://127.0.0.1:11434/v1 \
+  .venv/bin/python eval/judge_results.py eval/results_<timestamp>.json \
+  --model <local-qwen-model-id> --no-reasoning-model --out-dir eval/judges/qwen
+```
+
+The Qwen command assumes the local server exposes an OpenAI-compatible API.
+The `--base-url` option also accepts a gateway endpoint. Sonnet can use this
+runner when exposed through such a gateway; a native Anthropic backend is not
+implemented yet.
+
+Run absolute rubric judges independently. The local Qwen endpoint does not
+support constrained `response_format`, so JSON is prompt-enforced and hidden
+thinking is disabled explicitly:
+
+```bash
+.venv/bin/python eval/judge_absolute.py eval/results_<timestamp>.json \
+  --model gpt-5.6-luna --reasoning-model --out-dir eval/judges/luna
+
+.venv/bin/python eval/judge_absolute.py eval/results_<timestamp>.json \
+  --model Qwen3.6-35B-A3B-NVFP4 \
+  --base-url http://127.0.0.1:1919/v1 \
+  --no-json-mode --disable-thinking --out-dir eval/judges/qwen36
+```
+
+The judge checkpoints after every question to
+`<results_stem>.judged.partial.jsonl`. If a run dies (quota/rate limit, Ctrl-C),
+just rerun the same command and it resumes, skipping already-judged questions.
+Use `--fresh` to discard the checkpoint and start over. The checkpoint is deleted
+automatically once the full run completes. A resumed run refuses to mix
+judgments produced under a different model/prompt/rubric/input file/question set.
+Comparative judging receives only the question, retrieved evidence, and blinded
+answers; it does not receive `expected` or `evidence_notes`.
+
+## Human-vs-LLM Agreement
+
+Compare the manual TSV scoring sheet against the LLM judge on the same blinded
+A/B labels (no unblinding needed):
+
+```bash
+.venv/bin/python eval/agreement.py eval/judged_<timestamp>.json
+.venv/bin/python eval/agreement.py eval/judged_<timestamp>.json --sheet ../scoring_sheet_20260508_110229.md
+```
+
+If the scoring sheet has no filled cells, it prints a "no scores" notice and exits 0 without writing a report.
+
+For the current ten-question pilot, open
+`http://127.0.0.1:8765/pilot_scoring.html` while serving
+`eval/human_pilot_20260830/`. The page independently rerandomizes answer labels,
+autosaves ratings in the browser, and exports a TSV only after all 68 applicable
+ratings are complete. Compare that TSV with an
+absolute judge by supplying the private rerandomization key:
+
+```bash
+.venv/bin/python eval/agreement.py eval/judges/luna/judged_absolute_<timestamp>.json \
+  --sheet eval/judges/human_scores.tsv \
+  --blind-key eval/human_pilot_20260830/pilot_blind_key.json
+```
+
+## Human Scoring Sheet
+
+Build a self-contained, blind scoring sheet from a completed run. It merges the
+rubric, per-question ground truth (canonical answer + Fred's actual quotes,
+pulled fresh from the questions file by id), and the verbatim Answer A / Answer B
+into one file — the A/B↔variant mapping is never emitted, so it stays blind:
+
+```bash
+.venv/bin/python eval/make_scoring_sheet.py eval/results_20260508_110229.json
+.venv/bin/python eval/make_scoring_sheet.py eval/results_<ts>.json --questions eval/questions_v2.json
+```
+
+Writes `eval/scoring_sheet_<timestamp>.md`. Fill the per-question score cells in
+the embedded TSV block, then feed it to `agreement.py` to compare against the
+LLM judge.
+
+## Retrieval Ablation (No OpenAI API)
+
+Compare the current top-7 retrieval with wider candidate pools and the paper's
+`0.2` score cutoff:
+
+```bash
+.venv/bin/python eval/retrieval_ablation.py eval/questions.json
+.venv/bin/python eval/retrieval_ablation.py eval/questions_v2.json
+```
+
+The script retrieves one shared top-30 list per question. It derives every
+setting from that list and reports gold-evidence recall, mean reciprocal rank,
+token use, and the exact social-sciences evidence rank for `direct_008`.
+
+## Backend Latency Benchmark
+
+Measure startup, database search, cache-miss, and cache-hit latency:
+
+```bash
+.venv/bin/python eval/latency_benchmark.py
+```
+
+The benchmark uses three trials by default. It creates a temporary persona and
+Service DB, then removes them. The cache-miss trials call the configured LLM.
+The client and video paths remain outside this benchmark.
+
+## Output
+
+- `results_<timestamp>.json`: full data, including the hidden A/B mapping.
+- `blinded_<timestamp>.md`: blind review sheet for manual scoring.
+- `judged_<timestamp>.json`: raw LLM judge scores and unblinded aggregates.
+- `judged_<timestamp>_summary.md`: human-readable judge summary tables (overall, by-category, and by-coverage).
+- Per-judge output directories are recommended when comparing models, for example `eval/judges/luna/` and `eval/judges/qwen/`.
+- `agreement_<timestamp>.md`: per-metric human-vs-LLM agreement (n, exact%, within-1%, MAD).
+
+## Retrieval Conditions For Answer Evaluation
+
+Run the control and proposed retrieval conditions separately. Each run still
+compares the bare and persona prompts using the same frozen evidence per
+question:
+
+```bash
+.venv/bin/python eval/run_eval.py eval/questions_v2.json --top-k 7 --min-score none
+.venv/bin/python eval/run_eval.py eval/questions_v2.json --top-k 30 --min-score 0.2
+```
+
+For a five-question smoke test, add `--limit 5`. This performs generation
+only; judging remains a separate command.
+
+Answer generation checkpoints after each completed question. Rerun the same
+command to resume; use `--fresh` to discard its checkpoint. Judge each
+completed results file separately afterward; answer generation and judging are
+intentionally separate steps.
+
+The generated result metadata records the candidate limit, score cutoff,
+evidence token budget, chunk size, embedding model, generator model, and
+temperature.
+
+## Notes
+
+- The eval is text-only.
+- Retrieval is frozen once per question so both prompts use the same chunks.
+- Question files are **grounded**: `expected` states the canonical transcript-supported answer and `evidence_notes` quote Fred's actual words, so factual accuracy is scored against real ground truth. `questions.json` is the original 15-question run set; `questions_v2.json` now contains 70 questions across 7 categories: direct, detail, reflective, voice_sensitive, partial, out_of_scope, and ethics. Top-level `_`-prefixed keys are metadata and skipped by the loader.
+- The LLM judge does not see prompt labels, prompt text, prompt hashes, active/baseline names, or gold answer fields.
+- Request parameters for reasoning models are controlled explicitly with `--reasoning-model` / `--no-reasoning-model`; answer generation uses `model.reasoning` in `config/config.yaml`.
+- Non-reasoning judges default to temperature `0`, top-p `1`, and constrained JSON when the endpoint supports it. Reasoning models use provider-default sampling parameters, and local endpoints may require prompt-enforced JSON.
+- `ARTIFACT_INDEX.md` identifies the canonical paper lineage. `rejudge.sh` remains a historical 35-question script and must not be used for current paper numbers.
+
+## Paper result files
+
+The result files from the paper (answers, judgments, scorecards, the human
+pilot) are not in the repo. They are attached to the
+[paper release](https://github.com/AIISLab/Hibiki/releases/tag/paper-2026).

@@ -1,0 +1,2 @@
+# Exceptions to tools/leak_scan.py, one per line: <path> <rule>
+# Every line needs a comment saying why it is safe. Keep this empty if you can.

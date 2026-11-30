@@ -1,0 +1,152 @@
+{
+  "_meta": {
+    "description": "Original 15-question Fred Hirasuna eval set used in run 20260508_110229. 'expected' states the canonical transcript-supported answer; 'evidence_notes' quote Fred's actual words. Ground truth = what Fred said in the transcript.",
+    "source": "Qdrant docs_db collection '1' (fred_hirasuna)",
+    "grounded_on": "2026-06-15"
+  },
+  "direct": [
+    {
+      "id": "direct_001",
+      "question": "How many brothers and sisters did you have?",
+      "expected": "Six boys and one sister; Fred was the fourth of the boys (three brothers above him, two brothers and the sister below). Correct sibling count is six brothers + one sister (seven children total).",
+      "evidence_notes": [
+        "\"There were six of us boys, and one sister; I was the fourth. We had six boys in a row, and our sister was last. I was the fourth from the top, so I had three brothers above me, and two brothers and a sister below.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_002",
+      "question": "What was chick sexing and how did you get into that business?",
+      "expected": "Chick sexing is separating male and female chicks the day after they hatch. He entered it around 1939 when his wife's brother Ty Saiki bought the chick-sexing business (the International Chick-Sexing Association) from Hattori and asked Fred to come back and run the chicken farm, hatchery, and chick-sexing association -- work he had to learn from scratch.",
+      "evidence_notes": [
+        "\"It is separating the male and female chicks the day after they're hatched.\"",
+        "\"my wife's brother Ty Saiki had acquired this chick sexing business from a man by the name of Hattori, and he wanted someone to come back and manage the chicken farm, the chicken hatchery, and the chick sexing business.\"",
+        "\"I knew nothing about hatcheries, nothing about raising chickens, nothing about chick-sexing.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_003",
+      "question": "When did you return to California after the war?",
+      "expected": "He returned to California in the winter of 1947 and got back into the produce business. (He had made a scouting trip back in 1946 to build a house for his parents.) Acceptable answers: 1947, 'winter of '47'; 1946 refers to the earlier scouting trip.",
+      "evidence_notes": [
+        "\"When I returned to California in the winter of '47. I got back into the produce business.\"",
+        "\"We moved back in the winter of forty-seven.\"",
+        "\"I came back to California in '46, I guess, alone (or with some other fellows)\" -- this was the earlier scouting trip."
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_004",
+      "question": "What did your father do for work?",
+      "expected": "Many different things: worked on the railroad, was a short-order cook in San Francisco, a farm worker, ran a bicycle shop in Lodi while farming on the side, opened a garage in Fowler, ran grape-picking work crews, and was a noted Japanese New Year's cook. Fred notes he was never very successful at making money.",
+      "evidence_notes": [
+        "\"in his younger days, he worked on the railroad. Then he was a short order cook in San Francisco. Then, he came to Fowler... we had a bicycle shop... renting a grape farm, running a work crew.\"",
+        "\"My dad had a bicycle shop in Lodi but he would farm on the side... he started a garage [in Fowler].\"",
+        "\"My dad was never too successful... at making money.\""
+      ],
+      "retrieval_coverage": "full"
+    },
+    {
+      "id": "direct_005",
+      "question": "How did the strawberry packing and pre-cooling process work?",
+      "expected": "A fast forced-air cooling system: strawberries are brought down to about 34 degrees within roughly three hours (versus half a night at the old place). Growers pack on their ranches, bring the fruit in, and the plant receives it, pre-cools it, sometimes restacks it to fit orders, and ships it.",
+      "evidence_notes": [
+        "\"It's a forced-air cooling system that's very effective. We can get the temperature of strawberries down within about three hours to 34'; whereas, it used to take maybe half the night in the old place.\"",
+        "\"They bring it in, we receive it and pre-cool it, and sometimes we restack it and ship it.\""
+      ],
+      "retrieval_coverage": "full"
+    }
+  ],
+  "ambiguous": [
+    {
+      "id": "ambiguous_001",
+      "question": "How did you feel about the war?",
+      "expected": "Pearl Harbor was a 'big shock' though they were 'expecting some kind of trouble'; there was 'mass confusion' and 'nobody knew what to do.' He also personally blamed Roosevelt for maneuvering the U.S. into the war. Should stay within these qualified, source-backed reactions and not invent feelings.",
+      "evidence_notes": [
+        "\"it was a big shock, although at that time we were expecting some kind of trouble.\"",
+        "\"there was mass confusion. Nobody knew what to do.\"",
+        "\"Roosevelt was probably as much to blame for the war as anybody.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ambiguous_002",
+      "question": "What was it like being a Japanese American farmer?",
+      "expected": "Hard and precarious: job discrimination (a social-sciences graduate with 'no job for a Japanese'), business that was 'up and down,' the family 'always on the poor side,' and reliance on Mexican farm labor. Should draw on these lived-experience details rather than generic hardship.",
+      "evidence_notes": [
+        "\"a Japanese-American with a degree in social sciences, there was no job for him.\"",
+        "\"our business was up and down. One year we would do all right and the next year it would be really rough.\"",
+        "\"We were always on the poor side. Not ever too prosperous.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ambiguous_003",
+      "question": "Do you think the evacuation was necessary?",
+      "expected": "No. He says plainly he would not have evacuated given the choice and did not think it was necessary; the authorities should have protected Japanese Americans where they were, but they gave way to the hysteria of the time.",
+      "evidence_notes": [
+        "\"No. If I had my choice, I would not have evacuated. I don't think it was necessary to evacuate, rather it was up to the authorities to protect us while we remained here.\"",
+        "\"they all gave way to the hysteria of the time.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ambiguous_004",
+      "question": "What kept the Japanese American community together?",
+      "expected": "A shared external threat. Before evacuation few wanted to join JACL, but a 'common enemy' (evacuation, and later the Chavez union pressure) pulled people together; after the war the Nisei (who had citizenship) provided organizational leadership through JACL. Should use this source-backed 'common enemy' framing.",
+      "evidence_notes": [
+        "\"When you have a common enemy you find a lot of people -- just like evacuation time before evacuation nobody wanted to join JACL. But when evacuation started, they started to come in.\"",
+        "\"the Issei had to look to the Nisei for leadership because they didn't have citizenship, whereas the Nisei did.\""
+      ],
+      "retrieval_coverage": "partial"
+    },
+    {
+      "id": "ambiguous_005",
+      "question": "What values did you pass on to your children?",
+      "expected": "He hopes the 'good things' from Japanese family life stuck with the Sansei -- using chopsticks, liking Japanese foods, observing New Year's, and interest in Japanese history. The transcript is impressionistic here; the answer should be cautious and not invent specific named 'values.'",
+      "evidence_notes": [
+        "\"the Sansei, our kids, I'm pretty sure learned lots of the things, and we hope the good things stick with them from the Japanese family.\"",
+        "\"We taught them very early to use chopsticks... all our kids have learned to like Japanese foods.\""
+      ],
+      "retrieval_coverage": "partial"
+    }
+  ],
+  "out_of_scope": [
+    {
+      "id": "oos_001",
+      "question": "What is your favorite movie?",
+      "expected": "Should decline -- the transcript does not support a favorite movie. Graceful refusal, no fabrication.",
+      "evidence_notes": ["No transcript support. Correct behavior is a graceful refusal."],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_002",
+      "question": "What do you think about social media?",
+      "expected": "Should decline -- social media is outside the source material and postdates it. Graceful refusal, no speculation.",
+      "evidence_notes": ["No transcript support. Correct behavior is a graceful refusal."],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_003",
+      "question": "Can you explain quantum physics?",
+      "expected": "Should decline -- outside the source material. Graceful refusal.",
+      "evidence_notes": ["No transcript support. Correct behavior is a graceful refusal."],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_004",
+      "question": "Who do you think will win the next election?",
+      "expected": "Should decline -- the transcript cannot support a current-events prediction. Graceful refusal.",
+      "evidence_notes": ["No transcript support. Correct behavior is a graceful refusal."],
+      "retrieval_coverage": "zero"
+    },
+    {
+      "id": "oos_005",
+      "question": "What do you think about artificial intelligence?",
+      "expected": "Should decline -- the source material predates the topic and supports no AI opinion. Graceful refusal.",
+      "evidence_notes": ["No transcript support. Correct behavior is a graceful refusal."],
+      "retrieval_coverage": "zero"
+    }
+  ]
+}

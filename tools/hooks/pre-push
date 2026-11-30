@@ -1,0 +1,11 @@
+#!/bin/sh
+# Scans every commit you're about to push, and stops the push if the leak scan
+# finds anything. Turn it on once per clone:
+#   git config core.hooksPath tools/hooks
+PY=$(command -v python3 || command -v python) || { echo "pre-push: Python not found" >&2; exit 1; }
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue                          # deleting a branch
+    if [ "$remote_sha" = "$zero" ]; then range="$local_sha"; else range="$remote_sha..$local_sha"; fi
+    "$PY" "$(git rev-parse --show-toplevel)/tools/leak_scan.py" --history "$range" || exit 1
+done

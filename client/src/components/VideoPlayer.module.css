@@ -1,0 +1,102 @@
+.video-player {
+    position: relative;
+  }
+  
+  .video-container {
+    position: relative;
+  }
+  
+  .volume-control {
+    position: absolute;
+    right: 20px;
+    bottom: 50%;
+    transform: translateY(50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+  }
+  
+  .volume-slider-container {
+    height: 0;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.17, 0.67, 0.32, 1.2);
+    cursor: pointer;
+  }
+  
+  .volume-slider-container.expanded {
+    height: 120px;
+  }
+  
+  .volume-track {
+    width: 30px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .volume-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #FF4D4D;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  
+  /* Only apply transition when using the range input */
+  input[type="range"]:active + .volume-fill {
+    transition: height 0.2s ease-out;
+  }
+  
+  .volume-slider {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+  }
+  
+  .speaker-icon {
+    cursor: pointer;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 50%;
+    transition: all 0.2s ease;
+  }
+  
+  .speaker-icon:hover {
+    background: rgba(0, 0, 0, 0.7);
+    transform: scale(1.1);
+  }
+  
+  /* Improved slider accessibility */
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+  }
+  
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px;
+    height: 30px;
+    opacity: 0;
+    cursor: pointer;
+  }
+  
+  video {
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s ease;
+  }

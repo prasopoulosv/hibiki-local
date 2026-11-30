@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+.venv/
+
+# Model checkpoints (downloaded via setup.sh)
+models/LatentSync/checkpoints/
+models/ECCV2022_RIFE/train_log/flownet.pkl
+models/ECCV2022_RIFE/train_log/train_log/
+models/ECCV2022_RIFE/train_log/__MACOSX/
+models/IndexTTS/
+models/OmniVoice/
+
+# Data
+data/generation_db/*
+!data/generation_db/driving_samples/
+# Only Fred's samples ship; other personas' samples stay local.
+data/generation_db/driving_samples/*
+!data/generation_db/driving_samples/fred_hirasuna/
+data/job_queue_db/
+data/logs/
+data/debug_job_requests/
+
+# OS
+.DS_Store

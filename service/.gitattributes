@@ -1,0 +1,13 @@
+# Evaluation outputs and data: collapsed in GitHub diffs and left out of language stats.
+eval/judges/** linguist-generated=true
+eval/human_pilot_*/** linguist-generated=true
+eval/results_*.json linguist-generated=true
+eval/retrieval_ablation_*.json linguist-generated=true
+eval/retrieval_ablation_*.md linguist-generated=true
+eval/system_scorecard_*.md linguist-generated=true
+eval/latency_*.json linguist-generated=true
+eval/latency_*.md linguist-generated=true
+eval/frozen_voice_reference_*.json linguist-generated=true
+eval/persona_prompt_current.verification.json linguist-generated=true
+db_initializations/docs_db/processed_data/*.json linguist-generated=true
+uv.lock linguist-generated=true

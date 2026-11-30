@@ -1,0 +1,17 @@
+{
+  "uuid": "replace-this-with-a-unique-value",
+  "debug_run": true,
+  "timestamp": "2026-09-20T00:00:00+00:00",
+  "persona": "ada_lovelace",
+  "collection": "1",
+  "query": {
+    "question": "What is the capital of France?",
+    "query_embedding": []
+  },
+  "response": {
+    "answer": "Paris",
+    "answer_embedding": [0.1, 0.2, 0.3],
+    "sources": []
+  },
+  "configuration": {}
+}

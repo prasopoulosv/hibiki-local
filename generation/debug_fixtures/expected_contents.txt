@@ -1,0 +1,41 @@
+These files are placeholder fallbacks for deactivated stages in the generation pipeline in order to facilitate dedicated unit testing.
+
+Expected Content Structure:
+data/
+└── debug_fixtures/
+    ├── fallback_audio.wav
+    ├── fallback_video.mp4
+    └── fallback_final_video.mp4
+
+Example configurations:
+# Test the complete pipeline
+debug:
+  enabled: true
+  stages:
+    text_to_audio: true
+    audio_to_video: true
+    transition_and_finalize: true
+
+# Test only text-to-audio
+debug:
+  enabled: true
+  stages:
+    text_to_audio: true
+    audio_to_video: false
+    transition_and_finalize: false
+
+# Test video generation using known audio
+debug:
+  enabled: true
+  stages:
+    text_to_audio: false
+    audio_to_video: true
+    transition_and_finalize: false
+
+# Test final transition/SMMM processing using a known generated video
+debug:
+  enabled: true
+  stages:
+    text_to_audio: false
+    audio_to_video: false
+    transition_and_finalize: true

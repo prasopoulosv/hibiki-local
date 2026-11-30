@@ -1,0 +1,612 @@
+*{
+  margin: 0px;
+  padding: 0px;
+  box-sizing: border-box;
+}
+
+:root {
+  --nav-height: 72px;
+  --gap: 20px;
+
+  /* Theme colours. index.html picks light or dark before the page draws (src/theme.js).
+     The red accent, text on it, and overlays on videos and photos are the same in both. */
+  --page-bg: #dee2e6;
+  --surface: #ffffff;
+  --surface-muted: #f1f3f5;
+  --text: #212529;
+  --text-muted: #6c757d;
+  --border: #e9ecef;
+  --accent-soft: #fdecee;
+  --scroll-track: #f1f1f1;
+  --scroll-thumb: #888;
+  --scroll-thumb-hover: #555;
+}
+
+:root[data-theme="dark"] {
+  --page-bg: #121417;
+  --surface: #1f2226;
+  --surface-muted: #2b2f34;
+  --text: #e8eaed;
+  --text-muted: #a3abb3;
+  --border: #383d43;
+  --accent-soft: #4a2329;
+  --scroll-track: #1f2226;
+  --scroll-thumb: #4a5057;
+  --scroll-thumb-hover: #6a7178;
+  color-scheme: dark;
+}
+
+/* The logos are black on transparent: in the dark they turn light. A JPEG logo has a
+   white background instead, so it's inverted whole (white turns dark, colours kept). */
+:root[data-theme="dark"] :is(.hibiki-logo, .footer-logo, .about-page-logo, .partner-logo) {
+  filter: brightness(0) invert(0.92);
+}
+
+:root[data-theme="dark"] :is(.footer-logo, .partner-logo)[src$=".jpg"] {
+  filter: invert(0.88) hue-rotate(180deg);
+}
+
+/* Base styles */
+.App {
+  text-align: center;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--page-bg) !important;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--page-bg) !important;
+  color: #ffffff;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--page-bg) !important;
+}
+
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 80px);
+}
+
+
+.navbar-brand {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.navbar-brand img {
+  margin-right: 15px;
+}
+
+/* Main layout: fills the window below the fixed navbar, with no page scroll on a
+   desktop. The left column is as wide as the 4:3 video can be while taking at most
+   60% of the height; the panel under it takes the rest. The chat takes the right. */
+.stage-layout {
+  --stage-height: calc(100dvh - var(--nav-height) - 2 * var(--gap));
+  display: grid;
+  grid-template-columns: min(42%, calc(var(--stage-height) * 0.8)) minmax(0, 1fr);
+  gap: var(--gap);
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + var(--gap)) var(--gap) var(--gap);
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* Video player styles */
+.video-player {
+  flex: none;
+  width: 100%;
+  background-color: var(--surface);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+}
+
+/* A text-only persona: their portrait, or their name, instead of an empty frame. */
+.persona-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #3a3f47, #1f2227);
+}
+
+.persona-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.persona-card-name {
+  padding: 0 24px;
+  font-size: clamp(1.4rem, 3vw, 2.4rem);
+  font-weight: 600;
+  text-align: center;
+  color: #ffffff;
+}
+
+.persona-card-mode {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.video-container {
+  position: relative;
+  background-color: black;
+  border-radius: 8px;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4/3;
+}
+
+.video-container video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* object-fit: cover; */
+  transition: opacity 0.5s ease-in-out;
+}
+
+/* Chatbot styles */
+.chatbot {
+  background-color: var(--surface);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.chatbot h6 {
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+
+/* Chat messages */
+.chat-messages {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 0 4px 0 0;
+  background-color: var(--surface);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+.message-container {
+  margin-bottom: 18px;
+}
+
+.sender-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.message-bubble {
+  width: fit-content;
+  padding: 10px 16px;
+  border-radius: 16px;
+  /* Readable line length however wide the chat gets on a big monitor. */
+  max-width: min(80%, 760px);
+  line-height: 1.45;
+  word-wrap: break-word;
+}
+
+.user-message {
+  background-color: var(--surface-muted);
+  color: var(--text);
+  margin-left: auto;
+}
+
+.persona-message {
+  background-color: #dc3545;
+  color: white;
+}
+
+.persona-message.thinking {
+  display: inline-flex;
+  gap: 6px;
+  padding: 14px 18px;
+}
+
+.persona-message.thinking span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  animation: thinking 1.2s infinite ease-in-out;
+}
+
+.persona-message.thinking span:nth-child(2) { animation-delay: 0.15s; }
+.persona-message.thinking span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes thinking {
+  0%, 80%, 100% { opacity: 0.35; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.video-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.video-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px; /* centred on the first text line, not on text + progress bar */
+  border-radius: 50%;
+  background: #dc3545;
+  animation: recording 1.4s infinite ease-in-out;
+}
+
+@keyframes recording {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.video-status-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* A hairline under the status text. Updates arrive every 5 s; the 4.5 s width transition
+   makes the fill creep forward rather than jump. */
+.video-progress {
+  width: 140px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(108, 117, 125, 0.18);
+  overflow: hidden;
+}
+
+.video-progress-fill {
+  display: block;
+  height: 100%;
+  background: rgba(220, 53, 69, 0.65);
+  transition: width 4.5s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-status-dot { animation: none; }
+  .video-progress-fill { transition: none; }
+}
+
+.system-notice {
+  margin: 0 auto;
+  max-width: 80%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.send-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.persona-message:hover {
+  background-color: #c82333;
+}
+
+/* Chat input */
+.chat-input {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+  background: var(--surface);
+  position: relative;
+  z-index: 1;
+}
+
+/* Before the first question: questions the interviews answer, one tap to ask. */
+.starter-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 14px;
+}
+
+.starter-label {
+  width: 100%;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.starter-chip {
+  border: 1.5px solid #dc3545;
+  border-radius: 18px;
+  background: var(--surface);
+  color: #dc3545;
+  padding: 6px 14px;
+  font-size: 14px;
+  text-align: left;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.starter-chip:hover,
+.starter-chip:focus-visible {
+  background: #dc3545;
+  color: #fff;
+}
+
+/* Under an answer: play its video again, or see its sources. In a failed-answer notice: ask again. */
+.answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.replay-button,
+.sources-button,
+.retry-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.retry-button {
+  margin: 8px auto 0;
+  display: flex;
+  color: #dc3545;
+  border-color: #dc3545;
+}
+
+.replay-button:hover,
+.replay-button:focus-visible,
+.sources-button:hover,
+.sources-button:focus-visible,
+.sources-button[aria-expanded="true"] {
+  color: #dc3545;
+  border-color: #dc3545;
+}
+
+/* Suggested questions while typing, just above the question box. */
+.question-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  z-index: 5;
+}
+
+.question-suggestions li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.question-suggestions li.active,
+.question-suggestions li:hover {
+  background: var(--accent-soft);
+}
+
+/* The hosted page's note on AI answers and what is recorded. */
+.chat-notice {
+  margin: 8px 4px 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.chat-input input {
+  flex-grow: 1;
+  height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--border);
+  border-radius: 23px;
+  font-size: 15px;
+  position: relative;
+  z-index: 1;
+}
+
+.chat-input input:focus {
+  outline: none;
+  border-color: #dc3545;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.12);
+}
+
+.chat-input form {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.send-button,
+.speech-button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50% !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dc3545 !important;
+  border: none !important;
+  min-width: 46px;
+  min-height: 46px;
+  line-height: 1;
+}
+
+.send-button i,
+.speech-button i {
+  font-size: 16px;
+  color: white;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.send-button:hover,
+.speech-button:hover {
+  background-color: #c82333 !important;
+}
+
+.speech-button.listening {
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+/* Phones and narrow windows: the video, then the chat filling the rest of the
+   screen (question box in view), then the sources panel below. */
+@media (max-width: 991.98px) {
+  :root {
+    --gap: 14px;
+  }
+
+  .stage-layout {
+    --video-height: min((100vw - 2 * var(--gap)) * 0.75, 34dvh);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .stage {
+    display: contents;
+  }
+
+  .video-player {
+    order: 1;
+    width: calc(var(--video-height) * 4 / 3 + 12px);
+    max-width: 100%;
+    align-self: center;
+  }
+
+  .chatbot {
+    order: 2;
+    flex: none;
+    height: calc(100dvh - var(--nav-height) - 3 * var(--gap) - var(--video-height) - 12px);
+    min-height: 320px;
+    padding: 16px;
+  }
+
+  .context-panel {
+    order: 3;
+    flex: none;
+    overflow: visible;
+  }
+}

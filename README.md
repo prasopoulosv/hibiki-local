@@ -1,0 +1,270 @@
+# Hibiki
+
+Talk with a person from history, in their own words.
+
+Hibiki answers questions in the voice of a real person, using only what they
+said in their oral history interviews. It ships with **Fred Hirasuna**, a Nisei
+farmer and JACL leader from Fresno, California, whose interviews are held by
+the Henry Madden Library at California State University, Fresno.
+
+<!-- Add a short clip of a conversation with Fred here (docs/fred-demo.gif). -->
+
+## Get started
+
+You need an [OpenAI API key](https://platform.openai.com/api-keys). OpenAI bills
+your key for each answer.
+
+**From the Hibiki download (a ZIP).** Unzip it, open the new folder, and
+double-click **Start Hibiki** (`Start Hibiki.cmd` on Windows, `Start Hibiki.command`
+on a Mac; on Linux run `bash "Start Hibiki.command"`). It installs what it needs,
+including Python, and opens a page in your browser that walks you through the
+rest. The download needs no git, Python or Node.js of your own.
+
+- **Mac:** the first time, macOS may refuse to open it because it was downloaded
+  from the internet. Open **System Settings → Privacy & Security**, scroll down,
+  and press **Open Anyway** next to "Start Hibiki.command". On older macOS,
+  right-click it and choose **Open** instead.
+- **Windows:** if a "publisher could not be verified" or SmartScreen window
+  appears, choose **Run** (or **More info → Run anyway**).
+
+**From the source code.** You also need [git](https://git-scm.com) and
+[Node.js](https://nodejs.org) 20 or newer, for the chat page:
+
+```bash
+git clone https://github.com/AIISLab/Hibiki
+cd Hibiki
+./hibiki.sh go          # on Windows: hibiki.cmd go
+```
+
+The shortcuts run Hibiki with [uv](https://docs.astral.sh/uv/)'s Python 3.12
+(double-click **Start Hibiki** once to install uv). Without uv they fall back to
+your own Python, which must be 3.10 or newer; a Mac's built-in `python3` is older.
+
+One page takes you through **computer check → install → OpenAI key → persona → chat**.
+Choose Fred or create a persona from transcripts; Hibiki handles the remaining
+setup and opens chat at http://127.0.0.1:5173. Later launches reuse your choices.
+If another program is using one of Hibiki's ports, Hibiki uses the next free one
+for that run, and the page's **Open chat** button follows it.
+
+- **Text chat works on any computer.**
+- **Talking video** needs an NVIDIA GPU and downloads about 26 GB of models the
+  first time. Turn on **Talking video** next to the persona's voice model when
+  you choose a persona, or later in **Settings**. Setup starts in text, with no
+  video or voice-model download.
+
+If anything is missing, the page explains what needs attention and lets you
+retry there. Reopen Hibiki after an interruption to resume setup.
+For terminal diagnostics, `./hibiki.sh check` (Windows: `hibiki.cmd check`)
+lists every problem at once.
+
+After setup, run `python ./hibiki.py` from the repository folder to start the
+services with **both the terminal log dashboard and the browser monitor**.
+The equivalent shortcuts are `./hibiki.sh` and, on Windows, `hibiki.cmd`.
+Keep the terminal open while using Hibiki; press **q** or **Ctrl+C** there to stop
+the runner and its services. Closing the browser tab does not stop them.
+
+## Make your own persona
+
+Choose **Create a new persona** during setup. After setup, use
+**Change persona or video settings** on the same page. No extra command is needed.
+
+Enter the person's name and choose a folder or ZIP of UTF-8 `.txt` transcripts.
+Confirm the detected speakers and source credits, then press **Build persona**.
+Hibiki creates the metadata, databases, prompt, and draft evaluation questions.
+Existing `sources.json` citations are imported; otherwise filenames supply the
+initial credits. There are no configuration files to edit.
+
+Builds use your billed OpenAI key. Progress and completed steps are saved; use
+**Retry remaining setup** after an interruption. A completed build automatically
+selects the persona and opens chat. Imported personas and their build data stay local and
+are excluded from Git. Fred's bundled data remains unchanged.
+
+English and Greek text are supported. Greek uses a multilingual embedding model
+and Greek speech-input locale; English style statistics are unavailable for Greek.
+Choose a voice model during persona setup or later under **Settings**:
+
+| Voice model | Languages in Hibiki | Attributes |
+| --- | --- | --- |
+| Text only | English, Greek | No speech-model download |
+| IndexTTS-2 (v2.0.0) | English; **not Greek** | Reference-audio cloning; IndexTTS model license |
+| [OmniVoice](https://github.com/k2-fsa/OmniVoice) | English, Greek | Reference-audio cloning, automatic reference transcription; Apache-2.0 |
+
+Incompatible choices are disabled and rejected by the backend. The voice is heard
+only in talking video, so a voice model installs only when talking video is on for
+that persona; text chat never downloads one, and browsing choices downloads nothing.
+Each voice model has an isolated environment. Settings also lets you replace the
+OpenAI key and turn talking video on or off. Previously downloaded models are kept,
+but an unselected model is not used.
+
+Talking video needs a voice model, an NVIDIA GPU, and the persona's WAV voice
+reference, MP4 talking reference and listening clip (Fred's are included). When
+something is missing, the **Talking video** switch stays off and says what to add.
+Optional JPEG portraits can be uploaded too. Greek OmniVoice synthesis and the
+complete video pipeline still need a live hardware smoke test; automated tests do
+not validate voice quality.
+
+Under **Optional media and evaluation**, choose **Review questions** to check the generated question/evidence pairs, then
+**Run evaluation** to compare active and baseline answers and save a development
+report. Generation and judging use your API key; generated questions and automated
+scores do not substitute for a reviewed evaluation set.
+
+## Put it online
+
+Hosted mode serves the chat page to the public through a
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/),
+which connects out from your computer, so no firewall ports need to open.
+
+```bash
+./hibiki.sh run --hosted          # Windows: hibiki.cmd run --hosted
+```
+
+It starts Hibiki without the setup page; point the tunnel at the chat page (it
+prints the address). In hosted mode:
+
+- Visitors reach only questions, finished videos, how a video is coming along and
+  the portrait. The setup page isn't started, the page shows no Settings link, and
+  nothing else answers.
+- Each question is limited to 500 characters, each visitor to 20 questions an hour,
+  and the day to 300 new answers (the ones OpenAI is paid for). At most 4 are
+  answered at once. Change these with `HIBIKI_HOSTED_MAX_CHARS`, `HIBIKI_HOSTED_PER_HOUR`,
+  `HIBIKI_HOSTED_PER_DAY` and `HIBIKI_HOSTED_AT_ONCE`.
+- Video works as usual, with two checks first: each new answer goes through
+  OpenAI's moderation check (free), and answers it flags for hate, harassment,
+  sexual content, self-harm, graphic violence or illicit content aren't recorded.
+  When 3 videos are already waiting (`HIBIKI_HOSTED_VIDEO_QUEUE`), new answers stay
+  text only. Visitors always get the text, and the page says when there's no video.
+  To remove a video you don't want shown again, delete its folder under
+  `service/data/<persona>/service_db/entries/`.
+- `logs/hosted.jsonl` records when each question was asked, by whom and what
+  happened, never the question. To show visitors a note under the question box,
+  set `HIBIKI_HOSTED_NOTICE`.
+
+Before you share the address, give this computer an OpenAI key from a project with
+a monthly budget, so spending can't run past it.
+
+To have visitors sign in with their email first, put
+[Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/identity/one-time-pin/)
+(one-time PIN) in front of the tunnel, make `cloudflared` check its tokens
+(`access: required: true` with your team name and the application's AUD tag, under
+[originRequest](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/cloudflared-parameters/origin-parameters/)),
+and run with `--hosted --access`. Each visitor is then their sign-in email, in the
+limits and the log. Without `--access`, visitors are told apart by a scrambled
+network address. Cloudflare's free plan covers 50 people.
+
+## Watch application and GPU logs in the terminal
+
+Choose how to open Hibiki from the repository folder:
+
+| Command | What opens |
+| --- | --- |
+| `python ./hibiki.py` | Terminal log dashboard and browser monitor |
+| `python ./hibiki.py run` | Terminal log dashboard only |
+| `python ./hibiki.py run --dashboard` | Terminal log dashboard and browser monitor, explicitly |
+| `python ./hibiki.py go` | Guided browser setup and browser runner |
+| `python ./hibiki.py run --plain` | Plain terminal logs, without the dashboard |
+
+You can replace `python ./hibiki.py` with `./hibiki.sh` on Linux/macOS or
+`hibiki.cmd` on Windows. Double-clicking **Start Hibiki** opens the guided browser
+flow. The default command checks the existing installation before starting;
+if checks fail, use `go` to finish setup.
+
+The terminal dashboard appears when input and output are attached to a terminal.
+It uses Textual, whose
+version is pinned in `requirements-tui.txt`. If it is missing, `run` uses uv to
+prepare a cached, isolated environment before starting services. The first run
+needs an internet connection. Without uv, install that requirements file into
+the Python environment you use for Hibiki, or use `--plain`.
+
+The terminal and browser monitor share one set of running services. The browser
+opens automatically; if it does not, use the monitor address printed in the
+terminal. Closing its tab leaves the runner active. Press **q** or **Ctrl+C** in
+the terminal to stop the services and browser monitor together.
+
+Each application has a pane in a
+2×2 grid, with four panes per page. The **Generation Pipeline** pane represents
+the generation engine; the generation API has its own application pane.
+Select the pipeline and press **Enter** to see GPU panes, using the same GPU IDs
+as the existing job allocator. Idle GPUs appear after the engine reports its
+device count. Worker output includes the job ID, including concurrent jobs on
+the same GPU. Opening this view does not start or schedule work.
+The pipeline reports job and GPU usage changes once, rather than printing the
+same status table every polling cycle. Worker output continues to stream as it arrives.
+
+| Key | Action |
+| --- | --- |
+| Arrow keys | Move focus between panes in the grid |
+| Ctrl+PageUp / Ctrl+PageDown | Previous / next page (wraps around) |
+| Tab / Shift+Tab | Focus the next / previous pane on this page |
+| Enter | Open GPU logs from the Generation Pipeline pane |
+| Esc | Return to application logs |
+| r | Read captured runner messages and background errors; Esc returns |
+| PageUp / PageDown | Scroll the focused pane and pause automatic scrolling |
+| k / j | Scroll one line up / down |
+| End | Follow the latest logs again |
+| q / Ctrl+C | Stop the runner and its managed processes |
+
+The focused pane has a heavy, highlighted border. The dashboard uses a dark
+purple-gray palette, with pale text and focus borders. Status
+labels use green for running, yellow for paused history, red for a failed
+process, and orange for a process that exited successfully. Labels keep the
+state readable without relying on color. Terminal-size warnings also use orange.
+Mouse scrolling and scrollbars are also available. Application and
+GPU pages keep their focus and scroll positions when switching views. Panes
+retain the latest 2,000 lines; once older lines leave this buffer, paused views
+move forward to the oldest remaining lines. Long lines are clipped to the pane
+width (and display history limits each line to 8,192 characters). ANSI styles
+and terminal controls are removed from display. Full application output stays
+in `logs/`; GPU records are also saved in `logs/generation-engine.log`. Recent
+runner messages are saved to `logs/runner.log` when the dashboard closes.
+
+Resize the terminal to change the pane sizes. Below 50 columns or 16 rows, a
+small message replaces the grid; navigation and quitting still work. Use
+`--plain` or `HIBIKI_PLAIN=1` for the original text stream, also used automatically
+for redirected output and terminals with `TERM=dumb`. Bootstrap, setup and plain
+output do not require Textual. With the default command, `--plain` keeps the
+browser monitor and replaces the TUI with plain logs; use `run --plain` for
+terminal output alone. When the browser monitor is running, a service crash
+leaves the runner open so you can inspect logs and restart that service.
+Terminal-only runs stop on a service exit; hosted runs restart failed services.
+
+## How it works
+
+![How Hibiki answers a question](service/diagram.png)
+
+| Folder | What it does |
+| --- | --- |
+| `hibiki.py`, `hibiki/` | Checks your machine, installs everything, starts and watches the services |
+| `service/` | Finds the interview passages that answer a question and writes the answer in the persona's voice; also the evaluation code |
+| `generation/` | Turns an answer into speech and a talking video (needs an NVIDIA GPU) |
+| `client/` | The chat web page |
+| `utils/` | Turns transcripts into a searchable knowledge base; a simulated visitor for testing |
+
+## Research
+
+The evaluation behind our paper is in `service/eval/`. The exact result files
+are attached to the [paper release](https://github.com/AIISLab/Hibiki/releases/tag/paper-2026).
+
+## Credits
+
+- **Interviews:** Hirasuna, F. (1980, December 19). Oral history interview. Success Through Perseverance, Special Collections Research Center, Henry Madden Library, California State University, Fresno. (ddr-csujad-8-88). Hirasuna, F., & Hirasuna, S. (1999, January 13). Fred & Setsu Hirasuna interview [conducted by I. Taniguchi]. JACL-CCDC Japanese American Oral History Collection, Special Collections, Henry Madden Library, California State University, Fresno.
+- With thanks to the Hirasuna family.
+- Built at the AIIS Lab, California State University, Fresno. See [CONTRIBUTORS.md](CONTRIBUTORS.md).
+- Includes [LatentSync](https://github.com/bytedance/LatentSync) (Apache-2.0) and [RIFE](https://github.com/hzwer/ECCV2022-RIFE) (MIT), with their licenses in `generation/models/`. [IndexTTS-2](https://github.com/index-tts/index-tts) is downloaded during setup and is under its own license; read it before using Hibiki commercially.
+
+## Contributing
+
+Before your first push, turn on the leak check. It scans every commit you push
+for API keys, personal paths and material that must not be published, and
+stops the push if it finds any:
+
+```bash
+git config core.hooksPath tools/hooks
+```
+
+## License
+
+The code is Apache-2.0. See [LICENSE](LICENSE).
+
+Fred Hirasuna's interviews, voice and face are not: they are CC BY-NC-ND 4.0
+(free to share unchanged, with credit, for non-commercial use).
+[LICENSE-FRED.md](LICENSE-FRED.md) lists the files it covers.

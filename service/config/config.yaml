@@ -1,0 +1,72 @@
+# Embedding
+embedding:
+  name: "all-MiniLM-L6-v2"
+  # The Hugging Face commit the persona databases were built with. Generation and the
+  # database helpers load the same one (eval/test_embedding_version.py checks).
+  revision: "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+
+# Model
+model:
+  name: "gpt-5.6-luna"
+  reasoning: true
+  temperature: 0.0
+  max_tokens: 4096 # tokens
+  api_key: null  # Load the key from the environment.
+  api_key_ENV_var: OPENAI_API_KEY  # Environment variable for the API key.
+
+# Docs DB
+docs_db:
+  max_characters_per_entry: 2000 # Max tokens per entry
+  top_k: 30 # Candidate limit for the proposed retrieval condition.
+  min_score: 0.2 # Minimum similarity score to include a chunk (0.2 = social sciences standard). Set to null to disable.
+
+# Gallery DB
+gallery_db:
+  top_k: 5 # Max entries to consider for similarity search
+  gallery_similarity_threshold: 0.5 # Min score to consider for similarity search in gallery db
+
+# Service DB
+service_db:
+# Empirical results suggest 0.73 and 0.87 as the plateau for avoid false positives
+  service_db_answer_similarity_threshold: 0.73 # Min score to consider for similarity search of answers in service db
+  service_db_question_similarity_threshold: 0.87 # Min score to consider for similarity search of questions in service db
+
+# Persona Generation
+persona_generation:
+  min_chunks_for_gen: 3
+  min_total_tokens_for_gen: 300
+  model: "gpt-5.6-luna"
+  # One-time setup calls write a whole persona spec (and style rules); a reasoning
+  # model spends part of this on thinking, so it needs far more than chat answers.
+  max_tokens: 32000
+  # Style guidance limits. ner_model is the spaCy model used to keep names, places,
+  # dates, and numbers out of the style block.
+  style:
+    max_per_category: 3
+    max_instead_of: 3
+    # Build the style statistics from every other persona turn; the other half is held out for
+    # the voice evaluation (eval/freeze_voice_reference.py), so it is never scored against the
+    # text the guidance was taken from.
+    holdout: true
+    ner_model: "en_core_web_sm"
+
+persona_setup:
+  persona_name: "fred_hirasuna"
+
+# The chat page: the only website allowed to call the answer service from a browser
+chat_page:
+  port: 5173 # The launcher's HIBIKI_CLIENT_PORT wins when it moves the chat page
+
+# Communication with generation-pipeline (Hibiki's own parts only; no browser access)
+api_generation:
+  port: 8000 # Port for the generation pipeline
+  host: "127.0.0.1" # Only this computer; nothing else in Hibiki needs more
+
+# Local generation worker API
+generation_pipeline:
+  url: "http://127.0.0.1:8002"
+
+# Communication with client
+api_client:
+  port: 5002 # Port for the client
+  host: "127.0.0.1" # Only this computer; nothing else in Hibiki needs more

@@ -1,0 +1,40 @@
+.idea/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+.DS_Store
+
+data/logs/
+data/*/persona_prompt.txt
+data/*/persona_prompt.backup.txt
+data/*/persona_prompt.draft.txt
+data/*/persona_meta.json
+
+# Generated media (too large for git)
+data/*/service_db/entries/
+data/*/placeholders/*.mp4
+
+# Local evaluation outputs
+eval/results_*.json
+eval/blinded_*.md
+eval/judged_*.json
+eval/judged_*_summary.md
+eval/claim_eval_*.json
+eval/claim_eval_*_summary.md
+eval/cross_judge_agreement_*.md
+eval/agreement_*.md
+eval/scoring_sheet_*.md
+eval/analysis_*.md
+eval/idiolect_*.md
+eval/judge_stats_*.md
+eval/system_scorecard_*.md
+eval/retrieval_ablation_*.json
+eval/retrieval_ablation_*.md
+eval/*.partial.jsonl
+
+# Fred ships ready to chat (the lab holds the copyright). Other personas stay local.
+!data/fred_hirasuna/persona_prompt.txt
+!data/fred_hirasuna/persona_meta.json
+!data/fred_hirasuna/placeholders/final_video.mp4
