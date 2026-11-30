@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 import webbrowser
 
 from . import checks, config, dashboard, env, hosted, install, procs, tui, ui
-from .system import has_gpu
+from .system import has_gpu, resolve
 
 
 def _gpu_from_args(args: argparse.Namespace) -> bool:
@@ -41,6 +42,20 @@ def cmd_models(args: argparse.Namespace) -> int:
     env.load()
     install.download_models()
     return 0
+
+
+def cmd_video_preview(args: argparse.Namespace) -> int:
+    project = config.ROOT / "generation" / "low_vram"
+    voice = ["--group", "voice"] if args.text else []
+    command = ["uv", "run", "--locked", "--project", str(project), "--python", "3.12",
+               *voice, "python", str(project / "preview.py")]
+    for option in ("device", "adapter", "seconds", "output", "text", "language"):
+        if (value := getattr(args, option)) is not None:
+            command.extend((f"--{option}", str(value)))
+    try:
+        return subprocess.run(resolve(command)).returncode
+    except FileNotFoundError:
+        raise ui.Abort("Install uv to run the low-VRAM video preview.") from None
 
 
 def cmd_key(args: argparse.Namespace) -> int:
@@ -244,6 +259,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     models = sub.add_parser("models", parents=[common], help="download just the model weights")
     models.set_defaults(func=cmd_models)
+
+    preview = sub.add_parser("video-preview", help="render a short low-VRAM lip-sync test")
+    preview.add_argument("--device", choices=("directml", "cpu"), help="use DirectML on Windows or test on the CPU")
+    preview.add_argument("--adapter", type=int, help="DirectML adapter index (default 0)")
+    preview.add_argument("--seconds", type=float, help="preview length (default 3 seconds)")
+    preview.add_argument("--output", help="a new .mp4 output path")
+    preview.add_argument("--text", help="synthesize a short line with OmniVoice on the CPU")
+    preview.add_argument("--language", choices=("en", "el", "zh"), help="language for --text (default en)")
+    preview.set_defaults(func=cmd_video_preview)
 
     run = sub.add_parser("run", parents=[common], help="check, then start every service")
     run.add_argument("--skip-checks", action="store_true", help="start without checking first")
