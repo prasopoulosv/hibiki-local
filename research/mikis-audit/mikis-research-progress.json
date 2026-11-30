@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "scope": "Mikis diagnosis before retrieval optimization",
+  "updated_utc": "2026-11-30T20:18:21.161765+00:00",
+  "research_confidential": true,
+  "repository_head": "44ef531b869cfdd350d787fc79c34c29aa5eb140",
+  "dataset": {
+    "split": "development_only",
+    "items": 10,
+    "full": 8,
+    "partial": 1,
+    "zero": 1,
+    "distinct_positive_anchors": 8
+  },
+  "completed_stages": [
+    {
+      "stage": 1,
+      "name": "pipeline and input audit",
+      "status": "verified",
+      "evidence": [
+        "01_repository_audit.md",
+        "raw/original_hashes.json",
+        "raw/initial_status.txt"
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "baseline reproduction",
+      "status": "verified",
+      "generation_responses": 20,
+      "fresh_ranked_candidates": 300,
+      "evidence": [
+        "raw/replay",
+        "raw/scorecard_replay",
+        "raw/validation.txt"
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "integrity and denominators",
+      "status": "verified",
+      "historical_raw_absolute_outputs_checked": 20,
+      "evidence": [
+        "02_evaluation_integrity_report.md",
+        "raw/metrics.json",
+        "raw/historical_claims.json",
+        "raw/lexical_checks.json",
+        "raw/latency_recomputed.json"
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "question trace and ingestion",
+      "status": "verified",
+      "evidence": [
+        "03_per_question_failure_analysis.csv",
+        "04_retrieval_ablation_results.csv",
+        "raw/trace.json",
+        "raw/pages",
+        "raw/index_integrity.json",
+        "raw/page_coverage.json"
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "matched oracle",
+      "status": "executed",
+      "fresh_generation_responses": 20,
+      "new_grade_calls_completed": 30,
+      "graded_answers": 20,
+      "evidence": [
+        "05_oracle_retrieval_results.md",
+        "raw/oracle_contexts.json",
+        "raw/oracle_metrics.json",
+        "raw/outcomes.csv"
+      ]
+    },
+    {
+      "stage": 6,
+      "name": "independent grader and sensitivity",
+      "status": "executed",
+      "independent_questions": 10,
+      "reversed_order_probes": 2,
+      "position_compatibility_responses": 10,
+      "position_native_probes_successful": 1,
+      "evidence": [
+        "raw/local_core_results.json",
+        "raw/judge_order_sensitivity.json",
+        "raw/position_outcomes.json"
+      ]
+    }
+  ],
+  "key_results": {
+    "oracle_core_coverage": {
+      "replay_each": "4/9",
+      "oracle_each": "9/9"
+    },
+    "replay_missed_cited_ranks": {
+      "mikis_archive": 852,
+      "mikis_diary": 1939,
+      "mikis_axion": 100,
+      "mikis_scene": 222,
+      "mikis_partial": 815
+    },
+    "retrieval_primary_failure_location": "pre-packing candidate selection",
+    "current_deployment_change": false
+  },
+  "limitations": [
+    "Ten development items; two share the same source span.",
+    "Core coverage and historical truth of all added detail are distinct.",
+    "No completed human reviews or validated Greek voice scale.",
+    "Independent local judge demonstrated order sensitivity.",
+    "No held-out retrieval comparison or production optimization."
+  ],
+  "pending": [
+    "Two-stage blind Greek source and attribution review",
+    "Independent development/calibration/held-out splits grouped by shared evidence",
+    "First lexical and hybrid comparison after labels freeze",
+    "Targeted OCR/title/antecedent analysis and endpoint timing if selected methods justify it"
+  ],
+  "next_stage": "See numbered priorities in 10_final_research_report.md",
+  "entry_points": {
+    "reproduction": "REPRODUCE.md",
+    "raw": "raw/",
+    "review": "REVIEW.md",
+    "manifest": "11_reproducibility_manifest.json"
+  }
+}
