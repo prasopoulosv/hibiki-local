@@ -3,7 +3,6 @@ import os, subprocess, sys
 from job_progress import lipsync_chunks, run_and_watch, write_progress
 
 def generate_video(folder_uuid, folder_reference, gpu_id, filename_video="reference_talking_video.mp4"):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] Loading VIDEO on GPU ID: {gpu_id}")
     # Absolute paths to required files
     reference_talking_video_path = os.path.abspath(os.path.join(folder_reference, filename_video))
@@ -35,7 +34,8 @@ def generate_video(folder_uuid, folder_reference, gpu_id, filename_video="refere
 
     env = os.environ.copy()
     env["PYTHONPATH"] = latentsync_root + os.pathsep + env.get("PYTHONPATH", "")
-    env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
+    if env.get("HIBIKI_GPU_BACKEND") != "rocm":
+        env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     def report_chunks(line):
         chunks = lipsync_chunks(line)
         if chunks:

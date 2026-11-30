@@ -74,7 +74,7 @@ def build(
         f"Version: {version()}",
         f"Computer: {platform.system()} {platform.release()} ({platform.machine()}), "
         f"Python {platform.python_version()}",
-        f"Video (NVIDIA graphics card): {'yes' if gpu else 'no'}",
+        f"Talking video enabled: {'yes' if gpu else 'no'}",
         f"What failed: {about}",
     ]
     if problem:

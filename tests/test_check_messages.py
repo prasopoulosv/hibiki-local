@@ -26,7 +26,7 @@ def every_check():
 class MessageTests(unittest.TestCase):
     def test_every_check_that_can_block_has_plain_words(self):
         for check in every_check():
-            if not check.advisory or check.name == "NVIDIA GPU available":
+            if not check.advisory or check.name == "Video GPU available":
                 self.assertTrue(check.plain, check.name)
 
     def test_plain_words_never_tell_people_to_type_commands(self):

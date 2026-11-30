@@ -36,7 +36,9 @@ English/Chinese, not Greek; choose [OmniVoice](https://github.com/k2-fsa/OmniVoi
 for Greek. Text-only mode installs neither speech model.
 
 To enable the video pipeline, also supply the persona's reference WAV, talking
-MP4 and listening MP4, and enable video in Settings on an NVIDIA GPU machine.
+MP4 and listening MP4, and enable video in Settings on a machine with a compatible GPU.
+For Radeon, select OmniVoice and follow the [Radeon setup instructions](../README.md#talking-video-on-amd-radeon).
+Hibiki uses a separate Generation environment for each ROCm profile.
 The legacy `setup.sh` delegates to the same selected-model installer; it no longer
 implicitly installs IndexTTS-2. Direct synthesis fails rather than falling back
 to an unselected or incompatible model.

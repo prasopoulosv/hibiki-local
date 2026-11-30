@@ -47,7 +47,7 @@ If another program is using one of Hibiki's ports, Hibiki uses the next free one
 for that run, and the page's **Open chat** button follows it.
 
 - **Text chat works on any computer.**
-- **Talking video** needs an NVIDIA GPU and downloads about 26 GB of models the
+- **Talking video** needs an NVIDIA GPU or a compatible AMD Radeon GPU and downloads about 26 GB of models the
   first time. Turn on **Talking video** next to the persona's voice model when
   you choose a persona, or later in **Settings**. Setup starts in text, with no
   video or voice-model download.
@@ -96,12 +96,39 @@ Each voice model has an isolated environment. Settings also lets you replace the
 OpenAI key and turn talking video on or off. Previously downloaded models are kept,
 but an unselected model is not used.
 
-Talking video needs a voice model, an NVIDIA GPU, and the persona's WAV voice
+Talking video needs a voice model, a compatible GPU, and the persona's WAV voice
 reference, MP4 talking reference and listening clip (Fred's are included). When
 something is missing, the **Talking video** switch stays off and says what to add.
 Optional JPEG portraits can be uploaded too. Greek OmniVoice synthesis and the
 complete video pipeline still need a live hardware smoke test; automated tests do
 not validate voice quality.
+
+### Talking video on AMD Radeon
+
+Radeon video support is experimental and currently uses **OmniVoice**. Use a
+64-bit x86 system and an AMD driver compatible with the ROCm versions below.
+Hibiki checks that PyTorch can run a GPU operation before downloading video
+models.
+
+| Platform | PyTorch runtime |
+| --- | --- |
+| Linux | ROCm 6.2 for Generation and ROCm 6.4 for OmniVoice |
+| Native Windows | AMD's ROCm 7.2.1 wheels with Python 3.12 for both |
+
+On Linux, Hibiki can select Radeon automatically when the AMD compute device
+is exposed through `/dev/kfd` and no NVIDIA GPU is detected. On Windows, set
+`HIBIKI_GPU_BACKEND=rocm` before launching Hibiki. Use the same setting to
+select Radeon explicitly on a Linux machine with both GPU types. On either
+platform, open Settings, select **OmniVoice**, and turn on **Talking video**.
+
+To launch with Radeon from PowerShell:
+
+```powershell
+$env:HIBIKI_GPU_BACKEND = "rocm"
+.\hibiki.cmd go
+```
+
+Check your GPU and driver against AMD's [Radeon compatibility tables](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/).
 
 Under **Optional media and evaluation**, choose **Review questions** to check the generated question/evidence pairs, then
 **Run evaluation** to compare active and baseline answers and save a development
@@ -235,7 +262,7 @@ Terminal-only runs stop on a service exit; hosted runs restart failed services.
 | --- | --- |
 | `hibiki.py`, `hibiki/` | Checks your machine, installs everything, starts and watches the services |
 | `service/` | Finds the interview passages that answer a question and writes the answer in the persona's voice; also the evaluation code |
-| `generation/` | Turns an answer into speech and a talking video (needs an NVIDIA GPU) |
+| `generation/` | Turns an answer into speech and a talking video using a compatible GPU |
 | `client/` | The chat web page |
 | `utils/` | Turns transcripts into a searchable knowledge base; a simulated visitor for testing |
 

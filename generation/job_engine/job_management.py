@@ -203,7 +203,17 @@ def similar_job_exists(session, jobA):
 
 def get_env_for_gpu(gpu_id):
     env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
+    backend = globals.GPU_BACKEND
+    env["HIBIKI_GPU_BACKEND"] = backend
+    # The engine allocates indices from the devices it can already see. Keep
+    # the caller's mask order when choosing one of those devices for the job.
+    visible = env.get("CUDA_VISIBLE_DEVICES")
+    if backend == "rocm":
+        visible = env.get("HIP_VISIBLE_DEVICES", visible)
+        env.pop("CUDA_VISIBLE_DEVICES", None)
+    device = visible.split(",")[gpu_id].strip() if visible is not None else str(gpu_id)
+    variable = "HIP_VISIBLE_DEVICES" if backend == "rocm" else "CUDA_VISIBLE_DEVICES"
+    env[variable] = device
     return env
 
 def start_job(session, job):
@@ -218,7 +228,7 @@ def start_job(session, job):
     env = get_env_for_gpu(gpu_id)
     env["COQUI_TOS_AGREED"] = "1"
     env["PYTHONUNBUFFERED"] = "1"
-    # CUDA_VISIBLE_DEVICES remaps the assigned physical GPU to device zero.
+    # The worker gets one visible device at index zero.
     process_gpu_id = 0
 
     try:

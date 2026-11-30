@@ -3,6 +3,7 @@
 
     .venv/bin/python -m unittest test_job_failures
 """
+import os
 import unittest
 from unittest.mock import patch
 
@@ -25,6 +26,24 @@ class FakeProcess:
     def kill(self):
         self.killed = True
         self.exit_code = -9
+
+
+class GPUAssignmentTests(unittest.TestCase):
+    def test_hip_selects_within_the_existing_mask_and_preserves_rocr_visibility(self):
+        with patch.object(globals, "GPU_BACKEND", "rocm"), \
+             patch.dict(os.environ, {"HIP_VISIBLE_DEVICES": "2,0", "ROCR_VISIBLE_DEVICES": "3,4,5"}, clear=True):
+            env = job_management.get_env_for_gpu(1)
+        self.assertEqual(env["HIP_VISIBLE_DEVICES"], "0")
+        self.assertEqual(env["ROCR_VISIBLE_DEVICES"], "3,4,5")
+        self.assertEqual(env["HIBIKI_GPU_BACKEND"], "rocm")
+        self.assertNotIn("CUDA_VISIBLE_DEVICES", env)
+
+    def test_cuda_preserves_the_existing_device_order(self):
+        with patch.object(globals, "GPU_BACKEND", "cuda"), \
+             patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": "3,1"}, clear=True):
+            env = job_management.get_env_for_gpu(0)
+        self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "3")
+        self.assertNotIn("HIP_VISIBLE_DEVICES", env)
 
 
 class FailedJobTests(unittest.TestCase):

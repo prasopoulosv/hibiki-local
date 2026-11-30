@@ -13,7 +13,7 @@ MODELS = {
                   "source": "https://github.com/index-tts/index-tts/tree/v2.0.0"},
     "omnivoice": {"name": "OmniVoice", "languages": ["en", "el", "zh"], "language_support": "Greek and English; 600+ languages upstream",
                   "features": "Zero-shot voice cloning; 24 kHz audio; downloads include speech tokenizer and Whisper for automatic reference transcription",
-                  "hardware": "Isolated PyTorch 2.8 environment; CUDA 12.8 on NVIDIA, CPU otherwise. Hibiki video requires NVIDIA.",
+                  "hardware": "Isolated PyTorch environment for NVIDIA or compatible AMD Radeon GPUs",
                   "license": "Apache-2.0", "source": "https://github.com/k2-fsa/OmniVoice"},
 }
 OMNIVOICE_VERSION = "0.2.1"
@@ -71,7 +71,8 @@ def model_root(provider: str, generation=None):
 
 
 def interpreter(provider: str, generation=None):
-    return system.venv_python(model_root(provider, generation) / ".venv")
+    rocm = provider == "omnivoice" and system.gpu_backend() == "rocm"
+    return system.venv_python(model_root(provider, generation) / (f".venv-{system.rocm_group()}" if rocm else ".venv"))
 
 
 def installed(provider: str, generation=None) -> bool:
@@ -100,9 +101,11 @@ def video_blocker(persona: str, provider: str, gpu: bool) -> str:
     """Why talking video can't be turned on with this voice model, in plain
     words for the page; empty when it can."""
     if not gpu:
-        return "Talking video needs an NVIDIA graphics card."
+        return "Talking video needs an NVIDIA or compatible AMD Radeon graphics card."
     if provider == "none":
         return "Choose a voice model first: the video speaks with it."
+    if provider == "indextts2" and system.gpu_backend() == "rocm":
+        return "Choose OmniVoice for talking video on an AMD Radeon graphics card."
     meta = personas.read_json(personas.data_dir(persona) / "persona_meta.json", {})
     try:
         validate(provider, meta.get("language", "en"))

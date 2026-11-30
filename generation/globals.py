@@ -11,8 +11,10 @@ MAX_JOBS_PER_GPU = config["MAX_JOBS_PER_GPU"]
 if not torch.cuda.is_available():
     print("[ERROR] No GPUs found.")
     sys.exit(1)
+GPU_BACKEND = "rocm" if torch.version.hip else "cuda"
 MAX_GPUS = torch.cuda.device_count()
 print(f"[INFO] Detected {MAX_GPUS} GPU(s).")
+print(f"[INFO] GPU backend: {GPU_BACKEND}.")
 MAX_CAPACITY = MAX_GPUS * MAX_JOBS_PER_GPU
 WAITING_TIME = config["WAITING_TIME"]
 SERVICE_GENERATION_API_URL = config["SERVICE_GENERATION_API_URL"]

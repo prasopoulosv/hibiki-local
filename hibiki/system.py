@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import os
+import platform
 import shutil
 import signal
 import socket
@@ -74,9 +75,67 @@ def torch_hub_checkpoints() -> Path:
     return Path(torch_home) / "hub" / "checkpoints"
 
 
+def rocm_platform() -> bool:
+    return (sys.platform.startswith("linux") or IS_WINDOWS) and platform.machine().lower() in {"x86_64", "amd64"}
+
+
+def gpu_backend() -> str:
+    """Choose the video environment. Existing NVIDIA setups keep priority."""
+    requested = os.environ.get("HIBIKI_GPU_BACKEND", "").strip().lower()
+    if requested in {"cuda", "rocm"}:
+        return requested
+    if sys.platform.startswith("linux") and rocm_platform() and Path("/dev/kfd").exists():
+        if not _has_nvidia_gpu():
+            return "rocm"
+    return "cuda"
+
+
+def rocm_group() -> str:
+    return "rocm-windows" if IS_WINDOWS else "rocm"
+
+
+def generation_python(generation: Path) -> Path:
+    venv = f".venv-{rocm_group()}" if gpu_backend() == "rocm" else ".venv"
+    return venv_python(generation / venv)
+
+
+def generation_command(generation: Path) -> list[str]:
+    # Use the prepared Radeon interpreter directly so uv doesn't sync CUDA.
+    if gpu_backend() == "rocm":
+        return [str(generation_python(generation))]
+    return ["uv", "run", "python"]
+
+
+def rocm_problem(python: Path) -> str | None:
+    """Exercise the installed runtime without importing PyTorch in the launcher."""
+    if not rocm_platform():
+        return "Radeon video support needs 64-bit x86 Linux or Windows."
+    if not python.is_file():
+        return "The Radeon PyTorch environment hasn't been installed yet."
+    script = (
+        "import torch; "
+        "assert torch.version.hip and torch.cuda.is_available(); "
+        "x = torch.ones((2, 2), device='cuda', dtype=torch.float16); "
+        "assert (x @ x)[0, 0].item() == 2"
+    )
+    try:
+        subprocess.run([str(python), "-c", script], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, check=True, timeout=30)
+    except (subprocess.SubprocessError, OSError):
+        return ("The Radeon PyTorch environment couldn't run a GPU operation. "
+                "Check the AMD driver, GPU support for this ROCm version, and GPU access.")
+    return None
+
+
 def has_gpu() -> bool:
     if os.environ.get("HIBIKI_NO_GPU") == "1":
         return False
+    if gpu_backend() == "rocm":
+        return rocm_platform()
+    return _has_nvidia_gpu()
+
+
+def _has_nvidia_gpu() -> bool:
     if not which("nvidia-smi"):
         return False
     try:

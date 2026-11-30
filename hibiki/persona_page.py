@@ -34,7 +34,7 @@ PANEL = r'''
 <label>Language<select id="language"><option value="en">English</option><option value="el">Greek</option></select></label>
 <label>Voice model<select id="newVoice"><option value="none">Text only</option></select></label>
 <div id="newVoiceInfo" class="muted voice-info"></div>
-<small>Nothing downloads while you choose. The voice is heard only in talking video, so its model downloads when you turn video on for this persona (an NVIDIA GPU and the persona's reference media are needed).</small>
+<small>The voice model downloads when you turn on talking video for this persona. Video needs a compatible GPU and the persona's reference media.</small>
 <h3>Who is speaking?</h3><div id="speakers"></div>
 <label id="singleWrap" hidden><input id="single" type="checkbox"> These transcripts contain only this person's words.</label>
 <h3>Source credits</h3><div id="credits"></div>
@@ -242,7 +242,7 @@ async function poll() {
         if (persona.managed && persona.ready) {
           const details = document.createElement('details');
           const summary = document.createElement('summary'); summary.textContent = 'Optional media and evaluation'; details.append(summary);
-          const help = document.createElement('small'); help.textContent = 'Text chat needs no media. Talking video needs all three voice/video files (up to 500 MB each), a voice model and an NVIDIA GPU. Choose Use this persona again after adding them.'; details.append(help);
+          const help = document.createElement('small'); help.textContent = 'Text chat needs no media. Talking video needs all three voice/video files (up to 500 MB each), a voice model and a compatible GPU. Choose Use this persona again after adding them.'; details.append(help);
           for (const [kind,label,accept] of [['portrait','Portrait (JPEG)','.jpg,.jpeg'],['voice','Voice reference (WAV)','.wav'],['reference','Talking reference (MP4)','.mp4'],['listening','Listening loop (MP4)','.mp4']]) {
             const input = document.createElement('input'); input.type = 'file'; input.accept = accept;
             const field = document.createElement('label'); field.textContent = label; field.append(input); details.append(field);
