@@ -31,6 +31,8 @@ from .system import IS_WINDOWS, torch_hub_checkpoints, venv_python, which, windo
 def _sync_rocm(generation: Path, python: Path, out: Listener, *, only_group: bool = False) -> None:
     if not system.rocm_platform():
         raise ui.Abort("Radeon video support needs 64-bit x86 Linux or Windows.")
+    if problem := system.windows_rocm_problem():
+        raise ui.Abort(problem)
     args = ["--only-group"] if only_group else ["--no-default-groups", "--group"]
     environment = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(python.parent.parent.resolve())}
     run_command(["uv", "sync", "--locked", "--python", "3.12", *args, system.rocm_group()],
@@ -462,4 +464,4 @@ def setup(*, gpu: bool, skip_models: bool = False) -> None:
     if not run_steps(plan_steps(gpu=gpu, skip_models=skip_models), out):
         raise ui.Abort(out.failure)
     if not gpu:
-        ui.warn("No GPU: skipped generation/ and its models.")
+        ui.warn("Skipped video generation and its models. Text chat is available.")

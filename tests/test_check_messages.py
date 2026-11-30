@@ -1,5 +1,6 @@
 """What the page shows for each check: plain words, no commands."""
 
+import os
 import socket
 import sys
 import tempfile
@@ -73,6 +74,34 @@ class ActivePersonaTests(unittest.TestCase):
         self.assertIn("Ana Lopez", check.plain)
         self.assertNotIn("Fred", check.plain)
         self.assertNotIn("Download Hibiki again", check.plain)
+
+
+class WindowsRadeonTests(unittest.TestCase):
+    def setUp(self):
+        for patcher in (
+            patch.object(system, "IS_WINDOWS", True),
+            patch.object(system, "rocm_platform", return_value=True),
+            patch.object(system, "_has_nvidia_gpu", return_value=False),
+            patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "", "HIBIKI_NO_GPU": ""}),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_rx_570_is_named_in_the_setup_warning_and_remains_text_only(self):
+        with patch.object(system, "_windows_radeons", return_value=("Radeon RX 570 Series",)):
+            check = next(c for c in checks.build_checks(gpu=False) if c.name == "Video GPU available")
+            rows = checks.page_rows(checks.run([check], gpu=False))
+            self.assertIn("Windows detected Radeon RX 570 Series", rows[0]["message"])
+            self.assertIn("ROCm 7.2.1", rows[0]["message"])
+            with patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "rocm"}):
+                self.assertFalse(system.has_gpu())
+
+    def test_a_supported_radeon_is_selected_automatically_without_nvidia(self):
+        with patch.object(system, "_windows_radeons", return_value=("AMD Radeon RX 9070 XT",)):
+            self.assertEqual(system.gpu_backend(), "rocm")
+            self.assertTrue(system.has_gpu())
+            with patch.object(system, "_has_nvidia_gpu", return_value=True):
+                self.assertEqual(system.gpu_backend(), "cuda")
 
 
 class PageRowTests(unittest.TestCase):

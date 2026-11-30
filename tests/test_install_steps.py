@@ -94,6 +94,7 @@ class PlanTests(unittest.TestCase):
                  patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "rocm"}), \
                  patch.object(system, "IS_WINDOWS", windows), \
                  patch.object(system, "rocm_platform", return_value=True), \
+                 patch.object(system, "windows_rocm_problem", return_value=None), \
                  patch.object(system, "rocm_problem", return_value="GPU operation failed") as probe, \
                  patch.object(install, "run_command") as run:
                 python = system.generation_python(repo.path)
@@ -107,6 +108,16 @@ class PlanTests(unittest.TestCase):
                                  str(repo.path / f".venv-{group}"))
                 probe.assert_called_once_with(python)
                 self.assertEqual(system.generation_command(repo.path), [str(python)])
+
+    def test_unsupported_windows_radeon_stops_before_the_rocm_download(self):
+        repo = next(repo for repo in config.REPOS if repo.name == config.GENERATION)
+        with patch.object(system, "IS_WINDOWS", True), \
+             patch.object(system, "rocm_platform", return_value=True), \
+             patch.object(system, "_windows_radeons", return_value=("Radeon RX 570 Series",)), \
+             patch.object(install, "run_command") as run:
+            with self.assertRaisesRegex(ui.Abort, "Radeon RX 570 Series"):
+                install._sync_rocm(repo.path, system.generation_python(repo.path), Recorder())
+        run.assert_not_called()
 
     def test_without_a_gpu_there_is_no_video_part(self):
         keys = [s.key for s in install.plan_steps(gpu=False)]

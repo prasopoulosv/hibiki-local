@@ -101,7 +101,7 @@ def video_blocker(persona: str, provider: str, gpu: bool) -> str:
     """Why talking video can't be turned on with this voice model, in plain
     words for the page; empty when it can."""
     if not gpu:
-        return "Talking video needs an NVIDIA or compatible AMD Radeon graphics card."
+        return system.windows_rocm_problem() or "Talking video needs an NVIDIA or compatible AMD Radeon graphics card."
     if provider == "none":
         return "Choose a voice model first: the video speaks with it."
     if provider == "indextts2" and system.gpu_backend() == "rocm":

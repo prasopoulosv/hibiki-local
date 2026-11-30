@@ -116,19 +116,20 @@ models.
 | Native Windows | AMD's ROCm 7.2.1 wheels with Python 3.12 for both |
 
 On Linux, Hibiki can select Radeon automatically when the AMD compute device
-is exposed through `/dev/kfd` and no NVIDIA GPU is detected. On Windows, set
-`HIBIKI_GPU_BACKEND=rocm` before launching Hibiki. Use the same setting to
-select Radeon explicitly on a Linux machine with both GPU types. On either
-platform, open Settings, select **OmniVoice**, and turn on **Talking video**.
+is exposed through `/dev/kfd` and no NVIDIA GPU is detected. On Windows, Hibiki
+can select a Radeon listed in AMD's ROCm 7.2.1 PyTorch support matrix when no
+NVIDIA GPU is detected. Older models such as the Radeon RX 570 can run text
+chat. On either platform, open Settings, select **OmniVoice**, and turn on
+**Talking video** with a compatible GPU.
 
-To launch with Radeon from PowerShell:
+To select Radeon explicitly on a compatible Windows machine:
 
 ```powershell
 $env:HIBIKI_GPU_BACKEND = "rocm"
 .\hibiki.cmd go
 ```
 
-Check your GPU and driver against AMD's [Radeon compatibility tables](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/).
+Check your GPU and driver against AMD's [Windows PyTorch support matrix](https://rocm.docs.amd.com/projects/radeon-ryzen/en/latest/docs/compatibility/compatibilityrad/windows/windows_compatibility.html).
 
 Under **Optional media and evaluation**, choose **Review questions** to check the generated question/evidence pairs, then
 **Run evaluation** to compare active and baseline answers and save a development

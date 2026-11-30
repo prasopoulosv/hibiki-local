@@ -208,7 +208,9 @@ def _auxiliary_weights() -> str | None:
 
 
 def _gpu() -> str | None:
-    return None if has_gpu() else "no NVIDIA or compatible Radeon GPU detected"
+    if has_gpu():
+        return None
+    return system.windows_rocm_problem() or "No NVIDIA or compatible Radeon GPU detected."
 
 
 def _models_present() -> bool:
@@ -384,10 +386,10 @@ def build_checks(gpu: bool | None = None) -> list[Check]:
         Check(
             name="Video GPU available",
             group="computer",
-            plain="No compatible graphics card found, so Hibiki will answer in text.",
+            plain="{detail} Text chat is available.",
             test=_gpu,
             fix=(
-                "install the NVIDIA or AMD driver for your GPU, or use --no-gpu for text chat"
+                "check the GPU and driver compatibility listed in the setup guide, or use --no-gpu for text chat"
             ),
             advisory=True,
             prereq=True,

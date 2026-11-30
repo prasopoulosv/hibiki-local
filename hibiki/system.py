@@ -14,6 +14,7 @@ import signal
 import socket
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 from . import config
@@ -79,11 +80,54 @@ def rocm_platform() -> bool:
     return (sys.platform.startswith("linux") or IS_WINDOWS) and platform.machine().lower() in {"x86_64", "amd64"}
 
 
+# AMD's Windows PyTorch GPU support matrix for the pinned ROCm 7.2.1 wheels.
+_WINDOWS_ROCM_RADEONS = {
+    "RX 7700", "RX 7900 XTX", "PRO W7900", "PRO W7900 DUAL SLOT",
+    "RX 9060 XT", "RX 9070", "RX 9070 XT", "AI PRO R9700",
+}
+
+
+@lru_cache(maxsize=1)
+def _windows_radeons() -> tuple[str, ...]:
+    command = [
+        "powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+        "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
+        "Get-CimInstance -ClassName Win32_VideoController -ErrorAction Stop | Select-Object -ExpandProperty Name",
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace",
+                                check=True, timeout=10, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    except (subprocess.SubprocessError, OSError):
+        return ()
+    return tuple(line.strip() for line in result.stdout.splitlines() if "radeon" in line.casefold())
+
+
+def _radeon_model(adapter: str) -> str:
+    name = " ".join(adapter.upper().replace("(TM)", "").replace("™", "").split())
+    return name.removeprefix("AMD ").removeprefix("RADEON ").removesuffix(" SERIES")
+
+
+def windows_rocm_problem() -> str | None:
+    if not IS_WINDOWS:
+        return None
+    # Limit this check to named discrete cards. Windows can use a generic name
+    # for integrated graphics, and the runtime probe handles unknown adapters.
+    adapters = _windows_radeons()
+    models = [_radeon_model(name) for name in adapters]
+    if models and all(model.startswith(("RX ", "PRO W", "AI PRO ")) for model in models):
+        if not _WINDOWS_ROCM_RADEONS.intersection(models):
+            return f"Windows detected {', '.join(adapters)}. AMD's ROCm 7.2.1 for Windows does not support this hardware."
+    return None
+
+
 def gpu_backend() -> str:
     """Choose the video environment. Existing NVIDIA setups keep priority."""
     requested = os.environ.get("HIBIKI_GPU_BACKEND", "").strip().lower()
     if requested in {"cuda", "rocm"}:
         return requested
+    if IS_WINDOWS and rocm_platform():
+        if any(_radeon_model(name) in _WINDOWS_ROCM_RADEONS for name in _windows_radeons()) and not _has_nvidia_gpu():
+            return "rocm"
     if sys.platform.startswith("linux") and rocm_platform() and Path("/dev/kfd").exists():
         if not _has_nvidia_gpu():
             return "rocm"
@@ -131,7 +175,7 @@ def has_gpu() -> bool:
     if os.environ.get("HIBIKI_NO_GPU") == "1":
         return False
     if gpu_backend() == "rocm":
-        return rocm_platform()
+        return rocm_platform() and windows_rocm_problem() is None
     return _has_nvidia_gpu()
 
 
