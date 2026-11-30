@@ -35,8 +35,10 @@ try:
         load_results,
         load_text,
         portable_path,
+        render_evidence,
     )
     from .attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
+    from .persona_grading import ABSOLUTE_PROMPT, ABSOLUTE_RUBRIC, is_fred, persona_context
 except ImportError:
     from judge_results import (
         JudgeError,
@@ -51,8 +53,10 @@ except ImportError:
         load_results,
         load_text,
         portable_path,
+        render_evidence,
     )
     from attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
+    from persona_grading import ABSOLUTE_PROMPT, ABSOLUTE_RUBRIC, is_fred, persona_context
 
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_PROMPT_PATH = EVAL_DIR / "judge_prompt_absolute.md"
@@ -83,6 +87,9 @@ def build_absolute_messages(
     notes_text = "\n".join(f"- {note}" for note in evidence_notes) or "- none"
     item_id = f"{item.get('id', '')}::{label}"
 
+    render_context = render_attributed_evidence if is_fred(item) else render_evidence
+    if not is_fred(item):
+        judge_prompt = f"{persona_context(item)}\n\n{judge_prompt}"
     user_content = f"""
 Item ID: {item_id}
 Category: {item.get('category', '')}
@@ -98,7 +105,7 @@ Evidence notes:
 {notes_text}
 
 Retrieved transcript evidence:
-{render_attributed_evidence(item.get('retrieved_sources', []), evidence_limit or 0)}
+{render_context(item.get('retrieved_sources', []), evidence_limit or 0)}
 
 Answer:
 {answer}
@@ -247,9 +254,12 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
     input_path = args.results_json.resolve()
     out_dir = (args.out_dir.resolve() if args.out_dir else input_path.parent)
     out_dir.mkdir(parents=True, exist_ok=True)
-    judge_prompt = load_text(args.prompt)
-    rubric = load_text(args.rubric)
     results = load_results(input_path)
+    legacy = all(is_fred(item) for item in results)
+    if any(is_fred(item) for item in results) and not legacy:
+        raise ValueError("Judge each persona in a separate run")
+    judge_prompt = ABSOLUTE_PROMPT if not legacy and args.prompt == DEFAULT_PROMPT_PATH else load_text(args.prompt)
+    rubric = ABSOLUTE_RUBRIC if not legacy and args.rubric == DEFAULT_RUBRIC_PATH else load_text(args.rubric)
     if args.limit is not None:
         results = results[: args.limit]
 
@@ -266,8 +276,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         "deterministic": not reasoning,
         "response_format": "json_object" if args.json_mode else "prompt_only",
         "thinking_disabled": args.disable_thinking,
-        "grading_version": GRADING_VERSION,
-        "speaker_map_version": SPEAKER_MAP_VERSION,
+        "grading_version": GRADING_VERSION if legacy else "persona-v1",
+        "speaker_map_version": SPEAKER_MAP_VERSION if legacy else None,
         "judge_prompt_path": portable_path(args.prompt),
         "judge_prompt_hash": hash_text(judge_prompt),
         "judge_rubric_path": portable_path(args.rubric),
@@ -421,6 +431,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out-dir", type=Path, default=Path("eval"))
     parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT_PATH)
     parser.add_argument("--rubric", type=Path, default=DEFAULT_RUBRIC_PATH)
+    parser.add_argument("--api-key-env", help="Read the judge API key from this environment variable")
     parser.add_argument("--api-key", default=None, help="Override OpenAI API key")
     parser.add_argument(
         "--fresh",
@@ -432,6 +443,10 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     ns = parse_args()
+    if ns.api_key_env:
+        ns.api_key = os.environ.get(ns.api_key_env)
+        if not ns.api_key:
+            raise SystemExit(f"Set {ns.api_key_env} before running the judge")
     if not ns.api_key and ns.base_url:
         ns.api_key = "local"
     elif not ns.api_key:

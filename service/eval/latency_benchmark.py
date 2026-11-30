@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -119,7 +120,7 @@ def run_trials(
 
 @contextmanager
 def isolated_persona(runtime: Runtime):
-    """Create a temporary persona that links to read-only Fred resources."""
+    """Create a temporary persona that links to read-only resources from the configured persona."""
     data_root = PROJECT_ROOT / "data"
     source = data_root / runtime.config.PERSONA_NAME
     persona = f"hibiki_latency_{uuid.uuid4().hex}"
@@ -166,11 +167,11 @@ def measure_service_db_open(runtime: Runtime, persona: str) -> None:
         client.close()
 
 
-def measure_docs_search(runtime: Runtime, persona: str) -> None:
+def measure_docs_search(runtime: Runtime, persona: str, question: str = DOCS_QUESTION) -> None:
     runtime.docs_db.query_database(
         persona,
         COLLECTION,
-        DOCS_QUESTION,
+        question,
         runtime.config.MAX_TOKENS,
     )
 
@@ -188,7 +189,7 @@ def measure_service_lookup(runtime: Runtime, persona: str, question: str) -> Non
         client.close()
 
 
-def start_backend(port: int, timeout: float) -> tuple[subprocess.Popen, float]:
+def start_backend(port: int, timeout: float, persona: str) -> tuple[subprocess.Popen, float]:
     command = [
         sys.executable,
         "-m",
@@ -204,6 +205,7 @@ def start_backend(port: int, timeout: float) -> tuple[subprocess.Popen, float]:
     process = subprocess.Popen(
         command,
         cwd=PROJECT_ROOT,
+        env={**os.environ, "HIBIKI_PERSONA": persona, "HIBIKI_GENERATION_ENABLED": "0"},
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -285,7 +287,7 @@ def seed_cache_entry(
     entry_dir = cache_root / entry_id
     entry_dir.mkdir(parents=True, exist_ok=True)
     (entry_dir / "job_data.json").write_text(
-        json.dumps({"response": {"answer": CACHE_ANSWER}}),
+        json.dumps({"uuid": entry_id, "response": {"answer": CACHE_ANSWER}}),
         encoding="utf-8",
     )
 
@@ -331,10 +333,10 @@ def remove_cache_entry(runtime: Runtime, persona: str, entry_id: str) -> None:
         client.close()
 
 
-def measure_startups(port: int, trials: int, timeout: float) -> dict[str, Any]:
+def measure_startups(port: int, trials: int, timeout: float, persona: str) -> dict[str, Any]:
     samples: list[float] = []
     for _ in range(trials):
-        process, elapsed = start_backend(port, timeout)
+        process, elapsed = start_backend(port, timeout, persona)
         samples.append(elapsed)
         stop_backend(process)
     return {"name": "backend_startup_to_health", **summarize(samples)}
@@ -435,25 +437,25 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         timings.append(
             run_trials(
                 "docs_db_search",
-                lambda: measure_docs_search(runtime, persona),
+                lambda: measure_docs_search(runtime, persona, args.search_question),
                 args.trials,
             )
         )
         timings.append(
             run_trials(
                 "service_db_lookup_miss",
-                lambda: measure_service_lookup(runtime, persona, MISS_QUESTION),
+                lambda: measure_service_lookup(runtime, persona, args.miss_question),
                 args.trials,
             )
         )
-        timings.append(measure_startups(port, args.trials, args.timeout))
+        timings.append(measure_startups(port, args.trials, args.timeout, persona))
 
-        miss_process, _miss_startup = start_backend(port, args.timeout)
+        miss_process, _miss_startup = start_backend(port, args.timeout, persona)
         try:
             miss_timings = measure_chat_trials(
                 port,
                 persona,
-                MISS_QUESTION,
+                args.miss_question,
                 "chat_request_cache_miss",
                 args.request_trials,
                 args.timeout,
@@ -476,7 +478,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
                         args.trials,
                     )
                 )
-                hit_process, _hit_startup = start_backend(port, args.timeout)
+                hit_process, _hit_startup = start_backend(port, args.timeout, persona)
                 try:
                     hit_timings = measure_chat_trials(
                         port,
@@ -498,6 +500,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         "metadata": {
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "persona": config.PERSONA_NAME,
+            "search_question": args.search_question,
+            "miss_question": args.miss_question,
             "collection_docs": COLLECTION,
             "collection_service": COLLECTION,
             "docs_db_top_k": config.DOCS_DB_TOP_K,
@@ -530,6 +534,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--request-trials", type=int, default=DEFAULT_TRIALS)
     parser.add_argument("--port", type=int, default=0, help="Test port; 0 selects a free port")
     parser.add_argument("--timeout", type=float, default=DEFAULT_REQUEST_TIMEOUT)
+    parser.add_argument("--search-question", default=DOCS_QUESTION)
+    parser.add_argument("--miss-question", default=MISS_QUESTION)
     parser.add_argument("--out-dir", type=Path, default=EVAL_DIR)
     return parser.parse_args()
 

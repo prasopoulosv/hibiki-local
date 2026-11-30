@@ -176,3 +176,38 @@ temperature.
 The result files from the paper (answers, judgments, scorecards, the human
 pilot) are not in the repo. They are attached to the
 [paper release](https://github.com/AIISLab/Hibiki/releases/tag/paper-2026).
+
+## Imported personas
+
+Run these commands from `service/`. Select the persona and its embedding model
+for this process with `HIBIKI_PERSONA`, `HIBIKI_LANGUAGE`, and
+`HIBIKI_EMBEDDING_MODEL`. The evaluation uses the selected persona's local
+document index. Keep source excerpts, generated answers, and outputs in the
+ignored persona directory.
+
+Use a categorized question file with expected answers, coverage labels, and
+optional `gold_quotes` arrays of source excerpts. Explicit gold quotes support
+Greek and polytonic text. Coverage labels describe the question's intended
+answerability. The retrieval report measures how often the expected evidence
+actually appears.
+
+```bash
+.venv/bin/python -m eval.retrieval_ablation "$questions" --out-dir "$pilot"
+.venv/bin/python -m eval.run_eval "$questions" --configured-provider --out-dir "$pilot"
+.venv/bin/python -m eval.judge_absolute "$results" --out-dir "$pilot"
+.venv/bin/python -m eval.claim_eval "$results" --out-dir "$pilot"
+.venv/bin/python -m eval.system_eval "$results" --judged-absolute "$judged" --claim "$claims" --out-dir "$pilot"
+```
+
+`--configured-provider` pins answer generation to the preferred configured
+provider for both variants. For an OpenAI-compatible Gemini judge, pass
+`--base-url https://generativelanguage.googleapis.com/v1beta/openai/`,
+`--api-key-env GEMINI_API_KEY`, `--model MODEL_ID`, and
+`--no-reasoning-model` to each judge command. For a prompt experiment, pass
+`--persona-prompt` with the file to compare with the baseline.
+
+Imported-persona scorecards are descriptive. The rubric scores textual voice
+against available persona evidence. Validated English function-word distance,
+Fred-specific attribution metrics, and paper release thresholds apply to the
+Fred protocol. Use `--search-question` and `--miss-question` to supply
+language-appropriate questions to the backend latency benchmark.

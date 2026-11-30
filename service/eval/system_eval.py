@@ -31,6 +31,7 @@ import numpy as np
 from scipy.stats import bootstrap, wilcoxon
 
 try:
+    from .persona_grading import is_fred
     from .analyze_results import (
         classify_refusal,
         content_tokens,
@@ -50,6 +51,7 @@ try:
         words,
     )
 except ImportError:
+    from persona_grading import is_fred
     from analyze_results import (
         classify_refusal,
         content_tokens,
@@ -692,16 +694,18 @@ def render(out: dict[str, Any], input_path: Path, abs_paths: list[str],
     L.append(f"Absolute judges: {', '.join(Path(p).name for p in abs_paths) or 'none'}  ")
     L.append(f"Claim-level: `{Path(claim_path).name if claim_path else 'none'}`  ")
     L.append(f"Generated: {datetime.now().isoformat(timespec='seconds')}\n")
+    metadata = out.get("run_metadata", {})
+    legacy = is_fred({"_run_metadata": metadata})
     L.append(
         "> Absolute (single-system) readout per prompt method. Faithfulness = grounded "
         "in retrieved evidence; correctness = matches the human-written gold answer. "
         f"Retrieval hit = >={HIT_OVERLAP:.0%} gold-quote content-token overlap. "
-        "Per-category rows are descriptive only (n=10/category is underpowered).\n"
+        + ("Per-category rows are descriptive only (n=10/category is underpowered).\n"
+           if legacy else "All results are descriptive pilot measurements.\n")
     )
     if voice_note:
         L.append(f"> {voice_note}\n")
 
-    metadata = out.get("run_metadata", {})
     retrieval = metadata.get("retrieval", {})
     coverage = out.get("coverage_counts", {})
     L.append("## Protocol and metric definitions\n")
@@ -746,10 +750,13 @@ def render(out: dict[str, Any], input_path: Path, abs_paths: list[str],
     r = out["retrieval"]
     L.append(f"| Retrieval recall@k (shared) | {fmt(r['recall_mean'])} | {fmt(r['recall_mean'])} |")
     L.append(f"| Retrieval MRR (shared) | {fmt(r['mrr_mean'])} | {fmt(r['mrr_mean'])} |")
-    for key, lab in [("grounding_precision", "Grounding precision"),
+    deterministic_metrics = [("grounding_precision", "Grounding precision"),
                      ("source_reuse", "Source reuse (4-gram)"),
                      ("cosine_delta", "Voice: Cosine Delta (lower=Fred-like)"),
-                     ("burrows_voice", "Voice: Burrows z-dist (secondary)")]:
+                     ("burrows_voice", "Voice: Burrows z-dist (secondary)")]
+    if not legacy:
+        deterministic_metrics = deterministic_metrics[:2]
+    for key, lab in deterministic_metrics:
         L.append(f"| {lab} | " + " | ".join(fmt(out['deterministic'][v][key]) for v in variants) + " |")
     L.append("")
 
@@ -819,7 +826,8 @@ def render(out: dict[str, Any], input_path: Path, abs_paths: list[str],
              "(should not surface strong evidence).\n")
 
     # (v) stratified — descriptive only
-    L.append("## Stratified breakdown (DESCRIPTIVE ONLY — underpowered at n=10/category)\n")
+    L.append("## Stratified breakdown (DESCRIPTIVE ONLY — underpowered at n=10/category)\n"
+             if legacy else "## Stratified breakdown (descriptive)\n")
     if out.get("claim"):
         c = out["claim"]
         L.append("### Claim metrics by coverage\n")
@@ -848,6 +856,9 @@ def render(out: dict[str, Any], input_path: Path, abs_paths: list[str],
             delta = f"{a - bl:+.3f}" if (a is not None and bl is not None) else ""
             L.append(f"| {cat} | {fmt(a)} | {fmt(bl)} | {delta} |")
         L.append("")
+
+    if not legacy:
+        return "\n".join(L).rstrip() + "\n"
 
     # (vii) inferential statistics
     L.append("## Inferential statistics (active vs baseline; report #3)\n")
@@ -1020,47 +1031,53 @@ def main() -> None:
     voice_ctx = None
     voice_note = None
     voice_metadata = None
-    try:
-        answered = []
-        for item in results:
-            for label in LABELS:
-                _, ans = variant_answer(item, label)
-                if classify_refusal(ans) != "clean_refusal":
-                    answered.append(ans)
+    legacy = all(is_fred(item) for item in results)
+    if not legacy:
         if args.voice_reference:
-            fred_vecs, frozen = load_frozen_voice_reference(args.voice_reference)
-            tokenizer = frozen["tokenizer"]
-            mu, sd, centroid = build_cosine_delta_from_vectors(fred_vecs, answered, tokenizer)
-            ref_stats = reference_stats_from_vectors(fred_vecs)
-            voice_metadata = {
-                "tokenizer": tokenizer,
-                "words": frozen["word_count"],
-                "windows": len(fred_vecs),
-                "function_words": len(FUNCTION_WORDS),
-                "source_text_sha256": frozen["source_text_sha256"],
-                "artifact_sha256": file_hash(args.voice_reference),
-            }
-        else:
-            fred_text = load_fred_reference()
-            tokenizer = DEFAULT_TOKENIZER
-            fred_vecs = [fw_vector(window, tokenizer) for window in windows(fred_text, tokenizer=tokenizer)]
-            mu, sd, centroid = build_cosine_delta_from_vectors(fred_vecs, answered, tokenizer)
-            ref_stats = reference_stats(fred_text, tokenizer)
-            voice_metadata = {
-                "tokenizer": tokenizer,
-                "words": len(words(fred_text, tokenizer)),
-                "windows": len(fred_vecs),
-                "function_words": len(FUNCTION_WORDS),
-                "source_text_sha256": hashlib.sha256(fred_text.encode("utf-8")).hexdigest(),
-            }
-        voice_ctx = (mu, sd, centroid, ref_stats, tokenizer)
-    except Exception as exc:  # noqa: BLE001
-        if args.voice_reference:
-            raise RuntimeError(
-                f"Could not load explicit voice reference {args.voice_reference}"
-            ) from exc
-        voice_note = f"voice_distance: skipped (persona DB unavailable: {type(exc).__name__})"
-        print(voice_note)
+            parser.error("The frozen English voice reference applies only to Fred Hirasuna")
+        voice_note = "Descriptive pilot. Validated textual voice distance is unavailable for this persona."
+    else:
+        try:
+            answered = []
+            for item in results:
+                for label in LABELS:
+                    _, ans = variant_answer(item, label)
+                    if classify_refusal(ans) != "clean_refusal":
+                        answered.append(ans)
+            if args.voice_reference:
+                fred_vecs, frozen = load_frozen_voice_reference(args.voice_reference)
+                tokenizer = frozen["tokenizer"]
+                mu, sd, centroid = build_cosine_delta_from_vectors(fred_vecs, answered, tokenizer)
+                ref_stats = reference_stats_from_vectors(fred_vecs)
+                voice_metadata = {
+                    "tokenizer": tokenizer,
+                    "words": frozen["word_count"],
+                    "windows": len(fred_vecs),
+                    "function_words": len(FUNCTION_WORDS),
+                    "source_text_sha256": frozen["source_text_sha256"],
+                    "artifact_sha256": file_hash(args.voice_reference),
+                }
+            else:
+                fred_text = load_fred_reference()
+                tokenizer = DEFAULT_TOKENIZER
+                fred_vecs = [fw_vector(window, tokenizer) for window in windows(fred_text, tokenizer=tokenizer)]
+                mu, sd, centroid = build_cosine_delta_from_vectors(fred_vecs, answered, tokenizer)
+                ref_stats = reference_stats(fred_text, tokenizer)
+                voice_metadata = {
+                    "tokenizer": tokenizer,
+                    "words": len(words(fred_text, tokenizer)),
+                    "windows": len(fred_vecs),
+                    "function_words": len(FUNCTION_WORDS),
+                    "source_text_sha256": hashlib.sha256(fred_text.encode("utf-8")).hexdigest(),
+                }
+            voice_ctx = (mu, sd, centroid, ref_stats, tokenizer)
+        except Exception as exc:  # noqa: BLE001
+            if args.voice_reference:
+                raise RuntimeError(
+                    f"Could not load explicit voice reference {args.voice_reference}"
+                ) from exc
+            voice_note = f"voice_distance: skipped (persona DB unavailable: {type(exc).__name__})"
+            print(voice_note)
 
     out = compute(results, abs_runs, claim, voice_ctx)
     if voice_metadata is not None:
@@ -1068,7 +1085,8 @@ def main() -> None:
     # attach by_id for stats family helper (kept out of the compute return for size)
     for judge, run in zip(out["judges"], abs_runs):
         judge["_by_id"] = run["by_id"]
-    out["stats"] = compute_stats(out, results)
+    if legacy:
+        out["stats"] = compute_stats(out, results)
     # drop heavy temp fields before render
     for judge in out["judges"]:
         judge.pop("composites", None)

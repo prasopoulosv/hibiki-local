@@ -23,6 +23,11 @@ import json
 import re
 from pathlib import Path
 
+try:
+    from .persona_grading import is_fred
+except ImportError:
+    from persona_grading import is_fred
+
 EVAL_DIR = Path(__file__).resolve().parent
 
 RUBRIC = """## Metrics (score 1-5; use `N/A` for refusal behavior when the question is answerable)
@@ -64,6 +69,8 @@ def run_id_from_path(results_path: Path) -> str:
 
 
 def build_sheet(results: list[dict], gt: dict[str, dict], run_id: str) -> str:
+    legacy = all(is_fred(item) for item in results)
+    rubric = RUBRIC if legacy else RUBRIC.replace("Strongly Fred-like", "Matches the persona’s source-backed register").replace("Preserves Fred/source wording", "Preserves clear source wording")
     lines = [
         "# Hibiki Baseline Eval Scoring Sheet (blind)",
         "",
@@ -73,7 +80,7 @@ def build_sheet(results: list[dict], gt: dict[str, dict], run_id: str) -> str:
         "the mapping is hidden. Score each answer independently against the "
         "ground truth and retrieval coverage shown per question.",
         "",
-        RUBRIC,
+        rubric,
         "---",
         "",
         "## Questions",
@@ -94,9 +101,14 @@ def build_sheet(results: list[dict], gt: dict[str, dict], run_id: str) -> str:
         lines.append(f"**Ground truth (expected):** {expected}")
         lines.append("")
         if evidence:
-            lines.append("**Evidence (Fred's words):**")
+            lines.append("**Evidence (Fred's words):**" if legacy else "**Reference evidence:**")
             for note in evidence:
                 lines.append(f"- {note}")
+            lines.append("")
+        if not legacy:
+            lines.append("**Retrieved passages:**")
+            for chunk in r.get("retrieved_sources", []):
+                lines.append(f"- {chunk['source']}\n\n  {chunk['text']}")
             lines.append("")
         for label in ("A", "B"):
             ans = (answers.get(label, {}) or {}).get("answer", "")
