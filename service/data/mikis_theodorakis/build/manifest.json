@@ -1,0 +1,15 @@
+{
+  "fingerprint": "4a292dcd8c2578f3ef9eaa3b8a333cbee2a4fec77b7932926530ffa22c519a0f",
+  "ready": true,
+  "steps": {
+    "chunks": true,
+    "databases": true,
+    "prompt": true,
+    "validate": true,
+    "evaluation": true
+  },
+  "error": null,
+  "language": "el",
+  "video_ready": false,
+  "evaluation": "draft_needs_review"
+}

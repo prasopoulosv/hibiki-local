@@ -211,3 +211,23 @@ against available persona evidence. Validated English function-word distance,
 Fred-specific attribution metrics, and paper release thresholds apply to the
 Fred protocol. Use `--search-question` and `--miss-question` to supply
 language-appropriate questions to the backend latency benchmark.
+
+### Store a large document index in Git
+
+Stop Hibiki before splitting the index. From `service/`, run:
+
+```text
+python -m db_schemas.index_parts split data/mikis_theodorakis/docs_db/collection/1/storage.sqlite
+```
+
+Include the generated `storage.sqlite.parts.json` and every numbered
+`storage.sqlite.partNNNN` file with the persona snapshot. Each part is at
+most 90 MiB. Include the document database's `meta.json` as well. If the
+persona directory is ignored, stage the intended files explicitly with
+`git add -f`.
+
+On a fresh checkout, Hibiki joins the parts, checks the SHA-256 digest and
+opens the restored SQLite file. You can also run
+`python -m db_schemas.index_parts restore PATH/TO/storage.sqlite.parts.json`.
+Hibiki keeps an existing SQLite file so local writes survive. To apply an
+updated snapshot, stop Hibiki and move the existing SQLite file aside first.
