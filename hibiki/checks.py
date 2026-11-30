@@ -17,7 +17,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Callable
 
-from . import config, env, keys, style_inputs, ui
+from . import config, env, keys, style_inputs, system, ui
 from .system import (
     IS_MAC,
     IS_WINDOWS,
@@ -102,6 +102,8 @@ def _repo_installed(repo: config.Repo) -> Callable[[], str | None]:
             return None  # Nothing to install: the page is already built.
         if not repo.path.is_dir():
             return "folder missing"
+        if repo.name == config.GENERATION and system.gpu_backend() == "rocm":
+            return system.rocm_problem(system.generation_python(repo.path))
         marker = ".venv" if repo.install == "uv" else "node_modules"
         return None if (repo.path / marker).is_dir() else f"{marker}/ is missing"
 
@@ -206,7 +208,9 @@ def _auxiliary_weights() -> str | None:
 
 
 def _gpu() -> str | None:
-    return None if has_gpu() else "no NVIDIA GPU detected (nvidia-smi not found or no devices)"
+    if has_gpu():
+        return None
+    return system.windows_rocm_problem() or "No NVIDIA or compatible Radeon GPU detected."
 
 
 def _models_present() -> bool:
@@ -233,8 +237,9 @@ def space_needed_gb(gpu: bool) -> int:
             continue
         if repo.install == "npm" and config.client_prebuilt():
             continue
-        marker = ".venv" if repo.install == "uv" else "node_modules"
-        if not (repo.path / marker).is_dir():
+        marker = (system.generation_python(repo.path).parent.parent if repo.name == config.GENERATION
+                  else repo.path / (".venv" if repo.install == "uv" else "node_modules"))
+        if not marker.is_dir():
             needed += repo.install_size_gb
     if gpu and not _models_present():
         needed += config.MODELS_SIZE_GB
@@ -379,13 +384,12 @@ def build_checks(gpu: bool | None = None) -> list[Check]:
 
     checks.append(
         Check(
-            name="NVIDIA GPU available",
+            name="Video GPU available",
             group="computer",
-            plain="No NVIDIA graphics card found, so Hibiki will answer in text, without video.",
+            plain="{detail} Text chat is available.",
             test=_gpu,
             fix=(
-                "install the NVIDIA driver. Without a GPU the chat still works, but "
-                "no videos are generated - use --no-gpu to skip that part cleanly"
+                "check the GPU and driver compatibility listed in the setup guide, or use --no-gpu for text chat"
             ),
             advisory=True,
             prereq=True,

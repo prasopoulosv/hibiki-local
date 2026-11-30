@@ -32,9 +32,10 @@ from core.prompt_store import (
     fill_prompt,
     get_persona_prompt,
     get_persona_prompt_path,
+    load_persona_meta,
     validate_prompt_placeholders,
 )
-from core.speakers import SPEAKER_MAP_VERSION, render
+from core.speakers import FRED, SPEAKER_MAP_VERSION, render, speaker_map
 from db_schemas.docs_db_logic import query_database
 from utils.openai_utils import create_chat_completion
 try:
@@ -67,6 +68,7 @@ class RetrievalSettings:
 
 
 _OPENAI_CLIENT = None
+GENERATOR_SETTINGS: dict | None = None
 
 
 # Docs DB to retrieve from; None means the configured persona. Set by --docs-persona so a
@@ -102,6 +104,9 @@ def load_questions(path: Path) -> list[dict]:
 
     if not isinstance(data, dict):
         raise ValueError("Expected a categorized question object in eval/questions.json")
+    declared_persona = data.get("_meta", {}).get("persona")
+    if declared_persona and declared_persona != globals.PERSONA_NAME:
+        raise ValueError(f"The questions belong to {declared_persona}, but the configured persona is {globals.PERSONA_NAME}")
 
     questions = []
     for category, category_items in data.items():
@@ -117,6 +122,7 @@ def load_questions(path: Path) -> list[dict]:
                 "question": item["question"],
                 "expected": item.get("expected", ""),
                 "evidence_notes": item.get("evidence_notes", []),
+                **({"gold_quotes": item["gold_quotes"]} if "gold_quotes" in item else {}),
                 "retrieval_coverage": item.get("retrieval_coverage", "unknown"),
             })
 
@@ -166,7 +172,7 @@ def hash_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def format_resources(chunks: list[dict], view: str = "raw") -> str:
+def format_resources(chunks: list[dict], view: str = "raw", speakers=FRED) -> str:
     """Render retrieved chunks into the shared {resources} prompt block.
 
     raw: text as stored (the original format, byte-for-byte).
@@ -177,17 +183,24 @@ def format_resources(chunks: list[dict], view: str = "raw") -> str:
         raise ValueError(f"Unknown context view: {view!r}")
     blocks = []
     for chunk in chunks:
-        body = chunk["text"] if view == "raw" else render(chunk["text"], view)
+        body = chunk["text"] if view == "raw" else render(chunk["text"], view, speakers)
         if body:
             blocks.append(f"[source: {chunk['source']}]\n{body}")
     text = "\n\n---\n\n".join(blocks)
     if view == "labeled" and text:
-        text = f"{PERSONA_SPEAKER_LEGEND}\n\n{text}"
+        legend = PERSONA_SPEAKER_LEGEND if speakers is FRED else (
+            f"[Speaker tags: [{speakers.persona_display}] is your speech. "
+            "Other tagged turns give context. Unknown passages may be authored prose or unattributed speech.]"
+        )
+        text = f"{legend}\n\n{text}"
     return text
 
 
 def call_llm(prompt: str) -> str:
     """Call the configured chat model with the fully rendered system prompt."""
+    if GENERATOR_SETTINGS is not None:
+        from core.rag import generate_answer
+        return generate_answer(GENERATOR_SETTINGS, prompt)
     response = create_chat_completion(
         client=get_openai_client(),
         model=globals.LLM_MODEL,
@@ -241,9 +254,14 @@ def evaluate_question(
             top_k=retrieval.candidate_limit,
             score_threshold=retrieval.min_score,
         )
-    resources = format_resources(retrieved_chunks, context_view)
+    speakers = FRED
+    if context_view != "raw" and docs_persona() != "fred_hirasuna":
+        meta = load_persona_meta(docs_persona())
+        speakers = speaker_map(meta.speakers, meta.name)
+    resources = format_resources(retrieved_chunks, context_view, speakers)
 
     variant_results = {}
+    settings = generator_metadata()
     for variant, prompt_template in prompt_templates.items():
         validate_prompt_placeholders(prompt_template, globals.PERSONA_NAME)
         prompt = fill_prompt(prompt_template, resources, question)
@@ -251,15 +269,16 @@ def evaluate_question(
         variant_results[variant] = {
             "answer": answer,
             "configuration": {
-                "llm_model": globals.LLM_MODEL,
-                "temperature": globals.TEMPERATURE,
+                "llm_model": settings["llm_model"],
+                "llm_provider": settings["llm_provider"],
+                "temperature": settings["temperature"],
                 "effective_temperature": (
-                    None if globals.MODEL_REASONING else globals.TEMPERATURE
+                    None if settings["reasoning_model"] else settings["temperature"]
                 ),
-                "max_tokens": globals.MAX_TOKENS,
+                "max_tokens": settings["max_tokens"],
                 "completion_token_parameter": (
                     "max_completion_tokens"
-                    if globals.MODEL_REASONING
+                    if settings["reasoning_model"]
                     else "max_tokens"
                 ),
                 "docs_db_top_k": retrieval.candidate_limit,
@@ -293,6 +312,17 @@ def build_blind_mappings(question_ids: list[str], seed: int = 0) -> dict[str, di
     }
 
 
+def generator_metadata() -> dict:
+    settings = GENERATOR_SETTINGS or {}
+    return {
+        "llm_model": settings.get("model", globals.LLM_MODEL),
+        "llm_provider": settings.get("provider", "openai"),
+        "temperature": settings.get("temperature", globals.TEMPERATURE),
+        "max_tokens": settings.get("max_tokens", globals.MAX_TOKENS),
+        "reasoning_model": settings.get("reasoning_model", globals.MODEL_REASONING),
+    }
+
+
 def run_metadata(
     questions_path: Path,
     all_questions: list[dict],
@@ -310,17 +340,26 @@ def run_metadata(
         variant: hashlib.sha256(template.encode("utf-8")).hexdigest()
         for variant, template in templates.items()
     }
+    persona_metadata = {}
+    if globals.PERSONA_NAME != "fred_hirasuna":
+        meta = load_persona_meta(globals.PERSONA_NAME)
+        persona_metadata = {
+            "persona": globals.PERSONA_NAME,
+            "persona_name": meta.name,
+            "language": meta.language,
+        }
+    generator = generator_metadata()
+    if GENERATOR_SETTINGS is None:
+        generator.pop("llm_provider")
     return {
+        **persona_metadata,
         "questions_path": portable_path(questions_path.resolve()),
         "questions_file_hash": hash_file(questions_path.resolve()),
         "question_ids_hash": hashlib.sha256(
             json.dumps([q["id"] for q in all_questions], separators=(",", ":")).encode("utf-8")
         ).hexdigest(),
         "prompt_hashes": prompt_hashes,
-        "llm_model": globals.LLM_MODEL,
-        "temperature": globals.TEMPERATURE,
-        "max_tokens": globals.MAX_TOKENS,
-        "reasoning_model": globals.MODEL_REASONING,
+        **generator,
         "embedding_model": globals.EMBEDDING_MODEL,
         "docs_persona": docs_persona(),
         "retrieval": {
@@ -458,6 +497,7 @@ def run_eval(
             "retrieval_coverage": item.get("retrieval_coverage", "unknown"),
             "expected": item.get("expected", ""),
             "evidence_notes": item.get("evidence_notes", []),
+            **({"gold_quotes": item["gold_quotes"]} if "gold_quotes" in item else {}),
             "blind_mapping": blind_mapping,
             "retrieved_sources": run_result["retrieved_sources"],
             "answers": {},
@@ -566,6 +606,7 @@ def resolve_retrieval_settings(args) -> RetrievalSettings:
 
 def parse_args() -> tuple[Path, RetrievalSettings, bool, int | None, str, Path | None, Path | None]:
     import argparse
+    global DOCS_PERSONA, GENERATOR_SETTINGS, EVAL_DIR
 
     parser = argparse.ArgumentParser(description="Run the active vs baseline text evaluation")
     parser.add_argument("questions", nargs="?", type=Path, default=DEFAULT_QUESTIONS)
@@ -612,11 +653,21 @@ def parse_args() -> tuple[Path, RetrievalSettings, bool, int | None, str, Path |
     )
     parser.add_argument("--fresh", action="store_true", help="Discard a prior answer checkpoint")
     parser.add_argument("--limit", type=int, default=None, help="Run only the first N questions")
+    parser.add_argument("--configured-provider", action="store_true",
+                        help="Pin both variants to the preferred provider configured for Hibiki")
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_QUESTIONS.parent)
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
-    global DOCS_PERSONA
+    GENERATOR_SETTINGS = None
+    if args.configured_provider:
+        from core.rag import resolve_llm
+        GENERATOR_SETTINGS = resolve_llm()
+        if not GENERATOR_SETTINGS["api_key"]:
+            parser.error("Configure an API key for the selected provider")
     DOCS_PERSONA = args.docs_persona
+    EVAL_DIR = args.out_dir
+    EVAL_DIR.mkdir(parents=True, exist_ok=True)
     return (
         args.questions, resolve_retrieval_settings(args), args.fresh, args.limit,
         args.context_view, args.persona_prompt, args.reuse_retrieval,

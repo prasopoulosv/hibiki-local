@@ -20,10 +20,7 @@ def cartoonize_video(folder_uuid, video_path, gpu_id):
         print("[INFO] SMMM disabled (cartoonization and watermark both off) — skipping")
         return
 
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] CARTOONIZE VIDEO on GPU ID: {gpu_id}")
-    env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
 
     output_path = video_path.replace(".mp4", "_cartoon_silent.mp4")
     muxed_path = video_path.replace(".mp4", "_cartoon.mp4")

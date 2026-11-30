@@ -32,7 +32,7 @@ class VoiceVideoTests(unittest.TestCase):
         for patcher in (patch.object(config, "ROOT", self.root),
                         patch.object(config, "ENV_FILE", self.root / ".env"),
                         patch.object(procs, "leftovers", return_value=[]),
-                        patch.dict(os.environ)):
+                        patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "cuda"})):
             patcher.start()
             self.addCleanup(patcher.stop)
         os.environ.pop("HIBIKI_NO_GPU", None)
@@ -125,6 +125,14 @@ class VoiceVideoTests(unittest.TestCase):
         self.fred()
         with self.assertRaisesRegex(ValueError, "NVIDIA"):
             self.state(gpu=False).activate_persona(config.PERSONA, video=True, tts="indextts2")
+
+    def test_radeon_video_offers_omnivoice_and_preserves_the_other_voice_environment(self):
+        self.fred()
+        with patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "rocm"}):
+            self.assertEqual(voice.video_blocker(config.PERSONA, "omnivoice", gpu=True), "")
+            self.assertIn("Choose OmniVoice", voice.video_blocker(config.PERSONA, "indextts2", gpu=True))
+            self.assertEqual(voice.interpreter("omnivoice").parent.parent.name, f".venv-{system.rocm_group()}")
+            self.assertEqual(voice.interpreter("indextts2").parent.parent.name, ".venv")
 
     def test_the_page_gets_the_reason_for_every_voice_choice(self):
         self.fred()

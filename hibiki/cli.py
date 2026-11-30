@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 import webbrowser
 
 from . import checks, config, dashboard, env, hosted, install, procs, tui, ui
-from .system import has_gpu
+from .system import has_gpu, resolve
 
 
 def _gpu_from_args(args: argparse.Namespace) -> bool:
+    env.load()
     if args.no_gpu or not procs.has_generation_for_persona():
         return False
     return has_gpu()
@@ -37,8 +39,23 @@ def cmd_setup(args: argparse.Namespace) -> int:
 
 
 def cmd_models(args: argparse.Namespace) -> int:
+    env.load()
     install.download_models()
     return 0
+
+
+def cmd_video_preview(args: argparse.Namespace) -> int:
+    project = config.ROOT / "generation" / "low_vram"
+    voice = ["--group", "voice"] if args.text else []
+    command = ["uv", "run", "--locked", "--project", str(project), "--python", "3.12",
+               *voice, "python", str(project / "preview.py")]
+    for option in ("device", "adapter", "seconds", "output", "text", "language"):
+        if (value := getattr(args, option)) is not None:
+            command.extend((f"--{option}", str(value)))
+    try:
+        return subprocess.run(resolve(command)).returncode
+    except FileNotFoundError:
+        raise ui.Abort("Install uv to run the low-VRAM video preview.") from None
 
 
 def cmd_key(args: argparse.Namespace) -> int:
@@ -104,7 +121,6 @@ def cmd_run(args: argparse.Namespace) -> int:
         if args.access:
             os.environ["HIBIKI_HOSTED_ACCESS"] = "1"
     gpu = _gpu_from_args(args)
-    env.load()
     # Ports another program holds move for this run; an older Hibiki's stay, so
     # the port checks below say to stop it.
     held = {s.port for s in config.SERVICES if s.name in {name for name, _ in procs.leftovers(config.SERVICES)}}
@@ -153,7 +169,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             ui.info("Usage:   logs/hosted.jsonl")
             queue = os.environ.get("HIBIKI_HOSTED_VIDEO_QUEUE") or 3
             ui.info(f"Video:   each new answer checked before recording, at most {queue} waiting" if gpu
-                    else "Video:   off (needs an NVIDIA GPU and a persona set up for video)")
+                    else "Video:   off (needs a compatible GPU and a persona set up for video)")
             ui.info("The setup page is off. Give this run an OpenAI key with a monthly budget.")
         else:
             ui.info(f"Client:  {config.CHAT_URL}")
@@ -243,6 +259,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     models = sub.add_parser("models", parents=[common], help="download just the model weights")
     models.set_defaults(func=cmd_models)
+
+    preview = sub.add_parser("video-preview", help="render a short low-VRAM lip-sync test")
+    preview.add_argument("--device", choices=("directml", "cpu"), help="use DirectML on Windows or test on the CPU")
+    preview.add_argument("--adapter", type=int, help="DirectML adapter index (default 0)")
+    preview.add_argument("--seconds", type=float, help="preview length (default 3 seconds)")
+    preview.add_argument("--output", help="a new .mp4 output path")
+    preview.add_argument("--text", help="synthesize a short line with OmniVoice on the CPU")
+    preview.add_argument("--language", choices=("en", "el", "zh"), help="language for --text (default en)")
+    preview.set_defaults(func=cmd_video_preview)
 
     run = sub.add_parser("run", parents=[common], help="check, then start every service")
     run.add_argument("--skip-checks", action="store_true", help="start without checking first")

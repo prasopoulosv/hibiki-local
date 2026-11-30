@@ -10,6 +10,7 @@ script isn't needed.
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import ssl
 import subprocess
@@ -20,12 +21,27 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from . import config, env, ui
+from . import config, env, system, ui
 from .steps import Listener, Step, TerminalListener, run_command, run_steps
 from .system import IS_WINDOWS, torch_hub_checkpoints, venv_python, which, windows_curl
 
 
 # --- Dependencies ------------------------------------------------------------
+
+def _sync_rocm(generation: Path, python: Path, out: Listener, *, only_group: bool = False) -> None:
+    if not system.rocm_platform():
+        raise ui.Abort("Radeon video support needs 64-bit x86 Linux or Windows.")
+    if problem := system.windows_rocm_problem():
+        raise ui.Abort(problem)
+    args = ["--only-group"] if only_group else ["--no-default-groups", "--group"]
+    environment = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(python.parent.parent.resolve())}
+    run_command(["uv", "sync", "--locked", "--python", "3.12", *args, system.rocm_group()],
+                out, cwd=generation, env=environment)
+
+
+def _require_rocm(python: Path) -> None:
+    if problem := system.rocm_problem(python):
+        raise ui.Abort(problem)
 
 
 def _dependency_step(repo: config.Repo) -> Step:
@@ -33,7 +49,11 @@ def _dependency_step(repo: config.Repo) -> Step:
         if not repo.path.is_dir():
             out.say(f"{repo.name}/ is missing; skipping its dependencies.", "warn")
             return
-        if repo.install == "uv":
+        if repo.name == config.GENERATION and system.gpu_backend() == "rocm":
+            python = system.generation_python(repo.path)
+            _sync_rocm(repo.path, python, out)
+            _require_rocm(python)
+        elif repo.install == "uv":
             run_command(["uv", "sync"], out, cwd=repo.path)
         elif repo.install == "npm":
             run_command(["npm", "ci"], out, cwd=repo.path)
@@ -105,16 +125,18 @@ def voice_model_steps(generation: Path, provider: str) -> list[Step]:
     from . import voice
     if provider == "none":
         return []
+    if provider == "indextts2" and system.gpu_backend() == "rocm":
+        raise ui.Abort("Choose OmniVoice in Settings for Radeon talking video.")
     if provider == "omnivoice":
         root = voice.model_root(provider, generation)
         python = voice.interpreter(provider, generation)
         return [
             Step("models-omnivoice-env", "Creating the OmniVoice environment",
-                 lambda out: run_command(["uv", "venv", "--python", "3.12", str(root / ".venv")], out),
+                 lambda out: run_command(["uv", "venv", "--python", "3.12", str(python.parent.parent)], out),
                  done=lambda: python.is_file()),
             Step("models-omnivoice-deps", "Installing OmniVoice's isolated dependencies",
                  lambda out: _omnivoice_dependencies(generation, out),
-                 done=lambda: _omnivoice_dependencies_ready(root)),
+                 done=lambda: _omnivoice_dependencies_ready(root, python)),
             Step("models-omnivoice-weights", "Downloading OmniVoice, speech tokenizer and reference transcription models",
                  lambda out: run_command([str(python), str(generation / "pipeline/omnivoice_inference.py"),
                                           "--download", str(root)], out),
@@ -156,19 +178,34 @@ def voice_model_steps(generation: Path, provider: str) -> list[Step]:
     ]
 
 
-def _omnivoice_dependencies_ready(root: Path) -> bool:
+def _omnivoice_marker(root: Path, python: Path) -> Path:
+    if system.gpu_backend() == "rocm":
+        return python.parent.parent / "dependencies.json"
+    return root / "dependencies.json"
+
+
+def _omnivoice_dependencies_ready(root: Path, python: Path) -> bool:
     from . import personas, voice
-    return personas.read_json(root / "dependencies.json", {}).get("version") == voice.OMNIVOICE_VERSION
+    return (python.is_file() and
+            personas.read_json(_omnivoice_marker(root, python), {}).get("version") == voice.OMNIVOICE_VERSION)
 
 
 def _omnivoice_dependencies(generation: Path, out: Listener) -> None:
-    from . import personas, system, voice
+    from . import personas, voice
     python = voice.interpreter("omnivoice", generation)
-    index = "https://download.pytorch.org/whl/cu128" if system.has_gpu() else "https://download.pytorch.org/whl/cpu"
-    run_command(["uv", "pip", "install", "--python", str(python), "torch==2.8.0", "torchaudio==2.8.0",
-                 "--index-url", index], out)
+    backend = system.gpu_backend()
+    if backend == "rocm" and IS_WINDOWS:
+        _sync_rocm(generation, python, out, only_group=True)
+    else:
+        wheel_set = "rocm6.4" if backend == "rocm" else "cu128" if system.has_gpu() else "cpu"
+        index = f"https://download.pytorch.org/whl/{wheel_set}"
+        run_command(["uv", "pip", "install", "--python", str(python), "torch==2.8.0", "torchaudio==2.8.0",
+                     "--index-url", index], out)
     run_command(["uv", "pip", "install", "--python", str(python), f"omnivoice=={voice.OMNIVOICE_VERSION}"], out)
-    personas.write_json(voice.model_root("omnivoice", generation) / "dependencies.json", {"version": voice.OMNIVOICE_VERSION})
+    if backend == "rocm":
+        _require_rocm(python)
+    personas.write_json(_omnivoice_marker(voice.model_root("omnivoice", generation), python),
+                        {"version": voice.OMNIVOICE_VERSION})
 
 
 def model_steps(generation: Path) -> list[Step]:
@@ -204,7 +241,11 @@ def download_models() -> None:
             "git clone https://github.com/AIISLab/Hibiki"
         )
     out = TerminalListener()
-    if not run_steps(model_steps(generation), out):
+    plan = model_steps(generation)
+    if system.gpu_backend() == "rocm":
+        repo = next(repo for repo in config.REPOS if repo.name == config.GENERATION)
+        plan.insert(0, _dependency_step(repo))
+    if not run_steps(plan, out):
         raise ui.Abort(out.failure)
     ui.info("Models ready.")
 
@@ -290,7 +331,7 @@ def _latentsync(generation: Path, out: Listener) -> None:
         f"local_dir={str(checkpoints)!r}, "
         "ignore_patterns=['*.git*', 'README.md'])"
     )
-    run_command(["uv", "run", "python", "-c", script], out, cwd=generation)
+    run_command([*system.generation_command(generation), "-c", script], out, cwd=generation)
 
 
 def _auxiliary(generation: Path, out: Listener) -> None:
@@ -328,7 +369,7 @@ def _rife(generation: Path, out: Listener) -> None:
     rife_dir.mkdir(parents=True, exist_ok=True)
     archive = rife_dir / "flownet_rife.zip"
     run_command(
-        ["uv", "run", "python", "-m", "gdown", config.RIFE_GDRIVE_ID, "-O", str(archive)],
+        [*system.generation_command(generation), "-m", "gdown", config.RIFE_GDRIVE_ID, "-O", str(archive)],
         out,
         cwd=generation,
     )
@@ -423,4 +464,4 @@ def setup(*, gpu: bool, skip_models: bool = False) -> None:
     if not run_steps(plan_steps(gpu=gpu, skip_models=skip_models), out):
         raise ui.Abort(out.failure)
     if not gpu:
-        ui.warn("No GPU: skipped generation/ and its models.")
+        ui.warn("Skipped video generation and its models. Text chat is available.")

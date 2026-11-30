@@ -90,14 +90,15 @@ def run_steps(steps: list[Step], out: Listener) -> bool:
     return True
 
 
-def run_command(cmd: list[str], out: Listener, cwd: Path | None = None) -> None:
+def run_command(cmd: list[str], out: Listener, cwd: Path | None = None, *, env: dict[str, str] | None = None) -> None:
     """Runs a command, sending its output to the listener. Raises ui.Abort if it fails."""
     if out.raw_output:
-        code = subprocess.run(resolve(cmd), cwd=cwd).returncode
+        code = subprocess.run(resolve(cmd), cwd=cwd, env=env).returncode
     else:
         process = subprocess.Popen(
             resolve(cmd),
             cwd=cwd,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

@@ -10,10 +10,7 @@ def reformat_video2_to_match_video1(
     video1_path, video2_path, gpu_id, output_path=None
 ):
 
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] REFORMAT VIDEO on GPU ID: {gpu_id}")
-    env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)  
 
     video1 = VideoFileClip(video1_path)
     target_width, target_height = video1.size
@@ -80,7 +77,6 @@ def generate_first_and_last_frames(folder_uuid, video1_path, video2_path):
 
 
 def generate_transition_frames(folder_uuid, gpu_id, exp=4):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] GENERATE TRANSITION FRAMES on GPU ID: {gpu_id}")
      
     # Define input and output paths
@@ -110,7 +106,6 @@ def generate_transition_frames(folder_uuid, gpu_id, exp=4):
     # Run the script with proper working dir and PYTHONPATH
     env = os.environ.copy()
     env["PYTHONPATH"] = rife_root + os.pathsep + env.get("PYTHONPATH", "")
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
     try:
         subprocess.run(command, check=True, cwd=rife_root, env=env)
         print("RIFE frames generated at:", output_folder)
@@ -119,10 +114,7 @@ def generate_transition_frames(folder_uuid, gpu_id, exp=4):
         print(e)
 
 def video_from_frames(folder_uuid, listening_video_path, gpu_id, fps_fix=35):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] GENERATE VIDEO FROM FRAMES on GPU ID: {gpu_id}")
-    env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
 
     frames_folder = os.path.join(folder_uuid, "frames")
     video1 = VideoFileClip(listening_video_path)
@@ -143,7 +135,7 @@ def video_from_frames(folder_uuid, listening_video_path, gpu_id, fps_fix=35):
         os.path.join(folder_uuid, "transition_video.mp4")
     ]
     #doesn't properly terminate, throws error
-    subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL, env=env)
+    subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL)
 
 def concatenate_videos(folder_uuid, generated_video_path, transition_video_path, listening_video_path):
     # Load the other videos
@@ -197,31 +189,24 @@ def fix_codec(folder_uuid, video_path, gpu_id):
 
 
 def get_video_codec(file_path, gpu_id):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] GET VIDEO CODEC on GPU ID: {gpu_id}")
-    env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
 
     """Get the video codec of a file using ffprobe."""
     command = ['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
                'stream=codec_name', '-of', 'default=noprint_wrappers=1:nokey=1', file_path]
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     return result.stdout.decode().strip()
 
 def get_audio_codec(file_path, gpu_id):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] GET AUDIO CODEC on GPU ID: {gpu_id}")
-    env = os.environ.copy()
-    env["CUDA_VISIBLE_DEVICES"] = str(gpu_id)
 
     """Get the audio codec of a file using ffprobe."""
     command = ['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
                'stream=codec_name', '-of', 'default=noprint_wrappers=1:nokey=1', file_path]
-    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env)
+    result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     return result.stdout.decode().strip()
 
 def generate_video_with_transition(folder_uuid, folder_reference, gpu_id,):
-    print(os.environ["CUDA_VISIBLE_DEVICES"])
     print(f"[INFO] Loading VIDEO TRANSITION on GPU ID: {gpu_id}")
     generated_video_path = os.path.join(folder_uuid, "generated_video.mp4")
     listening_video_path = os.path.join(folder_reference, "listening_video.mp4")

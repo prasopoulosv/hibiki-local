@@ -29,8 +29,10 @@ def main(config, args):
     if not os.path.exists(args.audio_path):
         raise RuntimeError(f"Audio path '{args.audio_path}' not found")
 
-    # Check if the GPU supports float16
-    is_fp16_supported = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] > 7
+    # NVIDIA compute capability numbers do not describe AMD hardware.
+    is_fp16_supported = torch.cuda.is_available() and (
+        torch.version.hip or torch.cuda.get_device_capability()[0] > 7
+    )
     dtype = torch.float16 if is_fp16_supported else torch.float32
 
     print(f"Input video path: {args.video_path}")

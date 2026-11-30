@@ -22,7 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import config, ui
+from . import config, system, ui
 from .logs import LogStore
 from .system import IS_WINDOWS, kill_tree, local_tool_dirs, port_free, process_command_line, resolve, venv_python
 
@@ -130,8 +130,11 @@ def start(service: config.Service, slot: int = 0, width: int = 18, echo: bool = 
     else:
         kwargs["start_new_session"] = True  # setsid
 
+    command = service.cmd
+    if service.repo == config.GENERATION and command[:3] == ["uv", "run", "python"]:
+        command = [*system.generation_command(service.cwd), *command[3:]]
     process = subprocess.Popen(
-        resolve(service.cmd),
+        resolve(command),
         cwd=service.cwd,
         # Services are noninteractive. Inheriting the console lets tools such
         # as dev servers read dashboard keys or change shared input modes.

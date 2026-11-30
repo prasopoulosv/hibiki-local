@@ -5,6 +5,8 @@ __pycache__/
 
 # Virtual environment
 .venv/
+.venv-rocm/
+.venv-rocm-windows/
 
 # Model checkpoints (downloaded via setup.sh)
 models/LatentSync/checkpoints/

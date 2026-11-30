@@ -21,6 +21,7 @@ import json
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -120,7 +121,7 @@ def _budget_select(ranked: list[dict], token_budget: int,
 # Main
 # ---------------------------------------------------------------------------
 
-def run_ablation(questions_path: str, persona: str | None = None):
+def run_ablation(questions_path: str, persona: str | None = None, out_dir: Path = Path(EVAL_DIR)):
     # Keep metric-only imports and tests independent of the embedding model and DB.
     import globals
     from utils.embedding_utils import get_embedding
@@ -129,10 +130,13 @@ def run_ablation(questions_path: str, persona: str | None = None):
         query_all_above,
     )
 
-    with open(questions_path, "r") as f:
+    with open(questions_path, "r", encoding="utf-8") as f:
         questions: list[dict[str, Any]] = json.load(f)
 
     persona = persona or globals.PERSONA_NAME
+    declared_persona = questions.get("_meta", {}).get("persona")
+    if declared_persona and declared_persona != persona:
+        raise ValueError(f"The questions belong to {declared_persona}, but retrieval uses {persona}")
     collection_name = "1"
 
     client = get_client_for_persona(persona)
@@ -156,8 +160,8 @@ def run_ablation(questions_path: str, persona: str | None = None):
     # questions is a dict mapping category -> list[question]
     question_items: list[dict] = []
     for cat, items in questions.items():
-        if isinstance(items, list):
-            question_items.extend(items)
+        if not cat.startswith("_") and isinstance(items, list):
+            question_items.extend({"category": cat, **item} for item in items)
 
     for i, q in enumerate(question_items):
         qid = q.get("id", f"q{i}")
@@ -177,6 +181,7 @@ def run_ablation(questions_path: str, persona: str | None = None):
             "retrieval_coverage": q.get("retrieval_coverage"),
             "question": q.get("question"),
             "evidence_notes": q.get("evidence_notes", []),
+            **({"gold_quotes": quotes} if "gold_quotes" in q else {}),
             "ranked_candidates": top30,
         })
         if not top30:
@@ -269,7 +274,8 @@ def run_ablation(questions_path: str, persona: str | None = None):
         }
 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    out_path = os.path.join(EVAL_DIR, f"retrieval_ablation_{persona}_{ts}.json")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = os.path.join(out_dir, f"retrieval_ablation_{persona}_{ts}.json")
     with open(out_path, "w") as f:
         json.dump(result_obj, f, indent=2)
 
@@ -292,7 +298,7 @@ def run_ablation(questions_path: str, persona: str | None = None):
             f.write(f"| {label} | {limit} | {score_str} | {recall_str} | {mrr_str} | {chunks:.1f} | {med:.0f} | {acc['zero_evidence']} |\n")
 
     question_bytes = open(questions_path, "rb").read()
-    candidate_path = os.path.join(EVAL_DIR, f"retrieval_candidates_{persona}_{ts}.json")
+    candidate_path = os.path.join(out_dir, f"retrieval_candidates_{persona}_{ts}.json")
     candidate_artifact = {
         "metadata": {
             "schema_version": 2,
@@ -330,5 +336,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Retrieval ablation study")
     parser.add_argument("questions", help="Path to questions JSON file")
     parser.add_argument("--persona", help="Persona data folder to query (default: config persona_name)")
+    parser.add_argument("--out-dir", type=Path, default=Path(EVAL_DIR))
     args = parser.parse_args()
-    run_ablation(args.questions, args.persona)
+    run_ablation(args.questions, args.persona, args.out_dir)

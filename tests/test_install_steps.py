@@ -1,5 +1,6 @@
 """Install steps report to a listener, so the terminal and the page run the same code."""
 
+import os
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from hibiki import config, install, steps, ui  # noqa: E402
+from hibiki import config, install, steps, system, ui  # noqa: E402
 
 
 class Recorder(steps.Listener):
@@ -86,6 +87,38 @@ class RunStepsTests(unittest.TestCase):
 
 
 class PlanTests(unittest.TestCase):
+    def test_rocm_uses_the_platform_group_and_checks_torch_before_model_downloads(self):
+        repo = next(repo for repo in config.REPOS if repo.name == config.GENERATION)
+        for windows, group in ((False, "rocm"), (True, "rocm-windows")):
+            with self.subTest(group=group), \
+                 patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "rocm"}), \
+                 patch.object(system, "IS_WINDOWS", windows), \
+                 patch.object(system, "rocm_platform", return_value=True), \
+                 patch.object(system, "windows_rocm_problem", return_value=None), \
+                 patch.object(system, "rocm_problem", return_value="GPU operation failed") as probe, \
+                 patch.object(install, "run_command") as run:
+                python = system.generation_python(repo.path)
+                with self.assertRaisesRegex(ui.Abort, "GPU operation failed"):
+                    install._dependency_step(repo).run(Recorder())
+
+                command = run.call_args.args[0]
+                self.assertEqual(command, ["uv", "sync", "--locked", "--python", "3.12",
+                                           "--no-default-groups", "--group", group])
+                self.assertEqual(run.call_args.kwargs["env"]["UV_PROJECT_ENVIRONMENT"],
+                                 str(repo.path / f".venv-{group}"))
+                probe.assert_called_once_with(python)
+                self.assertEqual(system.generation_command(repo.path), [str(python)])
+
+    def test_unsupported_windows_radeon_stops_before_the_rocm_download(self):
+        repo = next(repo for repo in config.REPOS if repo.name == config.GENERATION)
+        with patch.object(system, "IS_WINDOWS", True), \
+             patch.object(system, "rocm_platform", return_value=True), \
+             patch.object(system, "_windows_radeons", return_value=("Radeon RX 570 Series",)), \
+             patch.object(install, "run_command") as run:
+            with self.assertRaisesRegex(ui.Abort, "Radeon RX 570 Series"):
+                install._sync_rocm(repo.path, system.generation_python(repo.path), Recorder())
+        run.assert_not_called()
+
     def test_without_a_gpu_there_is_no_video_part(self):
         keys = [s.key for s in install.plan_steps(gpu=False)]
         self.assertIn("deps-service", keys)
@@ -112,7 +145,8 @@ class PlanTests(unittest.TestCase):
             for relative in (config.LATENTSYNC_WEIGHTS, config.RIFE_WEIGHTS, config.INDEXTTS_WEIGHTS):
                 (generation / relative).parent.mkdir(parents=True, exist_ok=True)
                 (generation / relative).write_bytes(b"x")
-            done = {s.key: s.done() for s in (install.voice_model_steps(generation, "indextts2") + install.model_steps(generation))}
+            with patch.dict(os.environ, {"HIBIKI_GPU_BACKEND": "cuda"}):
+                done = {s.key: s.done() for s in (install.voice_model_steps(generation, "indextts2") + install.model_steps(generation))}
         self.assertTrue(done["models-latentsync"])
         self.assertTrue(done["models-rife"])
         self.assertTrue(done["models-indextts-weights"])
