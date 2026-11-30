@@ -112,7 +112,7 @@ def _repo_installed(repo: config.Repo) -> Callable[[], str | None]:
 
 def _answer_key() -> str | None:
     """Passes when the model that writes answers (keys.answering) has a key."""
-    return None if keys.is_set() else "no key for OpenAI, Anthropic or Gemini in .env"
+    return None if keys.is_set() else "no key for OpenAI, Anthropic or Gemini"
 
 
 def _env_var(key: str) -> Callable[[], str | None]:

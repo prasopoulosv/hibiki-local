@@ -1,17 +1,21 @@
 """When Hibiki stops, its parts stop; leftovers from a crash can be found and stopped."""
 
+import json
+import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from hibiki import config, procs, system  # noqa: E402
+from hibiki import app_state, checks, config, dashboard, personas, procs, system  # noqa: E402
 
 SLEEP = "import time; time.sleep(120)"
 
@@ -164,3 +168,77 @@ class RestartTests(unittest.TestCase):
         with patch.object(procs, "RESTART_LIMIT", 2):
             self.assertEqual(supervisor.supervise(restart=True), 1)
         self.assertEqual(starts.read_text(), "xxx")  # the first start, then two more
+
+    def test_dashboard_switch_keeps_the_terminal_supervisor_running(self):
+        root = Path(self.tmp.name)
+        launched = root / "launched.txt"
+        script = (
+            "import os, sys, time; from pathlib import Path; "
+            "Path(sys.argv[1]).write_text(os.environ['HIBIKI_PERSONA']); time.sleep(120)"
+        )
+        service = config.Service("example", "", [sys.executable, "-c", script, str(launched)])
+        supervisor = procs.Supervisor([service], echo=False)
+        stop = threading.Event()
+        results = []
+        monitor = threading.Thread(target=lambda: results.append(
+            supervisor.supervise(keep_alive=True, stop_event=stop)))
+
+        def wait_for_persona(identifier):
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                if launched.exists() and launched.read_text() == identifier:
+                    return
+                time.sleep(0.02)
+            self.fail(f"The service did not start as {identifier}")
+
+        with patch.object(personas, "root", return_value=root), \
+             patch.object(config, "ENV_FILE", root / ".env"), \
+             patch.object(config, "SERVICES", [service]), \
+             patch.object(app_state.AppState, "recheck", lambda state: setattr(state, "report", checks.Report())), \
+             patch.dict("os.environ", {"ANTHROPIC_API_KEY": "fixture-key", "LLM_PROVIDER": "anthropic"}):
+            for identifier in ("first", "second"):
+                folder = personas.data_dir(identifier)
+                personas.write_json(folder / "persona_meta.json", {"name": identifier})
+                (folder / "docs_db").mkdir()
+                (folder / "persona_prompt.txt").touch()
+            personas.select("first")
+            supervisor.start_all()
+            first = supervisor.items["example"]
+            monitor.start()
+            server = dashboard.serve(supervisor, gpu=False, port=0)
+            self.assertIsNotNone(server)
+            try:
+                wait_for_persona("first")
+                url = f"http://127.0.0.1:{server.server_port}"
+                with urllib.request.urlopen(url, timeout=5) as response:
+                    token = re.search(r'name="hibiki-token" content="([^"]+)"', response.read().decode())[1]
+                request = urllib.request.Request(
+                    url + "/api/personas/select",
+                    data=json.dumps({"persona": "second", "tts": "none"}).encode(),
+                    headers={"X-Hibiki-Token": token},
+                )
+                with urllib.request.urlopen(request, timeout=5) as response:
+                    self.assertTrue(json.load(response)["ok"])
+                self.assertIsNotNone(first.process.poll())
+                first.pump.join(timeout=5)
+                first.process.stdout.close()
+                with urllib.request.urlopen(url + "/api/status", timeout=5) as response:
+                    status = json.load(response)
+                self.assertEqual(status["phase"], "running")
+                wait_for_persona("second")
+                second = supervisor.items["example"]
+                self.assertNotEqual(second.process.pid, first.process.pid)
+                self.assertEqual(status["persona"], "second")
+                self.assertTrue(monitor.is_alive())
+                supervisor.stop_all()
+                self.assertIsNotNone(second.process.poll())
+                second.pump.join(timeout=5)
+                second.process.stdout.close()
+            finally:
+                server.shutdown()
+                server.server_close()
+                stop.set()
+                monitor.join(timeout=5)
+                supervisor.stop_all()
+                procs.stop_leftovers([service])
+            self.assertEqual(results, [0])

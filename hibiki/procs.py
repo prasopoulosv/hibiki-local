@@ -397,24 +397,32 @@ class Supervisor:
     terminal and the dashboard read the same state."""
 
     def __init__(self, services: list[config.Service], echo: bool = True):
-        self.services = services
         # False for the app: the page shows the logs, the window stays quiet.
         self.echo = echo
-        self.width = max((len(s.name) for s in services), default=10)
-        self.slots = {service.name: index for index, service in enumerate(services)}
         self.items: dict[str, Running] = {}
         self.exited: dict[str, int] = {}
         self._lock = threading.RLock()
-        self.log_store = LogStore(s.name for s in services)
+        self.log_store = LogStore([])
+        self.configure(services)
+
+    def configure(self, services: list[config.Service]) -> None:
+        """Set the services for the next start, retaining the shared log history."""
+        with self._lock:
+            self.services = services
+            self.width = max((len(s.name) for s in services), default=10)
+            self.slots = {service.name: index for index, service in enumerate(services)}
+            for service in services:
+                title = "Generation Pipeline" if service.name == "generation-engine" else service.name
+                self.log_store.add_source(service.name, title)
 
     def _service(self, name: str) -> config.Service | None:
         return next((s for s in self.services if s.name == name), None)
 
     def start_one(self, name: str) -> bool:
-        service = self._service(name)
-        if service is None:
-            return False
         with self._lock:
+            service = self._service(name)
+            if service is None:
+                return False
             existing = self.items.get(name)
             if existing and existing.alive:
                 return False
@@ -425,8 +433,9 @@ class Supervisor:
         return True
 
     def start_all(self) -> None:
-        for service in self.services:
-            self.start_one(service.name)
+        with self._lock:
+            for service in self.services:
+                self.start_one(service.name)
 
     def stop_one(self, name: str) -> bool:
         with self._lock:
@@ -439,19 +448,22 @@ class Supervisor:
         return True
 
     def restart(self, name: str) -> bool:
-        self.stop_one(name)
-        return self.start_one(name)
+        with self._lock:
+            self.stop_one(name)
+            return self.start_one(name)
 
     def stop_all(self) -> None:
         with self._lock:
-            items = list(self.items.values())
-        if not items:
-            return
-        ui.info("Stopping...")
-        # Reverse order: the client first, the services it depends on last.
-        for item in sorted(items, key=lambda i: -i.slot):
-            stop(item)
-            forget_pid(item.service.name)
+            if not self.items:
+                return
+            ui.info("Stopping...")
+            # Reverse order: the client first, the services it depends on last.
+            for item in sorted(self.items.values(), key=lambda i: -i.slot):
+                stop(item)
+                forget_pid(item.service.name)
+            # A requested stop can be followed by a new persona's start.
+            self.items.clear()
+            self.exited.clear()
 
     def wait_until_ready(self, stop_event=None, notify=None) -> bool:
         """Waits for every service with a port to start answering on it."""
@@ -510,33 +522,33 @@ class Supervisor:
                     return 0
                 with self._lock:
                     items = list(self.items.values())
-                for item in items:
-                    name = item.service.name
-                    if item.alive or name in self.exited:
-                        continue
-                    self.exited[name] = item.process.returncode or 0
-                    if notify:
-                        notify(f"{name} exited (code {item.process.returncode}). See logs/{name}.log.")
-                    else:
-                        self.report_exit(item)
-                    if restart:
-                        recent = restarts.setdefault(name, deque())
-                        now = time.monotonic()
-                        while recent and recent[0] <= now - RESTART_WINDOW_SECONDS:
-                            recent.popleft()
-                        if len(recent) < RESTART_LIMIT:
-                            recent.append(now)
-                            (notify or ui.warn)(f"{name} stopped; starting it again.")
-                            self.start_one(name)
+                    for item in items:
+                        name = item.service.name
+                        if item.alive or name in self.exited:
                             continue
-                        (notify or ui.error)(f"{name} keeps stopping, so Hibiki is stopping too. Its log is in logs/.")
-                        return 1
-                    if not keep_alive:
-                        return 1
+                        self.exited[name] = item.process.returncode or 0
+                        if notify:
+                            notify(f"{name} exited (code {item.process.returncode}). See logs/{name}.log.")
+                        else:
+                            self.report_exit(item)
+                        if restart:
+                            recent = restarts.setdefault(name, deque())
+                            now = time.monotonic()
+                            while recent and recent[0] <= now - RESTART_WINDOW_SECONDS:
+                                recent.popleft()
+                            if len(recent) < RESTART_LIMIT:
+                                recent.append(now)
+                                (notify or ui.warn)(f"{name} stopped; starting it again.")
+                                self.start_one(name)
+                                continue
+                            (notify or ui.error)(f"{name} keeps stopping, so Hibiki is stopping too. Its log is in logs/.")
+                            return 1
+                        if not keep_alive:
+                            return 1
 
-                if keep_alive and items and all(not i.alive for i in items):
-                    (notify or ui.warn)("Every service has stopped.")
-                    return 1
+                    if keep_alive and items and all(not i.alive for i in items):
+                        (notify or ui.warn)("Every service has stopped.")
+                        return 1
                 if stop_event is not None:
                     stop_event.wait(0.5)
                 else:

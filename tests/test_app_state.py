@@ -27,8 +27,11 @@ class FakeSupervisor:
     def start_all(self):
         self.running = True
 
-    def wait_until_ready(self):
+    def wait_until_ready(self, stop_event=None):
         return True
+
+    def configure(self, services):
+        self.services = services
 
     def stop_all(self):
         self.running = False

@@ -140,12 +140,14 @@ def answering() -> str:
     chosen = (os.environ.get("LLM_PROVIDER") or values.get("LLM_PROVIDER") or "").strip().lower()
     if chosen in PROVIDERS:
         return chosen
-    return next((p for p, (_, setting, _, _) in PROVIDERS.items() if (values.get(setting) or "").strip()), "")
+    return next((p for p, (_, setting, _, _) in PROVIDERS.items()
+                 if (values.get(setting) or os.environ.get(setting) or "").strip()), "")
 
 
 def current(provider: str = "") -> str:
-    """A provider's saved key; by default the key of the provider that answers."""
-    return env.read().get(PROVIDERS[provider or answering() or "openai"][1], "")
+    """A provider's locally saved or injected key, defaulting to the answering provider."""
+    setting = PROVIDERS[provider or answering() or "openai"][1]
+    return (env.read().get(setting) or os.environ.get(setting) or "").strip()
 
 
 def is_set() -> bool:

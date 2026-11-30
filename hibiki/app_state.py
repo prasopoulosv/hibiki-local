@@ -133,7 +133,8 @@ class AppState:
         self.gpu_capability = gpu
         self.gpu = gpu and self.video_requested and voice.video_ready(identifier)
         self.lock = threading.RLock()
-        self.lifecycle_lock = threading.Lock()
+        self.lifecycle_lock = threading.RLock()
+        self._start_stop = threading.Event()
         self.report: checks.Report | None = None
         self.install = InstallProgress()
         self.install_attempted = False
@@ -276,11 +277,12 @@ class AppState:
         result = self._key_checker(key, provider=provider)
         if result.ok:
             keys.save(key, provider)
-            if self.started:
-                # The Service reads the key once, when it starts.
-                for service in self.supervisor.services:
-                    if service.part == "Answers":
-                        self.supervisor.restart(service.name)
+            with self.lifecycle_lock:
+                if self.started and not self.stopping:
+                    # The Service reads the key once, when it starts.
+                    for service in self.supervisor.services:
+                        if service.part == "Answers":
+                            self.supervisor.restart(service.name)
             self.advance()
         return {"ok": result.ok, "status": result.status, "message": result.message}
 
@@ -296,21 +298,21 @@ class AppState:
         # Validate before stopping the currently running persona.
         if not any(p["id"] == identifier and p["ready"] for p in personas.list_personas()):
             raise ValueError("Finish building this persona before opening chat")
-        self.stop_services(wait=True)
-        voice.save(identifier, provider)
-        personas.select(identifier)
-        with self.lock:
-            self.persona_confirmed = True
-            self.video_requested = video
-            self.gpu = video and self.gpu_capability
-            self.supervisor = procs.Supervisor(
-                [s for s in config.SERVICES if self.gpu or not s.gpu], echo=False)
-            self.install_attempted = False
-            self.install = InstallProgress()
-            self.auto_start = True
-        if self.guided:
-            personas.write_json(personas.root() / ".hibiki" / "setup.json", {"persona": identifier, "video": video})
-        self.recheck_and_advance()
+        with self.lifecycle_lock:
+            voice.save(identifier, provider)
+            self.stop_services(wait=True)
+            personas.select(identifier)
+            with self.lock:
+                self.persona_confirmed = True
+                self.video_requested = video
+                self.gpu = video and self.gpu_capability
+                self.supervisor.configure([s for s in config.SERVICES if self.gpu or not s.gpu])
+                self.install_attempted = False
+                self.install = InstallProgress()
+                self.auto_start = True
+            if self.guided:
+                personas.write_json(personas.root() / ".hibiki" / "setup.json", {"persona": identifier, "video": video})
+            self.recheck_and_advance()
 
     # --- Running -------------------------------------------------------------
 
@@ -318,36 +320,42 @@ class AppState:
         # A hosted run serving the public owns the data and the video queue.
         if procs.hosted_run():
             return False
-        with self.lock:
+        with self.lifecycle_lock, self.lock:
             if self.started or self.phase() != "ready" or self._failing("ports"):
                 return False
+            env.load()
             self.started = True
-        env.load()
-        threading.Thread(target=self._start, daemon=True, name="start").start()
+            self._start_stop = threading.Event()
+            threading.Thread(target=self._start, args=(self._start_stop,), daemon=True, name="start").start()
         return True
 
-    def _start(self) -> None:
+    def _start(self, stop_event: threading.Event) -> None:
         with self.lifecycle_lock:
-            if not self.started or self.stopping:
+            if stop_event.is_set():
                 return
-            supervisor = self.supervisor
-            supervisor.start_all()
-        if supervisor.wait_until_ready() and self._open_chat and supervisor is self.supervisor and not self.stopping:
+            self.supervisor.start_all()
+        if self.supervisor.wait_until_ready(stop_event=stop_event) and self._open_chat and not stop_event.is_set():
             self._open_chat(config.CHAT_URL)
 
     def stop_services(self, wait: bool = False) -> bool:
         with self.lock:
-            if not self.started:
+            if not self.started or (self.stopping and not wait):
                 return False
             self.stopping = True
+            stop_event = self._start_stop
+            stop_event.set()
 
         def work() -> None:
             with self.lifecycle_lock:
-                self.supervisor.stop_all()
-            self.recheck()
-            with self.lock:
-                self.started = False
-                self.stopping = False
+                if self._start_stop is not stop_event or not self.stopping:
+                    return
+                try:
+                    self.supervisor.stop_all()
+                    self.recheck()
+                finally:
+                    with self.lock:
+                        self.started = False
+                        self.stopping = False
 
         if wait:
             work()
@@ -363,7 +371,10 @@ class AppState:
         }
         if action not in actions:
             return False
-        return bool(actions[action](name))
+        with self.lifecycle_lock:
+            if self.stopping:
+                return False
+            return bool(actions[action](name))
 
     def all_ready(self) -> bool:
         rows = self.supervisor.state() if self.started else []
