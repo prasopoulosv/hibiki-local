@@ -1,0 +1,6 @@
+numpy==2.5.5
+onnxruntime==1.32.0
+tokenizers==0.23.3
+qdrant-client==1.13.3
+requests==2.34.2
+pydantic==2.14.4

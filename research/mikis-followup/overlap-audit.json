@@ -1,0 +1,88 @@
+{
+  "scope": "Pilot development, final calibration and already evaluated 12-item set. Includes cited and previously reviewed answer-bearing excerpts; ordinary shared retrieval distractors are exempt.",
+  "candidate": null,
+  "item_count": 25,
+  "pair_count": 300,
+  "findings": [
+    {
+      "a": "mikis_axion",
+      "b": "mikis_partial",
+      "splits": [
+        "development-pilot",
+        "development-pilot"
+      ],
+      "signals": [
+        "same_source_page",
+        "shared_8_word_evidence_span"
+      ],
+      "cosine": 0.7281,
+      "character_4gram_jaccard": 0.3415,
+      "longest_shared_evidence_words": 13,
+      "shared_locations": [
+        [
+          "book6.pdf",
+          80
+        ]
+      ],
+      "adjacent_pages": []
+    },
+    {
+      "a": "test-single-use-art",
+      "b": "test-interview-host",
+      "splits": [
+        "evaluated-12",
+        "evaluated-12"
+      ],
+      "signals": [
+        "same_source_page",
+        "shared_family"
+      ],
+      "cosine": 0.4012,
+      "character_4gram_jaccard": 0.037,
+      "longest_shared_evidence_words": 2,
+      "shared_locations": [
+        [
+          "book3.pdf",
+          3
+        ]
+      ],
+      "adjacent_pages": []
+    },
+    {
+      "a": "test-tapestry",
+      "b": "test-secret-instruments",
+      "splits": [
+        "evaluated-12",
+        "evaluated-12"
+      ],
+      "signals": [
+        "same_source_page",
+        "shared_family"
+      ],
+      "cosine": 0.3361,
+      "character_4gram_jaccard": 0.0337,
+      "longest_shared_evidence_words": 7,
+      "shared_locations": [
+        [
+          "book2-1-662.pdf",
+          35
+        ]
+      ],
+      "adjacent_pages": []
+    }
+  ],
+  "limitations": "Similarity and neighboring pages flag possible leakage for human review. They do not prove semantic independence.",
+  "rules": {
+    "blocking": [
+      "same_id",
+      "same_question_normalized",
+      "same_source_page",
+      "shared_family",
+      "shared_8_word_evidence_span"
+    ],
+    "review": [
+      "adjacent_source_page",
+      "question_similarity_review"
+    ]
+  }
+}

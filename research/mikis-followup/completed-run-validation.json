@@ -1,0 +1,57 @@
+{
+  "verified": true,
+  "total_answers": 90,
+  "unique_model_inputs": 90,
+  "fresh_calls": 90,
+  "mixed_preface_answers": [
+    [
+      "cal-diary-kypseli",
+      "hybrid",
+      "active"
+    ],
+    [
+      "test-sylva",
+      "lexical",
+      "active"
+    ],
+    [
+      "test-sylva",
+      "hybrid",
+      "active"
+    ],
+    [
+      "test-lyrics-partial",
+      "lexical",
+      "baseline"
+    ],
+    [
+      "test-lyrics-partial",
+      "lexical",
+      "active"
+    ],
+    [
+      "test-lyrics-partial",
+      "hybrid",
+      "baseline"
+    ],
+    [
+      "test-lyrics-partial",
+      "hybrid",
+      "active"
+    ],
+    [
+      "test-posthumous-concert",
+      "hybrid",
+      "baseline"
+    ],
+    [
+      "test-secret-instruments",
+      "hybrid",
+      "active"
+    ]
+  ],
+  "model": "gemini-3.1-flash-lite",
+  "benchmark": "d3729daca5c5aa7c5fa8e09d896a2f1c4cedb6ac8c2149b6065a5401b3b079fc",
+  "mechanical_and_automatic_grading_complete": true,
+  "independent_answer_grading_received": false
+}
