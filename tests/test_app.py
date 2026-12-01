@@ -35,6 +35,10 @@ class FakeState:
         self.calls.append(("key", raw))
         return {"ok": True, "status": "ok", "message": "Saved."}
 
+    def save_openrouter_model(self, model):
+        self.calls.append(("openrouter_model", model))
+        return {"ok": True}
+
     def recheck_and_advance(self):
         self.calls.append("check")
 
@@ -99,6 +103,13 @@ class ServerTests(unittest.TestCase):
         status, body = self.request("POST", "/api/key", {"key": "sk-x"}, {"X-Hibiki-Token": "secret-token"})
         self.assertEqual(json.loads(body)["message"], "Saved.")
         self.assertIn(("key", "sk-x"), self.state.calls)
+
+    def test_openrouter_model_goes_to_the_state_with_the_token(self):
+        route = "/api/openrouter/model"
+        body = {"model": "example/model:free"}
+        self.assertEqual(self.request("POST", route, body)[0], 403)
+        self.assertEqual(self.request("POST", route, body, {"X-Hibiki-Token": "secret-token"})[0], 200)
+        self.assertEqual(self.state.calls, [("openrouter_model", "example/model:free")])
 
     def test_report(self):
         status, body = self.request("GET", "/api/report?about=install")

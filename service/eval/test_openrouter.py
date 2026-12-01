@@ -16,7 +16,7 @@ class OpenRouterTests(unittest.TestCase):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "", "OPENROUTER_API_KEY": "fixture-key"}, clear=True):
             settings = rag.resolve_llm()
         self.assertEqual(settings["provider"], "openrouter")
-        self.assertEqual(settings["model"], "openai/gpt-4o-mini")
+        self.assertEqual(settings["model"], "openrouter/free")
 
     def test_explicit_selection_requires_an_openrouter_key(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "fixture-key", "LLM_PROVIDER": "openrouter"}, clear=True):

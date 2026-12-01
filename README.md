@@ -72,8 +72,14 @@ You can also set `OPENROUTER_API_KEY` in the `.env` file next to `hibiki.py`.
 
 If you also have an OpenAI, Anthropic, or Gemini key, add `LLM_PROVIDER=openrouter`
 to `.env` to select OpenRouter for chat answers. The default model is
-`openai/gpt-4o-mini`. To pick another model, set `OPENROUTER_MODEL` to its full
-OpenRouter model ID. Restart Hibiki after editing `.env`.
+`openrouter/free`, which routes each request to an available free model.
+In **Settings → OpenRouter model**, pick a specific free model or enter another
+model’s full ID. Custom models can have usage charges. OpenRouter applies rate
+limits to free models.
+
+You can also set `OPENROUTER_MODEL` in `.env`. Hibiki keeps any model you already
+configured. Restart Hibiki after editing `.env` by hand. Model changes apply to
+new answers. Hibiki still reuses saved answers when it can.
 
 ## Make your own persona
 

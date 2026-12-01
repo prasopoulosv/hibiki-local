@@ -14,7 +14,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from hibiki import app_state, checks, config, keys, personas, procs, steps, ui  # noqa: E402
+from hibiki import app_state, checks, config, env, keys, openrouter, personas, procs, steps, ui  # noqa: E402
 
 KEY = "sk-test-key-1234"  # short on purpose: the leak scan stays strict
 
@@ -209,6 +209,21 @@ class FlowTests(unittest.TestCase):
         self.assertFalse(state.save_key(KEY)["ok"])
         self.assertFalse(keys.is_set())
         self.assertEqual(state.phase(), "key")
+
+    def test_saving_an_openrouter_model_restarts_only_the_answers_service(self):
+        state = self.make(already_running=True)
+        self.supervisor.services.append(config.Service("service", "", ["x"], 5002, part="Answers"))
+        model = "example/model:free"
+        with patch.dict(os.environ, {"LLM_PROVIDER": "openrouter", "OPENROUTER_MODEL": "old/model"}), \
+             patch.object(self.supervisor, "restart") as restart:
+            self.assertEqual(state.snapshot()["openrouter"]["model"], "old/model")
+            self.assertFalse(state.save_openrouter_model("example/model\nOTHER_SETTING=bad")["ok"])
+            restart.assert_not_called()
+            self.assertTrue(state.save_openrouter_model(model)["ok"])
+            self.assertTrue(state.save_openrouter_model(model)["ok"])
+            self.assertEqual(env.read()[openrouter.MODEL_SETTING], model)
+            self.assertEqual(os.environ[openrouter.MODEL_SETTING], model)
+            restart.assert_called_once_with("service")
 
     def test_a_busy_port_blocks_starting(self):
         keys.save(KEY)
