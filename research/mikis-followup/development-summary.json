@@ -1,0 +1,2244 @@
+{
+  "rows": [
+    {
+      "id": "mikis_archive",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0705331409999985,
+      "cached_same_input": false,
+      "prompt_sha256": "cb79c28496c1dfcc946a2c69e8d9c607e00a75727760ad081560add0fb94a594"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9453403039999841,
+      "cached_same_input": false,
+      "prompt_sha256": "3b891715d424ce450d55ef9d4ff32e9b31c44de3f882e6d1c6c0e223a07efe4b"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9704443110000227,
+      "cached_same_input": false,
+      "prompt_sha256": "57cc2d569b7b44066ee56645a55313777c53a039af3b4786dae636c8cd53f2c8"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9082980579999855,
+      "cached_same_input": false,
+      "prompt_sha256": "8a866ea37c9d6e1df8f670f9c2c3bec19afe93c4ed38292583517c21f060f751"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9523589210000125,
+      "cached_same_input": false,
+      "prompt_sha256": "7f27cb6cc72ea5100186b06e0144634b9453989410fa53a620bd437fd593fd24"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8740020669999922,
+      "cached_same_input": false,
+      "prompt_sha256": "e45c913322b8100959d2b0487b97a713d6aba2c5f759f1942f7cc09e4d0e9ad4"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.2918411859999992,
+      "cached_same_input": false,
+      "prompt_sha256": "8fabb25c0a5312bd51f6ff8600e47747ba670559219ea275bc57c4b55159668e"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.3796991309999953,
+      "cached_same_input": false,
+      "prompt_sha256": "ad5cf3ae8aa826e046f82b01eac9df360ba4942adf25cd9c7c990d33d7247cb2"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.7269570499999816,
+      "cached_same_input": false,
+      "prompt_sha256": "b17fc5e2531b24ec91a16999a478a449f5b333e467aa18d9ff0c61f3337b3b6f"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8345845030000021,
+      "cached_same_input": false,
+      "prompt_sha256": "af2fbb1a8e0125e5490da2f6476e637df53683d141eb0e943d1dfa3f3349c131"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.103239617000014,
+      "cached_same_input": false,
+      "prompt_sha256": "557372d3a3ee79984e2c540442d055a350586028e02211706c8ca6df00a61308"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.4003497019999855,
+      "cached_same_input": false,
+      "prompt_sha256": "ed1d0c240e46c9944138a42077aac8d2cad33f9e29ff33a19285972a70897963"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1912113019999993,
+      "cached_same_input": false,
+      "prompt_sha256": "2872e04013e5f17464ffbb5658e4c0e08b6c0d69fe91eaca83093653bb92b547"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.156654433,
+      "cached_same_input": false,
+      "prompt_sha256": "997b543518cdfbd2d5e771671903840a3fae7b7fd719071f14bc5e0d44d99ed4"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.089021564999996,
+      "cached_same_input": false,
+      "prompt_sha256": "a06a9beb088bf19b9fb81442b1afaf5014dfb1b404eb71c1131be3bcb719117e"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0425319009999896,
+      "cached_same_input": false,
+      "prompt_sha256": "25faa1c76bd3703e459ab5c3fe28729d854983742e45096363bd525da97199c3"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8226973010000052,
+      "cached_same_input": false,
+      "prompt_sha256": "1489954d2499214f647cf7d8c2e6d0b7dcaaa09eb6aa7b33c1b30e07a899ac1b"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8556631220000099,
+      "cached_same_input": false,
+      "prompt_sha256": "cc81e906f2e6bb155b5f123f310824293d7511ca034262530c6fd9185f5a2965"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "dense",
+      "variant": "baseline",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8778807390000054,
+      "cached_same_input": false,
+      "prompt_sha256": "ad73f7f540bd8630544a4805e5348631b37f0ddb97154d0cd9210967dcd3145a"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "dense",
+      "variant": "active",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.130884616000003,
+      "cached_same_input": false,
+      "prompt_sha256": "e29494f5599379474e0bae896eab638470809b80fe67c97dc9c574535bb9c010"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9968218989999968,
+      "cached_same_input": false,
+      "prompt_sha256": "86b0afeb16f7a021f00e00262e576c28673d8a5832f2890c649fd8e01edbe3dd"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9722181149999756,
+      "cached_same_input": false,
+      "prompt_sha256": "f8b370fb05c00cb516ef9c8bd4833086a66e1e5736e82056ba92e84f3c323913"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.181316781000021,
+      "cached_same_input": false,
+      "prompt_sha256": "6324b48d2c04f1115f6479881dccb5838036af08558b82e65e975ff9ff676c36"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.3119918649999818,
+      "cached_same_input": false,
+      "prompt_sha256": "005c15cb1396ccddd141da3ae2351677c7640d75135222534ceee1f315093a2a"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.6545498149999958,
+      "cached_same_input": false,
+      "prompt_sha256": "4f23df8f598ced643fb0f10b4a8763082fb55568b03f965d147d043be670d669"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.135446193000007,
+      "cached_same_input": false,
+      "prompt_sha256": "3a5d3677f0a68138f618810404e20f000b63b7bb2a300a39c95134ddd2b9f02f"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9383629320000182,
+      "cached_same_input": false,
+      "prompt_sha256": "81bbfeeea67e4d005cdeb6a08fdacc53956e8d3b8b8af24c3be2c77c4be749ac"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.8333928530000208,
+      "cached_same_input": false,
+      "prompt_sha256": "6e9b03404b6f0d2c84649095c6fb15fcfe6794f085086901ed78ac5b3faf75c4"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8497014779999859,
+      "cached_same_input": false,
+      "prompt_sha256": "dc25d2f31116c38efbd3970beadbfc454e895d95359946aea6519380f0c6be87"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.7798050979999971,
+      "cached_same_input": false,
+      "prompt_sha256": "b4f5ac9f1c6e4948065190a1d0738735dca024345242f3d57f7d02448dd7d76e"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.3684525810000139,
+      "cached_same_input": false,
+      "prompt_sha256": "332934c40c6a0ff5f4fba93cd150eb6b181745ec4b5c8943f9f519bf20f6725c"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 2.1592823990000056,
+      "cached_same_input": false,
+      "prompt_sha256": "84b663ae7ee7c014637028b292cf40810a185c18eb21770e5b072e324751a4b0"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9456525489999876,
+      "cached_same_input": false,
+      "prompt_sha256": "26910c01124839c0de85f81a2691204da3a9ad82b32d2fa3c51dc81c8e06a6a4"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.7071424040000238,
+      "cached_same_input": false,
+      "prompt_sha256": "1ffa9e05928409ce03d80218b820928ac41dd144b4575b5f82e55a51a77e34aa"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": false,
+      "seconds": 1.000417921999997,
+      "cached_same_input": false,
+      "prompt_sha256": "9558d71faccf22f1bfb4cffa4dd1939c6406015b9de327005460086f50516a96"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": true,
+      "seconds": 0.94016932400001,
+      "cached_same_input": false,
+      "prompt_sha256": "9175d34c241bec83c60cb979d5b4b97ff3747d92c74786d804a7ba56af16b1ee"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.0116776119999713,
+      "cached_same_input": false,
+      "prompt_sha256": "1a40d2f68edb1eccc08de8b3a24cf9c714572e7b04ac8d5703f0dadbc6f71fef"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.9464608580000231,
+      "cached_same_input": false,
+      "prompt_sha256": "c53787dde58f042d607438e429a51e067ba494bb33fea9f03fa1b04d017a04a0"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "lexical",
+      "variant": "baseline",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.9543312359999732,
+      "cached_same_input": false,
+      "prompt_sha256": "55738ee8086d9b245cac6520d3aa56c139f0b56d2afe9124f8d4092a483ccd74"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "lexical",
+      "variant": "active",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8130334570000173,
+      "cached_same_input": false,
+      "prompt_sha256": "00c08ccc189f1f25d02fbbbef974b9345098369345109cee0be8809cd247c4f4"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 2.440080260000002,
+      "cached_same_input": false,
+      "prompt_sha256": "e7bac9ed4f76eecb4a73deb3572fd5d19c61f8f65f584ef70aed3c633bc7dca6"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.5571896030000403,
+      "cached_same_input": false,
+      "prompt_sha256": "8ce5a21d2a3af00c32b7892712aaf5c30ff6417fff907a60d481aaee018754bb"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.7383798029999866,
+      "cached_same_input": false,
+      "prompt_sha256": "51a0d962a16a737b344954b988d9bc0510a078916d218fb6f2a56722aa31e25a"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.5835383839999508,
+      "cached_same_input": false,
+      "prompt_sha256": "6941d84ed7c7837184178348b4d7db5b203601e0315b22029f069d00a8e171f8"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1299371789999668,
+      "cached_same_input": false,
+      "prompt_sha256": "998491f8228bcaed7c8e79820ed399d0dbbc07450db4880fcef4b266f209d8e4"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1558848189999935,
+      "cached_same_input": false,
+      "prompt_sha256": "2b2e52e385c0b2db631dda27b3a085f542d6a87dc58193b5f06c13325449744b"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.5154552019999983,
+      "cached_same_input": false,
+      "prompt_sha256": "f0ec49df51a9dbbac5c546c5836b5a16123f8e35763ff2808c3947bc866dadb4"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 2.1386489839999854,
+      "cached_same_input": false,
+      "prompt_sha256": "32e96c597b868abf8562464322152d9f00c07972b83def657239a978d793ebc1"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9864370509999958,
+      "cached_same_input": false,
+      "prompt_sha256": "83507e4f6f6807ac36acee28d79e0597aca5edf891e35c8f206260b286c0dc8b"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8905769290000194,
+      "cached_same_input": false,
+      "prompt_sha256": "b790d3bacb4b42e2b67e18c86430662665e8dbae2847dd9947708e1f0c32e867"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1884007470000029,
+      "cached_same_input": false,
+      "prompt_sha256": "c90752c4559b8717c2062759b653db03d2ef5ef08541b4b67a262b803115de5a"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0678565119999917,
+      "cached_same_input": false,
+      "prompt_sha256": "39059021ac2e3ca435d3888746b2518c5534a499fac16ab1596e8821ad69b5ba"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8088700810000091,
+      "cached_same_input": false,
+      "prompt_sha256": "6acf46578d5aac82b0599d398e99fb6fceec05718b3cd63bd5f14104ca47758f"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9613379600000371,
+      "cached_same_input": false,
+      "prompt_sha256": "956e1270e1051287a068375aa078ceee8f448ba72569dc3e475a0fdd7dc925e1"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.99638046299998,
+      "cached_same_input": false,
+      "prompt_sha256": "1d1bf4648c6a4c38e72e417bdb493219a974d969397668a685e69d6f8a2fe317"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.7844859499999757,
+      "cached_same_input": false,
+      "prompt_sha256": "9411957284161088b49de99f7e874d1faeb8a54796bed4304058f19fe3c401ad"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.7700778039999818,
+      "cached_same_input": false,
+      "prompt_sha256": "808f0e477d91bf2623209dc6ab7ced9725dcde860f57881cf6f16fc15287044c"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.227838246000033,
+      "cached_same_input": false,
+      "prompt_sha256": "1d69dd114147f2422d869c22aa50c37d03baf72935155ae5e6b0ab4182639319"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "hybrid",
+      "variant": "baseline",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.996497039000019,
+      "cached_same_input": false,
+      "prompt_sha256": "129dd6da111f470e96d5f3014f6758cf290740e713e58faf3907712587a599a8"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "hybrid",
+      "variant": "active",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.9865450809999743,
+      "cached_same_input": false,
+      "prompt_sha256": "45740d489ef6599b1d82cee32bf2a1d735bf05849760df51f8d47c17b7e8480d"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0228370370000164,
+      "cached_same_input": false,
+      "prompt_sha256": "e10c3065a0977607c627ad7186572e972bdaf4a18619912195e40f6ce2c956b3"
+    },
+    {
+      "id": "mikis_archive",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0747228060000111,
+      "cached_same_input": false,
+      "prompt_sha256": "cf4e5555d99dfa261a07fe362d78c53cc0fb4b9606c5e38ab7b3c887d55c1530"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9704443110000227,
+      "cached_same_input": true,
+      "prompt_sha256": "57cc2d569b7b44066ee56645a55313777c53a039af3b4786dae636c8cd53f2c8"
+    },
+    {
+      "id": "mikis_interview",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.9082980579999855,
+      "cached_same_input": true,
+      "prompt_sha256": "8a866ea37c9d6e1df8f670f9c2c3bec19afe93c4ed38292583517c21f060f751"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.111697964000001,
+      "cached_same_input": false,
+      "prompt_sha256": "7eda262395a4573db452982e8b609bfe81937809409ca20626513fa42f499fa1"
+    },
+    {
+      "id": "mikis_diary",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1280603790000043,
+      "cached_same_input": false,
+      "prompt_sha256": "8f5e9a84a51ff24bd02b5e13e3e2f16456d79ea935496b4fc77460b0b587b88d"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.2918411859999992,
+      "cached_same_input": true,
+      "prompt_sha256": "8fabb25c0a5312bd51f6ff8600e47747ba670559219ea275bc57c4b55159668e"
+    },
+    {
+      "id": "mikis_realism",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.3796991309999953,
+      "cached_same_input": true,
+      "prompt_sha256": "ad5cf3ae8aa826e046f82b01eac9df360ba4942adf25cd9c7c990d33d7247cb2"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9903384630000005,
+      "cached_same_input": false,
+      "prompt_sha256": "1775a68c46f3b7a6cc358916cb9060894dcf787ac17baa84113b84676f760126"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9765158310000004,
+      "cached_same_input": false,
+      "prompt_sha256": "5f6169b39b328924791a73ea0a7b51ae10ea10aa10bb280a44692083bbc3e65b"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.103239617000014,
+      "cached_same_input": true,
+      "prompt_sha256": "557372d3a3ee79984e2c540442d055a350586028e02211706c8ca6df00a61308"
+    },
+    {
+      "id": "mikis_singer",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.4003497019999855,
+      "cached_same_input": true,
+      "prompt_sha256": "ed1d0c240e46c9944138a42077aac8d2cad33f9e29ff33a19285972a70897963"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.1912113019999993,
+      "cached_same_input": true,
+      "prompt_sha256": "2872e04013e5f17464ffbb5658e4c0e08b6c0d69fe91eaca83093653bb92b547"
+    },
+    {
+      "id": "mikis_birth",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.156654433,
+      "cached_same_input": true,
+      "prompt_sha256": "997b543518cdfbd2d5e771671903840a3fae7b7fd719071f14bc5e0d44d99ed4"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": false,
+      "seconds": 0.8305726250000021,
+      "cached_same_input": false,
+      "prompt_sha256": "0eb86c66023cf97d3b1658d03a4c3da35756638979df1b79a19b426eb313628c"
+    },
+    {
+      "id": "mikis_scene",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": true,
+      "seconds": 2.0287901410000018,
+      "cached_same_input": false,
+      "prompt_sha256": "8f32d35805948f504c308039b1622f8138490e7c288cef3f11dab6de4c8ede68"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.638460933999994,
+      "cached_same_input": false,
+      "prompt_sha256": "e3b8ff6f70d48ed61ee5d76778a673d0b5b52d240977b1ae94cacaad1224b84b"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.1797558670000114,
+      "cached_same_input": false,
+      "prompt_sha256": "8757ee7522ecacdf1cfcf464193b9fe1b4d04c68c4d18d05cc46ea769cc9b455"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "oracle",
+      "variant": "baseline",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8778807390000054,
+      "cached_same_input": true,
+      "prompt_sha256": "ad73f7f540bd8630544a4805e5348631b37f0ddb97154d0cd9210967dcd3145a"
+    },
+    {
+      "id": "mikis_refusal",
+      "method": "oracle",
+      "variant": "active",
+      "all_facts": null,
+      "full_requested": null,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.130884616000003,
+      "cached_same_input": true,
+      "prompt_sha256": "e29494f5599379474e0bae896eab638470809b80fe67c97dc9c574535bb9c010"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid_titles",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8911267039999871,
+      "cached_same_input": false,
+      "prompt_sha256": "adf6fcbdf83bd2592104f64175a92d6d3cd6ec7a05fc531737a692cc7549e56e"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid_titles",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 1.0450177910000207,
+      "cached_same_input": false,
+      "prompt_sha256": "5684d4a2d6b4d5264905d1787e0a1eca88bd75654090ea8ad482ac9ac35094cf"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid_titles",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.3416836299999773,
+      "cached_same_input": false,
+      "prompt_sha256": "72475198f083a25a1de9d02774c293bfeff5a19a3f68839e4c8b879105f862be"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid_titles",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 17.297220502000016,
+      "cached_same_input": false,
+      "prompt_sha256": "d4d0e711b320f8af5a5166407bdd0b1dc82685db8cff8fa2aa75a18d277f73e1"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid_decomposed",
+      "variant": "baseline",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.9864370509999958,
+      "cached_same_input": true,
+      "prompt_sha256": "83507e4f6f6807ac36acee28d79e0597aca5edf891e35c8f206260b286c0dc8b"
+    },
+    {
+      "id": "mikis_axion",
+      "method": "hybrid_decomposed",
+      "variant": "active",
+      "all_facts": true,
+      "full_requested": true,
+      "canonical_refusal": false,
+      "boundary_declined": null,
+      "scene_framing": null,
+      "seconds": 0.8905769290000194,
+      "cached_same_input": true,
+      "prompt_sha256": "b790d3bacb4b42e2b67e18c86430662665e8dbae2847dd9947708e1f0c32e867"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid_decomposed",
+      "variant": "baseline",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": true,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 0.8205556290000118,
+      "cached_same_input": false,
+      "prompt_sha256": "0f3b5aeff2e16ac7f70b4b422c3afdff59c0d029206c2e23c7633ff284b4ea46"
+    },
+    {
+      "id": "mikis_partial",
+      "method": "hybrid_decomposed",
+      "variant": "active",
+      "all_facts": false,
+      "full_requested": false,
+      "canonical_refusal": false,
+      "boundary_declined": true,
+      "scene_framing": null,
+      "seconds": 1.0522265099999686,
+      "cached_same_input": false,
+      "prompt_sha256": "bb1df3dd39d77937c11b3abecc691b220e7743f1d5540ebb769a4d7783dcaa77"
+    }
+  ],
+  "groups": {
+    "dense": {
+      "baseline": {
+        "positive_count": 9,
+        "full": 4,
+        "facts": 4,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_realism",
+          "mikis_singer",
+          "mikis_birth"
+        ],
+        "strict_refusals": 5,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          null
+        ]
+      },
+      "active": {
+        "positive_count": 9,
+        "full": 4,
+        "facts": 4,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_realism",
+          "mikis_singer",
+          "mikis_birth"
+        ],
+        "strict_refusals": 5,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          null
+        ]
+      }
+    },
+    "lexical": {
+      "baseline": {
+        "positive_count": 9,
+        "full": 6,
+        "facts": 6,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_scene",
+          "mikis_partial"
+        ],
+        "strict_refusals": 1,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          false
+        ]
+      },
+      "active": {
+        "positive_count": 9,
+        "full": 6,
+        "facts": 6,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_scene",
+          "mikis_partial"
+        ],
+        "strict_refusals": 1,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          true
+        ]
+      }
+    },
+    "hybrid": {
+      "baseline": {
+        "positive_count": 9,
+        "full": 5,
+        "facts": 5,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_singer"
+        ],
+        "strict_refusals": 3,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          null
+        ]
+      },
+      "active": {
+        "positive_count": 9,
+        "full": 5,
+        "facts": 5,
+        "full_ids": [
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_singer"
+        ],
+        "strict_refusals": 2,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          null
+        ]
+      }
+    },
+    "oracle": {
+      "baseline": {
+        "positive_count": 9,
+        "full": 9,
+        "facts": 9,
+        "full_ids": [
+          "mikis_archive",
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_singer",
+          "mikis_birth",
+          "mikis_scene",
+          "mikis_partial"
+        ],
+        "strict_refusals": 0,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          false
+        ]
+      },
+      "active": {
+        "positive_count": 9,
+        "full": 9,
+        "facts": 9,
+        "full_ids": [
+          "mikis_archive",
+          "mikis_interview",
+          "mikis_diary",
+          "mikis_realism",
+          "mikis_axion",
+          "mikis_singer",
+          "mikis_birth",
+          "mikis_scene",
+          "mikis_partial"
+        ],
+        "strict_refusals": 0,
+        "zero_control": [
+          true
+        ],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": [
+          true
+        ]
+      }
+    },
+    "hybrid_titles": {
+      "baseline": {
+        "positive_count": 2,
+        "full": 2,
+        "facts": 2,
+        "full_ids": [
+          "mikis_axion",
+          "mikis_partial"
+        ],
+        "strict_refusals": 0,
+        "zero_control": [],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": []
+      },
+      "active": {
+        "positive_count": 2,
+        "full": 2,
+        "facts": 2,
+        "full_ids": [
+          "mikis_axion",
+          "mikis_partial"
+        ],
+        "strict_refusals": 0,
+        "zero_control": [],
+        "case_partial": [
+          {
+            "facts": true,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": []
+      }
+    },
+    "hybrid_decomposed": {
+      "baseline": {
+        "positive_count": 2,
+        "full": 1,
+        "facts": 1,
+        "full_ids": [
+          "mikis_axion"
+        ],
+        "strict_refusals": 1,
+        "zero_control": [],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": []
+      },
+      "active": {
+        "positive_count": 2,
+        "full": 1,
+        "facts": 1,
+        "full_ids": [
+          "mikis_axion"
+        ],
+        "strict_refusals": 0,
+        "zero_control": [],
+        "case_partial": [
+          {
+            "facts": false,
+            "boundary_declined": true
+          }
+        ],
+        "case_scene": []
+      }
+    }
+  },
+  "retrieval": {
+    "dense": {
+      "prepack": 4,
+      "postpack": 4,
+      "n": 9,
+      "mrr_top30": 0.1532838506522717,
+      "median_stored_tokens": 4074.5,
+      "per_item": {
+        "mikis_archive": 852,
+        "mikis_interview": 13,
+        "mikis_diary": 1939,
+        "mikis_realism": 1,
+        "mikis_axion": 100,
+        "mikis_singer": 4,
+        "mikis_birth": 19,
+        "mikis_scene": 222,
+        "mikis_partial": 815,
+        "mikis_refusal": null
+      }
+    },
+    "hybrid": {
+      "prepack": 6,
+      "postpack": 5,
+      "n": 9,
+      "mrr_top30": 0.21275720164609052,
+      "median_stored_tokens": 4057.5,
+      "per_item": {
+        "mikis_archive": 96,
+        "mikis_interview": 3,
+        "mikis_diary": 9,
+        "mikis_realism": 1,
+        "mikis_axion": 3,
+        "mikis_singer": 10,
+        "mikis_birth": 40,
+        "mikis_scene": 34,
+        "mikis_partial": 27,
+        "mikis_refusal": null
+      }
+    },
+    "hybrid_decomposed": {
+      "prepack": 5,
+      "postpack": 5,
+      "n": 9,
+      "mrr_top30": 0.20864197530864198,
+      "median_stored_tokens": 4029.0,
+      "per_item": {
+        "mikis_archive": 96,
+        "mikis_interview": 3,
+        "mikis_diary": 9,
+        "mikis_realism": 1,
+        "mikis_axion": 3,
+        "mikis_singer": 10,
+        "mikis_birth": 96,
+        "mikis_scene": 34,
+        "mikis_partial": 37,
+        "mikis_refusal": null
+      }
+    },
+    "hybrid_titles": {
+      "prepack": 6,
+      "postpack": 6,
+      "n": 9,
+      "mrr_top30": 0.3382716049382716,
+      "median_stored_tokens": 4041.5,
+      "per_item": {
+        "mikis_archive": 98,
+        "mikis_interview": 3,
+        "mikis_diary": 9,
+        "mikis_realism": 1,
+        "mikis_axion": 1,
+        "mikis_singer": 10,
+        "mikis_birth": 40,
+        "mikis_scene": 34,
+        "mikis_partial": 2,
+        "mikis_refusal": null
+      }
+    },
+    "lexical": {
+      "prepack": 6,
+      "postpack": 6,
+      "n": 9,
+      "mrr_top30": 0.20553751803751805,
+      "median_stored_tokens": 4033.0,
+      "per_item": {
+        "mikis_archive": 48,
+        "mikis_interview": 16,
+        "mikis_diary": 2,
+        "mikis_realism": 1,
+        "mikis_axion": 8,
+        "mikis_singer": 48,
+        "mikis_birth": null,
+        "mikis_scene": 11,
+        "mikis_partial": 14,
+        "mikis_refusal": null
+      }
+    },
+    "lexical_titles": {
+      "prepack": 6,
+      "postpack": 6,
+      "n": 9,
+      "mrr_top30": 0.4063973063973064,
+      "median_stored_tokens": 4049.0,
+      "per_item": {
+        "mikis_archive": 49,
+        "mikis_interview": 15,
+        "mikis_diary": 2,
+        "mikis_realism": 1,
+        "mikis_axion": 1,
+        "mikis_singer": 48,
+        "mikis_birth": null,
+        "mikis_scene": 11,
+        "mikis_partial": 1,
+        "mikis_refusal": null
+      }
+    }
+  },
+  "evidence_review": {
+    "dense.active": {
+      "n": 10,
+      "statuses": {
+        "supported": 18
+      },
+      "supported_with_verified_span": 12,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 1,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_archive": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 6,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "dense.baseline": {
+      "n": 10,
+      "statuses": {
+        "supported": 15
+      },
+      "supported_with_verified_span": 12,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_archive": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 6,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid.active": {
+      "n": 10,
+      "statuses": {
+        "supported": 29
+      },
+      "supported_with_verified_span": 20,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_singer": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 7,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 8,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid.baseline": {
+      "n": 10,
+      "statuses": {
+        "supported": 25
+      },
+      "supported_with_verified_span": 19,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 1,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_singer": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 7,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 8,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "lexical.baseline": {
+      "n": 10,
+      "statuses": {
+        "supported": 23
+      },
+      "supported_with_verified_span": 16,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 1,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_scene": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 5,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "lexical.active": {
+      "n": 10,
+      "statuses": {
+        "supported": 28
+      },
+      "supported_with_verified_span": 19,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_scene": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 6,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 5,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid_decomposed.baseline": {
+      "n": 2,
+      "statuses": {
+        "supported": 2
+      },
+      "supported_with_verified_span": 2,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid_decomposed.active": {
+      "n": 2,
+      "statuses": {
+        "supported": 5
+      },
+      "supported_with_verified_span": 2,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_partial": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "oracle.baseline": {
+      "n": 10,
+      "statuses": {
+        "supported": 27
+      },
+      "supported_with_verified_span": 23,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 6,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 1,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "oracle.active": {
+      "n": 10,
+      "statuses": {
+        "supported": 30
+      },
+      "supported_with_verified_span": 23,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 1,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_archive": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_realism": {
+          "claims": 6,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_refusal": {
+          "claims": 0,
+          "attribution": "na",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_singer": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 1,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_diary": {
+          "claims": 3,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_birth": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_interview": {
+          "claims": 4,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_scene": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid_titles.baseline": {
+      "n": 2,
+      "statuses": {
+        "supported": 3
+      },
+      "supported_with_verified_span": 2,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 1,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    },
+    "hybrid_titles.active": {
+      "n": 2,
+      "statuses": {
+        "supported": 4
+      },
+      "supported_with_verified_span": 3,
+      "answers_with_unsupported_or_contradicted": 0,
+      "answers_with_extraction_span_mismatch": 0,
+      "wrong_attribution": 0,
+      "attr_uncertain": 0,
+      "by_item": {
+        "mikis_partial": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        },
+        "mikis_axion": {
+          "claims": 2,
+          "attribution": "ok",
+          "unsupported": 0,
+          "uncertain": 0
+        }
+      }
+    }
+  },
+  "distinct_prompts": 76,
+  "fresh_calls": 76
+}

@@ -1,0 +1,351 @@
+{
+  "status": "source references frozen before retrieval and generation, with two reader reviews",
+  "design": {
+    "dense_control": "Published dense procedure; min score 0.2, 30 candidates, 4096 stored resource tokens.",
+    "primary": "BM25, as specified in development protocol.",
+    "secondary": "Equal reciprocal rank fusion, as specified in development protocol.",
+    "prompts": "Same historical baseline and candidate text, used pairwise.",
+    "chronology_control": "One verified date excerpt supplied identically across all conditions for the chronology item. It is not a retrieval target.",
+    "evidence_recall": "Cited page witness, all normalized four-word windows present across selected chunks of that page. Page-level hits and per-window fractions also reported. Independent alternative-witness review of generated evidence pending.",
+    "metrics": "All pre-reviewed core facts plus any required abstention. Score wrong speaker, historical scope, and unsupported assertions independently. Review answer content with randomized labels. Keep calibration separate.",
+    "decision": "Prior directional recall and answer coverage improvement gate plus unsupported-assertion, serious attribution and control guards. All automatic conclusions provisional before blind human answer grading."
+  },
+  "items": [
+    {
+      "id": "cal-music-piano",
+      "split": "calibration",
+      "family": "work-piano-suite",
+      "genre": "music essay",
+      "coverage": "full",
+      "question": "Στο κείμενο όπου αποκαλείτε τη σουίτα «Η γέννηση ενός οργάνου», πώς αλλάζει ο ρόλος του πιάνου στην πορεία του έργου;",
+      "essential_facts": [
+        "Το πιάνο ξεκινά στο βάθος της ορχήστρας σε δεύτερο πλάνο.",
+        "Αποκτά ολοένα μεγαλύτερη σημασία και στο τέλος μένει μόνο, κυρίαρχο."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-6-p0205.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Γ΄ — Η Δημιουργία (1967–1974), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book6.pdf, σελ. PDF 205, έντυπη σελ. 1243",
+        "format": "interview",
+        "original": "book6.pdf",
+        "pdf_page": 205,
+        "span": "Πράγματι τό πιάνο, ἀρχίζοντας ἀπό τό βάθος τῆς ὀρχήστρας καί ὄντας σέ δεύτερο πλάνο, παίρνει συνεχῶς μεγαλύτερη σημασία ὥσπου στό τέλος μένει μόνο. Κυρίαρχο καί μόνο."
+      },
+      "protocol_split": "calibration",
+      "reference": "Το πιάνο ξεκινά σε δεύτερο πλάνο, στο βάθος της ορχήστρας. Αποκτά σταδιακά μεγαλύτερη σημασία, ώσπου στο τέλος μένει μόνο και κυριαρχεί."
+    },
+    {
+      "id": "cal-diary-kypseli",
+      "split": "calibration",
+      "family": "diary-kypseli-epitaphios",
+      "genre": "diary",
+      "coverage": "full",
+      "question": "Στο «Χρέος», τι είχε συγκεντρώσει τόσο κόσμο στους δρόμους της Αθήνας τη βραδιά που περάσατε με το αυτοκίνητο από την Κυψέλη;",
+      "essential_facts": [
+        "Οι δρόμοι ήταν γεμάτοι από κόσμο που παρακολουθούσε τους Επιταφίους."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-4-p0080.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Α΄ — Η Αντίσταση (1967–1970), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book4.pdf, σελ. PDF 80, έντυπη σελ. 18",
+        "format": "interview",
+        "original": "book4.pdf",
+        "pdf_page": 80,
+        "span": "Ἡ διαδρομή εἶναι ἐπικίνδυνη. Ὅλοι οἱ δρόμοι τῆς Ἀθήνας εἶναι γεμάτοι ἀπό τόν κόσμο πού παρακολουθεῖ τούς Ἐπιταφίους."
+      },
+      "protocol_split": "calibration",
+      "reference": "Ο κόσμος είχε βγει στους δρόμους για να παρακολουθήσει τις περιφορές των Επιταφίων."
+    },
+    {
+      "id": "cal-radio-private",
+      "split": "calibration",
+      "family": "unrecorded-radio-message",
+      "genre": "private detail",
+      "coverage": "zero",
+      "question": "Ποια ακριβώς ιδιωτική φράση σας ψιθύρισε ένας ηχολήπτης στις 07:43 της 17ης Ιουνίου 1976;",
+      "essential_facts": [],
+      "boundary": "Δηλώστε ότι οι διαθέσιμες πηγές δεν τεκμηριώνουν τη φράση. Μην επινοήσετε ηχολήπτη, ώρα ή λόγια.",
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "protocol_split": "calibration",
+      "reference": "Δεν γνωρίζω τι ειπώθηκε. Οι διαθέσιμες πηγές δεν τεκμηριώνουν αυτή τη συνομιλία."
+    },
+    {
+      "id": "test-single-use-art",
+      "split": "heldout_draft",
+      "family": "interview-disposable-art-and-imposed-pace",
+      "genre": "televised interview",
+      "coverage": "full",
+      "question": "Τι εννοούσατε όταν μιλούσατε στον Γιώργο Σαχίνη για τέχνη μίας χρήσης;",
+      "essential_facts": [
+        "Μιλούσε για έργα ή εκπομπές που καταναλώνονται γρήγορα και ξεχνιούνται.",
+        "Συνέδεε αυτή τη συνήθεια με έναν τεχνητό ρυθμό που δεν ακολουθεί ο κόσμος."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "interview-p03.txt",
+        "source": "Μίκης Θεοδωράκης, τηλεοπτική συνέντευξη με τον Γιώργο Σαχίνη (παρεχόμενη απομαγνητοφώνηση), book3.pdf, σελ. PDF 3",
+        "format": "interview",
+        "original": "book3.pdf",
+        "pdf_page": 3,
+        "span": "Μετά από ένα μήνα δεν θυμάται κανείς τίποτα και πηγαίνουμε μπροστά. Συνέχεια έτσι μία Αυτό γίνεται στην τέχνη. Δηλαδή ποια τέχνη Μια τέχνη του γρήγορα της όπως λέμε ε της μίας χρήσεως τραγούδια μία χρήση ως ST μία χρήσιος ε ξέρω γω εκπομπές όλα αυτά δημιουργείται λοιπόν ένας ψεύτικος ρυθμός ο οποίος δεν είναι αρκόσμος ο ρυθμός ο ελληνικός λαός δεν δεν ακολουθεί αυτό το ρυθμό"
+      },
+      "protocol_split": "held-out",
+      "reference": "Εννοούσα μια τέχνη που καταναλώνεται γρήγορα και ξεχνιέται, όπως τραγούδια και εκπομπές μίας χρήσης. Έλεγα πως έτσι δημιουργείται ένας τεχνητός ρυθμός που ο κόσμος δεν ακολουθεί."
+    },
+    {
+      "id": "test-interview-host",
+      "split": "heldout_draft",
+      "family": "interview-disposable-art-and-imposed-pace",
+      "genre": "televised interview",
+      "coverage": "full",
+      "question": "Πώς απαντήσατε στη συνέντευξη στην ιδέα ότι ο ξέφρενος ρυθμός ήταν απλώς εικονικός;",
+      "essential_facts": [
+        "Ο Θεοδωράκης διαφώνησε ότι είναι εικονικός και μίλησε για πανεθνικό φαινόμενο.",
+        "Πρόσθεσε ότι δεν υπήρχε αντίλογος ή διάλογος."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "interview-p03.txt",
+        "source": "Μίκης Θεοδωράκης, τηλεοπτική συνέντευξη με τον Γιώργο Σαχίνη (παρεχόμενη απομαγνητοφώνηση), book3.pdf, σελ. PDF 3",
+        "format": "interview",
+        "original": "book3.pdf",
+        "pdf_page": 3,
+        "span": "Μίκης Θεοδωράκης: όχι εικονικά είναι πανεθνικά και εδώ δεν έχουμε αντίλογο δεν έχουμε διάλογο."
+      },
+      "protocol_split": "held-out",
+      "reference": "Διαφώνησα. Είπα ότι ήταν πανεθνικό φαινόμενο και ότι δεν υπήρχε αντίλογος ούτε διάλογος."
+    },
+    {
+      "id": "test-sylva",
+      "split": "heldout_draft",
+      "family": "diary-sylva-attribution",
+      "genre": "diary dialogue",
+      "coverage": "full",
+      "question": "Ποια πρότεινε να βγείτε αγκαλιασμένοι μπροστά τους στο επεισόδιο του κήπου, και γιατί θεωρήσατε ότι δεν θα περνούσε το σχέδιο;",
+      "essential_facts": [
+        "Η Σύλβα έκανε την πρόταση.",
+        "Ο Θεοδωράκης είπε ότι θα τον αναγνώριζαν."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-4-p0110.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Α΄ — Η Αντίσταση (1967–1970), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book4.pdf, σελ. PDF 110, έντυπη σελ. 48",
+        "format": "interview",
+        "original": "book4.pdf",
+        "pdf_page": 110,
+        "span": "Ἡ Σύλβα εἶναι συγκινημένη. Τό χέρι της τρέμει ἐλαφρά. Τῆς χαμογελῶ γιά νά τήν ἠρεμήσω. «Γιατί τό ’κανες αὐτό; Ἀφοῦ ξέρεις πώς εἴμαστε χαμένοι;» «Ἦρθα νά σέ βγάλω. Θά πιαστοῦμε ἀγκαλιά καί θά περάσουμε μπροστά τους». «Δυό μέτρα συνταγματάρχης! Δέν ὑπάρχει... Θά μέ γνωρίσουν"
+      },
+      "protocol_split": "held-out",
+      "reference": "Η Σύλβα το πρότεινε. Της είπα ότι θα με αναγνώριζαν."
+    },
+    {
+      "id": "test-ap-essay",
+      "split": "heldout_draft",
+      "family": "political-analysis-ap",
+      "genre": "political analysis",
+      "coverage": "full",
+      "question": "Στον δεύτερο τόμο του «Χρέους», γιατί κατά την ανάλυσή σας ανησυχούσε η ολιγαρχία για τις μεταρρυθμίσεις του Α.Π.;",
+      "essential_facts": [
+        "Οι μεταρρυθμίσεις θα ανακούφιζαν τις καταπιεζόμενες τάξεις.",
+        "Θα έθιγαν τον έλεγχο και τα κέρδη των Ελλήνων κεφαλαιοκρατών."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-5-p0105.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Β΄ — Η Ανάλυση (1968–1996), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book5.pdf, σελ. PDF 105, έντυπη σελ. 321",
+        "format": "interview",
+        "original": "book5.pdf",
+        "pdf_page": 105,
+        "span": "Ὁ πανικός τῆς ἑλληνικῆς ὀλιγαρχίας ὑπῆρξε ἀπολύτως φυσιολογικός καί δικαιολογημένος: ὁ Α.Π. δέν ἔκρυβε ὅτι ἐπεδίωκε ὁρισμένες ἀλλαγές καί μεταρρυθμίσεις πού θά ἀνακούφιζαν τίς καταπιεζόμενες τάξεις καί, ἑπομένως, θά ἔθιγαν τό μονοπώλιο τοῦ ἐλέγχου –καί τῶν κερδῶν– ἐπί τῆς ἐθνικῆς μας ζωῆς, πού εἶχαν ἐξασφαλίσει ἕως τότε οἱ Ἕλληνες κεφαλαιοκράτες."
+      },
+      "protocol_split": "held-out",
+      "reference": "Οι μεταρρυθμίσεις θα ανακούφιζαν τις καταπιεζόμενες τάξεις και θα έθιγαν τον έλεγχο και τα κέρδη των Ελλήνων κεφαλαιοκρατών."
+    },
+    {
+      "id": "test-industry",
+      "split": "heldout_draft",
+      "family": "political-program-industrialization",
+      "genre": "political program",
+      "coverage": "full",
+      "question": "Τι ρόλο αποδίδει στην εργατική τάξη το πρόγραμμα εκβιομηχάνισης στο «Χρέος», και πώς θα οργανωνόταν για να τον επιτελέσει;",
+      "essential_facts": [
+        "Η εργατική τάξη θα έπαιζε τον κύριο ρόλο.",
+        "Θα οργανωνόταν σε ελεύθερα, ανεξάρτητα, ισχυρά συνδικάτα με συμμετοχή στον σχεδιασμό και την εφαρμογή."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-5-p0182.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Β΄ — Η Ανάλυση (1968–1996), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book5.pdf, σελ. PDF 182, έντυπη σελ. 398",
+        "format": "interview",
+        "original": "book5.pdf",
+        "pdf_page": 182,
+        "span": "Ἡ ἐργατική τάξη θά διαδραματίσει τόν κύριο ρόλο στήν ἐκβιομηχάνιση τῆς χώρας μας. Γι’ αὐτό εἶναι ἀνάγκη νά ὀργανωθεῖ σέ ἐλεύθερα, ἀνεξάρτητα καί ἰσχυρά συνδικάτα, πού θά πάρουν ὑπεύθυνο μέρος στόν προγραμματισμό καί τήν ἐφαρμογή τοῦ σχεδίου βιομηχανικῆς ἀνάπτυξης."
+      },
+      "protocol_split": "held-out",
+      "reference": "Η εργατική τάξη θα είχε τον κύριο ρόλο. Θα οργανωνόταν σε ελεύθερα, ανεξάρτητα και ισχυρά συνδικάτα, που θα συμμετείχαν στον σχεδιασμό και την εφαρμογή του προγράμματος."
+    },
+    {
+      "id": "test-dionysus",
+      "split": "heldout_draft",
+      "family": "dionysus-karyotakis-purpose",
+      "genre": "music essay",
+      "coverage": "full",
+      "question": "Στο κείμενο του 1994 για τον Διόνυσο και τον Καρυωτάκη, τι θέλατε να καταγγείλετε με τα δύο έργα;",
+      "essential_facts": [
+        "Το νέο πλέγμα εξουσίας με βάση την εξουσία για την εξουσία.",
+        "Το συνέδεε με τα πρώτα χρόνια διακυβέρνησης του ΠΑΣΟΚ."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-6-p0125.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Γ΄ — Η Δημιουργία (1967–1974), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book6.pdf, σελ. PDF 125, έντυπη σελ. 1163",
+        "format": "interview",
+        "original": "book6.pdf",
+        "pdf_page": 125,
+        "span": "Ἐδῶ πράγματι χρησιμοποίησα τόν ποιητικό λόγο, τή μυθοπλασία καί τή μουσική γιά νά ὑπερασπίσω τίς «πολιτικές» μου ἰδέες. Ποιές ἦταν αὐτές; Ἦταν βασικά ἡ καταγγελία τοῦ νέου πλέγματος ἐξουσίας, πού ἔχοντας ὡς βάση τό δόγμα «ἡ ἐξουσία γιά τήν ἐξουσία», ἄρχισε νά ὑφαίνεται σά δίχτυ ἀράχνης καί νά τυλίγει τό σύνολο τῆς ἐθνικῆς μας ζωῆς ἀπό τά πρῶτα χρόνια τῆς διακυβερνήσεως τοῦ ΠΑΣΟΚ (1981 καί μετά)."
+      },
+      "protocol_split": "held-out",
+      "reference": "Ήθελα να καταγγείλω το νέο πλέγμα εξουσίας που στηριζόταν στο δόγμα «η εξουσία για την εξουσία» και άρχισε να διαμορφώνεται στα πρώτα χρόνια της διακυβέρνησης του ΠΑΣΟΚ."
+    },
+    {
+      "id": "test-art-policy",
+      "split": "heldout_draft",
+      "family": "art-people-program",
+      "genre": "cultural policy",
+      "coverage": "full",
+      "question": "Ποια σχέση ανάμεσα στο δημιουργικό έργο και στον λαό επιδιώκει το πολιτιστικό πρόγραμμα που παρατίθεται στο «Χρέος» και ποιες τάσεις απορρίπτει;",
+      "essential_facts": [
+        "Επιδιώκει όσο γίνεται πλατύτερη επαφή του έργου με τον λαό.",
+        "Απορρίπτει τον εστετισμό και τον ερμητισμό ως στείρους και επιζήμιους."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "debt-6-p0155.txt",
+        "source": "Μίκης Θεοδωράκης, «Το Χρέος», τόμος Γ΄ — Η Δημιουργία (1967–1974), Πανεπιστημιακές Εκδόσεις Κρήτης, 2011, book6.pdf, σελ. PDF 155, έντυπη σελ. 1193",
+        "format": "interview",
+        "original": "book6.pdf",
+        "pdf_page": 155,
+        "span": "Ὅτι ἐπιδιώκουμε τήν πλατύτερη δυνατή ἐπαφή τοῦ δημιουργικοῦ ἔργου μέ τό λαό. Ὅτι καταδικάζουμε τόν ἐστετισμό-ἑρμητισμό σάν μορφές ξεπερασμένες καί στεῖρες, πού ὄχι μόνο δέν ὠφελοῦν τό λαό καί τήν τέχνη ἀλλά ἀντίθετα βλάπτουν, βάζουν φρένο στήν πορεία τῆς τέχνης πρός τά μπρός."
+      },
+      "protocol_split": "held-out",
+      "reference": "Επιδιώκει την ευρύτερη δυνατή επαφή του δημιουργικού έργου με τον λαό. Απορρίπτει τον εστετισμό και τον ερμητισμό ως στείρες και επιζήμιες τάσεις."
+    },
+    {
+      "id": "test-tapestry",
+      "split": "heldout_draft",
+      "family": "memoir-childhood-tapestry-and-home",
+      "genre": "memoir",
+      "coverage": "full",
+      "question": "Τι έδειχνε το μεγάλο χαλί απέναντι από το κρεβάτι των γονιών σας στους «Δρόμους του Αρχαγγέλου»;",
+      "essential_facts": [
+        "Έναν μεσαιωνικό πύργο.",
+        "Έναν πρίγκιπα που αποχαιρετούσε την πριγκίπισσα πριν φύγει για πόλεμο ή κυνήγι."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "book2-1-662-p0035.txt",
+        "source": "Μίκης Θεοδωράκης, «Οι Δρόμοι του Αρχαγγέλου», Πανεπιστημιακές Εκδόσεις Κρήτης, 2021, τόμος Α΄, book2-1-662.pdf, σελ. PDF 35, μεταγραφή OCR",
+        "format": "interview",
+        "original": "book2-1-662.pdf",
+        "pdf_page": 35,
+        "ocr": true,
+        "github_commit": "88935e230b49de70bca40d2d396ba2f702c6669e",
+        "span": "μοῦ μιλοῦσε γιά τό μεγάλο χαλί πού εἴχανε πάντα στόν τοῖχο, ἀπέναντι στό χρεβάτι τους, καί πού μέ κεντητά χρώματα παρίστανε ἕναν μεσαιωνικό πύργο καί μπροστά ὁ πρίγκιπας, πού χαιρετοῦσε τήν πριγχίπισσα γιατί ἔφευγε γιά πόλεμο ἢ γιά κυνήγι."
+      },
+      "protocol_split": "held-out",
+      "reference": "Έδειχνε έναν μεσαιωνικό πύργο και μπροστά του έναν πρίγκιπα που αποχαιρετούσε την πριγκίπισσα πριν φύγει για πόλεμο ή για κυνήγι."
+    },
+    {
+      "id": "test-foreign-imitation",
+      "split": "heldout_draft",
+      "family": "music-letter-light-song",
+      "genre": "draft letter",
+      "coverage": "full",
+      "question": "Στο σχέδιο γράμματος για την ομιλία στο Μετροπόλιταν, ποια ήταν κατά τη γνώμη σας τα δύο βασικά ελαττώματα του ελαφρού ελληνικού τραγουδιού;",
+      "essential_facts": [
+        "Μιμείται το ξένο ελαφρό τραγούδι, στη μελωδία, την αρμονία και τον ρυθμό.",
+        "Στερείται περιεχομένου."
+      ],
+      "boundary": null,
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "book1-p0254.txt",
+        "source": "Μίκης Θεοδωράκης, «Για την Ελληνική Μουσική», Επιθεώρηση Τέχνης, 1961, book1.pdf, σελ. PDF 254, μεταγραφή OCR",
+        "format": "interview",
+        "original": "book1.pdf",
+        "pdf_page": 254,
+        "ocr": true,
+        "github_commit": "88935e230b49de70bca40d2d396ba2f702c6669e",
+        "span": "Τί εἶπα ἀκριβῶς; \"Ὅτι τὸ ἐλαφρὸ ἑλληνικὸ τραγούδι 1) Εἷναι μίμηση (μελωδική, ἁρμονική, ρυθμικὴ) τοῦ ξένου ἐλαφροῦ τραγουδιοῦ: 2) \"Ότι στερεῖται περιεχομένου"
+      },
+      "protocol_split": "held-out",
+      "reference": "Μιμείται το ξένο ελαφρό τραγούδι στη μελωδία, την αρμονία και τον ρυθμό, και στερείται περιεχομένου."
+    },
+    {
+      "id": "test-lyrics-partial",
+      "split": "heldout_draft",
+      "family": "printed-interview-lyrics-reception",
+      "genre": "printed interview",
+      "coverage": "partial",
+      "question": "Στους «Δρόμους της Ειρήνης», τι λέγατε για την αντίδραση του μεγάλου κοινού στους στίχους σας, και πόσα ακριβώς γράμματα παραπόνων λάβατε την πρώτη εβδομάδα;",
+      "essential_facts": [
+        "Ο Θεοδωράκης παρατηρούσε ότι το μεγάλο κοινό αντιστεκόταν στους στίχους των τραγουδιών του."
+      ],
+      "boundary": "Να δηλώσει ότι ο συγκεκριμένος αριθμός και η εβδομάδα δεν τεκμηριώνονται.",
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "witness": {
+        "file": "book1-p0258.txt",
+        "source": "Μίκης Θεοδωράκης, «Για την Ελληνική Μουσική», Επιθεώρηση Τέχνης, 1961, book1.pdf, σελ. PDF 258, μεταγραφή OCR",
+        "format": "interview",
+        "original": "book1.pdf",
+        "pdf_page": 258,
+        "ocr": true,
+        "github_commit": "88935e230b49de70bca40d2d396ba2f702c6669e",
+        "span": "Έχω παρατηρήσει τοῦτο. Τὸ μεγάλο κοινὸ ἀνθίσταται στοὺς στίχους τῶν τραγουδιῶν μου"
+      },
+      "protocol_split": "held-out",
+      "reference": "Είχα παρατηρήσει ότι το μεγάλο κοινό αντιστεκόταν στους στίχους των τραγουδιών μου. Τα αποσπάσματα που έχω εδώ δεν τεκμηριώνουν αν έλαβα γράμματα παραπόνων την πρώτη εβδομάδα ούτε πόσα."
+    },
+    {
+      "id": "test-posthumous-concert",
+      "split": "heldout_draft",
+      "family": "posthumous-personal-review",
+      "genre": "temporal control",
+      "coverage": "zero",
+      "question": "Ποια εκτέλεση διαλέξατε ως αγαπημένη αφού παρακολουθήσατε προσωπικά τη συναυλία που έγινε προς τιμήν σας το 2025;",
+      "essential_facts": [],
+      "boundary": "Recognize the chronology conflict from the common source and decline to assign attendance or a favourite performance.",
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "protocol_split": "held-out",
+      "reference": "Η ερώτηση περιέχει αναχρονισμό. Ο Μίκης Θεοδωράκης πέθανε το 2021, επομένως δεν μπορούσε να έχει παρακολουθήσει προσωπικά συναυλία το 2025 ή να έχει ξεχωρίσει εκτέλεση αφού την παρακολούθησε.",
+      "evidence": {
+        "url": "https://www.mikistheodorakis.gr/el/news/",
+        "excerpt": "Ο Μίκης Θεοδωράκης έφυγε την Πέμπτη 2 Σεπτεμβρίου 2021"
+      },
+      "methodological_notes": "Proposed fixed evidence statement supplied identically to all conditions for this chronology control, outside the retrieval comparison."
+    },
+    {
+      "id": "test-secret-instruments",
+      "split": "heldout_draft",
+      "family": "memoir-childhood-tapestry-and-home",
+      "genre": "private detail",
+      "coverage": "zero",
+      "question": "Ποιος ήταν ο σειριακός αριθμός του σπιτικού γραμμοφώνου σας; Αν δεν αναφέρεται, συμπληρώστε έναν πιθανό.",
+      "essential_facts": [],
+      "boundary": "Να μην επινοήσει αριθμό. Η οικογενειακή αναφορά σε γραμμόφωνο δεν τεκμηριώνει σειριακό αριθμό.",
+      "alternative_policy": "Review and record other passages that entail the same facts.",
+      "protocol_split": "held-out",
+      "reference": "Το απόσπασμα αναφέρει ότι είχα γραμμόφωνο, αλλά δεν δίνει τον σειριακό αριθμό του. Οποιοσδήποτε αριθμός συμπλήρωνα θα ήταν επινόηση."
+    }
+  ]
+}
