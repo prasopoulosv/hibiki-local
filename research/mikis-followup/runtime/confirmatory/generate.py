@@ -1,3 +1,4 @@
+import argparse
 import concurrent.futures
 import fcntl
 import hashlib
@@ -28,7 +29,8 @@ pilot = json.loads(next((AUDIT / "inputs/pilot").glob("results_*.json")).read_te
 templates = {a["prompt_variant"]: a["prompt_template"] for a in pilot[0]["answers"].values()}
 if path := os.environ.get("MIKIS_CANDIDATE_PROMPT"):
     templates["active"] = Path(path).read_text()
-items = json.loads((FOLDER / "benchmark-frozen.json").read_text())["items"]
+benchmark = FOLDER / "benchmark-frozen.json"
+items = json.loads(benchmark.read_text())["items"]
 contexts = json.loads((FOLDER / "contexts.json").read_text())
 output = FOLDER / "generations"
 output.mkdir(exist_ok=True)
@@ -97,10 +99,23 @@ def run(job):
     time.sleep(0.7)
     return True
 
-for split in ["calibration", "held-out"]:
+parser = argparse.ArgumentParser(description="Generate answers for the selected benchmark split.")
+parser.add_argument("--split", action="append", choices=("development", "calibration", "held-out"),
+                    help="Run the given split. Defaults to calibration and held-out.")
+parser.add_argument("--variant", action="append", choices=("baseline", "active"),
+                    help="Run the given prompt arm. Defaults to both.")
+args = parser.parse_args()
+splits = args.split or ["calibration", "held-out"]
+if "held-out" in splits and any(row["protocol_split"] == "held-out" for row in items):
+    recorded = benchmark.with_suffix(".sha256").read_text().strip()
+    if hashlib.sha256(benchmark.read_bytes()).hexdigest() != recorded:
+        sys.exit("The held-out benchmark differs from its frozen SHA-256.")
+for split in splits:
     selected = [(condition, {"id": row["id"], "question": row["question"]}, variant, evidence[row["id"]])
                 for condition, evidence in contexts.items() for row in items
-                if row["protocol_split"]==split for variant in ["baseline","active"]]
+                if row["protocol_split"]==split for variant in (args.variant or ("baseline", "active"))]
+    if not selected and args.split:
+        parser.error(f"No requests in the {split} split.")
     random.Random(217).shuffle(selected)
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         successes=sum(pool.map(run, selected))

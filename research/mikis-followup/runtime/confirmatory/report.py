@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import statistics
 
-from blind import FOLDER, WORK, GENERATIONS, prepare
+from blind import FOLDER, WORK, GENERATIONS, methods, prepare
 
 def read(p):
     return json.loads(p.read_text())
@@ -50,16 +50,16 @@ for blind, mappings in key.items():
             attribution=g['attribution'] if g else None,coverage_note=c['note'] if c else None,
             grounding_note=g['note'] if g else None)
         rows.append(result_row)
-for split in ('calibration','held-out'):
+for split in dict.fromkeys(r['protocol_split'] for r in bench.values()):
     result[split]={}
-    for method in ('dense','lexical','hybrid'):
+    for method in methods:
         mrows=[r for r in retrieval if r['split']==split and r['method']==method]
         evidence=[r for r in mrows if r['witness_fraction_packed'] is not None]
         out=dict(retrieval=dict(n=len(evidence),
              candidate_witness=sum(r['whole_witness_candidate_rank'] is not None for r in evidence),
              packed_witness=sum(r['witness_fraction_packed']==1 for r in evidence),
              packed_page=sum(r['cited_page_packed'] for r in evidence),
-             mean_witness_fraction=statistics.mean(r['witness_fraction_packed'] for r in evidence),
+             mean_witness_fraction=statistics.mean(r['witness_fraction_packed'] for r in evidence) if evidence else None,
              median_stored_index_tokens=statistics.median(r['stored_index_tokens'] for r in mrows)))
         for variant in ('baseline','active'):
             a=[r for r in rows if r['split']==split and r['method']==method and r['variant']==variant]
@@ -75,13 +75,13 @@ for split in ('calibration','held-out'):
                 answers_flagged_unsupported=sum(r['unsupported']>0 for r in g),
                 wrong_attribution=sum(r['attribution']=='wrong' for r in g))
         result[split][method]=out
-complete = len(rows)==6*len(bench) and set(coverage)==set(grounding)==set(key)
-if 'test-posthumous-concert' in bench:
-    contexts=read(FOLDER/'contexts.json')
-    chronology=[group['test-posthumous-concert'][0] for group in contexts.values()]
-    assert len(chronology)==3 and chronology[0]==chronology[1]==chronology[2]
-    assert all(p['point']!='common-chronology' for group in contexts.values()
-               for item,chunks in group.items() if item!='test-posthumous-concert' for p in chunks)
+complete = len(rows)==2*len(methods)*len(bench) and set(coverage)==set(grounding)==set(key)
+contexts=read(FOLDER/'contexts.json')
+for item, spec in bench.items():
+    expected = 1 if spec.get('evidence') else 0
+    shared = [[p for p in group[item] if p['point']=='common-chronology'] for group in contexts.values()]
+    assert all(len(passages)==expected and passages==shared[0] for passages in shared), item
+    assert all(sum(p['tokens'] for p in group[item])<=4096 for group in contexts.values()), item
 status=dict(complete_automatic=complete,answer_slots=len(rows),provider_unique_requests=len({r['prompt_sha256'] for r in rows}),
             blind_answer_evidence_pairs=len(key),factual_graded=len(coverage),grounding_graded=len(grounding),results=result)
 FOLDER.joinpath('summary.json').write_text(json.dumps(status,ensure_ascii=False,indent=2)+'\n')

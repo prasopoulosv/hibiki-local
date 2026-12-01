@@ -1,11 +1,11 @@
 from pathlib import Path
 import json
 
-from blind import WORK, prepare, source_run
+from blind import WORK, methods, prepare, source_run
 
 packet,key,references=prepare()
 assert len(packet)==len(source_run)
-assert sum(len(rows) for rows in key.values())==6*len(source_run)
+assert sum(len(rows) for rows in key.values())==2*len(methods)*len(source_run)
 
 first=[
     '# Έλεγχος τεκμηρίωσης και απόδοσης στον ομιλητή',

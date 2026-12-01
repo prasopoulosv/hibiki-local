@@ -20,7 +20,7 @@ WORK.mkdir(exist_ok=True)
 endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 source_run = json.loads((FOLDER / "benchmark-frozen.json").read_text())["items"]
 contexts = json.loads((FOLDER / "contexts.json").read_text())
-methods = ["dense", "lexical", "hybrid"]
+methods = list(contexts)
 
 def write(name, value):
     (WORK / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
@@ -43,7 +43,7 @@ def prepare():
                     continue
                 reply = json.loads(path.read_text())
                 rows.append(dict(method=method, variant=variant, answer=reply["answer"], passages=contexts[method][item]))
-        if len(rows) != 6:
+        if len(rows) != 2 * len(methods):
             continue
         rng.shuffle(rows)
         seen = {}
