@@ -3,15 +3,48 @@
 import json
 import os
 import unittest
+from contextlib import contextmanager
 from functools import partial
 from unittest.mock import patch
 
 import httpx
+from fastapi.testclient import TestClient
 
+import api_client
 from core import rag
 
 
+def completion(content, finish_reason="stop", **message_fields):
+    return httpx.Response(200, json={"choices": [{
+        "finish_reason": finish_reason,
+        "message": {"role": "assistant", "content": content, **message_fields},
+    }]})
+
+
+@contextmanager
+def router_responses(*responses):
+    remaining = iter(responses)
+    requests = []
+
+    def respond(request):
+        requests.append(json.loads(request.content))
+        return next(remaining)
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as http_client:
+        open_router = partial(rag.openai.OpenAI, http_client=http_client)
+        with patch.object(rag.openai, "OpenAI", open_router):
+            yield requests
+
+
 class OpenRouterTests(unittest.TestCase):
+    settings = {
+        "provider": "openrouter",
+        "api_key": "fixture-key",
+        "model": "vendor/example:free",
+        "temperature": 0.3,
+        "max_tokens": 4096,
+    }
+
     def test_auto_selection_uses_the_default_model_when_only_openrouter_has_a_key(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "", "OPENROUTER_API_KEY": "fixture-key"}, clear=True):
             settings = rag.resolve_llm()
@@ -47,3 +80,59 @@ class OpenRouterTests(unittest.TestCase):
         with httpx.Client(transport=httpx.MockTransport(respond)) as http_client:
             with patch.object(rag.openai, "OpenAI", partial(rag.openai.OpenAI, http_client=http_client)):
                 self.assertEqual(rag.generate_answer(settings, "Filled persona prompt"), "An answer")
+
+    def test_retries_empty_choices_missing_messages_and_whitespace(self):
+        for choices in ([], [{"finish_reason": "error"}], [{"message": {"content": " \n"}}]):
+            with self.subTest(choices=choices):
+                empty = httpx.Response(200, json={"choices": choices})
+                with router_responses(empty, completion("An answer")) as requests:
+                    self.assertEqual(rag.generate_answer(self.settings, "Filled prompt"), "An answer")
+                self.assertEqual(len(requests), 2)
+                self.assertEqual(requests[0], requests[1])
+
+    def test_retries_reasoning_only_completion_with_more_tokens(self):
+        empty = completion(None, "length", reasoning="Hidden reasoning")
+        with router_responses(empty, completion("An answer")) as requests:
+            self.assertEqual(rag.generate_answer(self.settings, "Filled prompt"), "An answer")
+        first, retry = requests
+        self.assertEqual(retry, {**first, "max_tokens": 2 * self.settings["max_tokens"]})
+        self.assertEqual(first["max_tokens"], self.settings["max_tokens"])
+
+    def test_does_not_retry_a_content_filter(self):
+        with router_responses(completion(None, "content_filter")) as requests:
+            with self.assertRaisesRegex(rag.OpenRouterAnswerError, "Try rephrasing") as error:
+                rag.generate_answer(self.settings, "Filled prompt")
+        self.assertEqual(len(requests), 1)
+        self.assertEqual(error.exception.status_code, 422)
+
+    def test_retry_http_failure_is_reported_as_no_answer(self):
+        limited = httpx.Response(429, json={"error": {"message": "Rate limited"}})
+        with router_responses(completion(None), limited) as requests:
+            with self.assertRaisesRegex(rag.OpenRouterAnswerError, "Try again"):
+                rag.generate_answer(self.settings, "Filled prompt")
+        self.assertEqual(len(requests), 2)
+
+    def test_chat_reports_persistent_empty_completions_without_building_a_job(self):
+        engine = api_client.CORE_ENGINE
+        with (
+            router_responses(completion(None), completion(" ")) as requests,
+            patch.object(engine, "get_service_client"),
+            patch.object(engine, "_saved_answer", return_value=None),
+            patch.object(rag, "resolve_llm", return_value=self.settings),
+            patch.object(rag, "get_persona_prompt", return_value="{resources}\n{question}"),
+            patch.object(rag, "query_database", return_value=[]),
+            patch.object(rag, "build_job_data_entry") as build_job,
+        ):
+            with TestClient(api_client.app, base_url="http://127.0.0.1:5002") as client:
+                reply = client.post("/api/chat/", json={
+                    "persona": rag.globals.PERSONA_NAME,
+                    "collection_docs": "1",
+                    "collection_gallery": "1",
+                    "collection_service": "1",
+                    "question": "Where did you grow up?",
+                })
+
+        self.assertEqual(len(requests), 2)
+        self.assertEqual(reply.status_code, 502)
+        self.assertEqual(reply.json(), {"detail": "OpenRouter didn't return an answer. Try again."})
+        build_job.assert_not_called()

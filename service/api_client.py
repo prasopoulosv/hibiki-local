@@ -6,6 +6,7 @@ import core.engine as CORE_ENGINE
 from core import own_words
 from core.local_access import for_the_chat_page
 from core.prompt_store import PromptSetupError
+from core.rag import OpenRouterAnswerError
 from core.video_entries import finished_video
 from core.video_progress import generation_progress
 from core.persona_generator import generate_persona_prompt
@@ -194,7 +195,7 @@ async def create_message(payload: MessagePayload = Body(...)):
             ) if os.path.isfile(os.path.join(service_folder_path, 'final_video.mp4')) else None,
             "status": "success",
         }
-    except PromptSetupError as e:
+    except (PromptSetupError, OpenRouterAnswerError) as e:
         raise HTTPException(status_code=e.status_code, detail=str(e))
     except Exception as e:
         traceback.print_exc()

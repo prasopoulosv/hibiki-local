@@ -45,6 +45,14 @@ OPENAI_COMPATIBLE_BASE_URLS = {
 _openai_client = None
 
 
+class OpenRouterAnswerError(RuntimeError):
+    """An OpenRouter completion did not provide an answer for chat."""
+
+    def __init__(self, message: str, status_code: int = 502):
+        super().__init__(message)
+        self.status_code = status_code
+
+
 def get_openai_client():
     """Create the API client only when a response is requested."""
     global _openai_client
@@ -210,6 +218,44 @@ def _anthropic_answer(settings: dict, prompt: str) -> str:
     )
 
 
+def _openrouter_answer(client: openai.OpenAI, request: dict) -> str:
+    no_answer = "OpenRouter didn't return an answer. Try again."
+
+    for attempt in range(2):
+        try:
+            response = client.chat.completions.create(**request)
+        except openai.APIError as exc:
+            if attempt == 0:
+                raise
+            logging.warning("The OpenRouter retry failed (%s).", type(exc).__name__)
+            raise OpenRouterAnswerError(no_answer) from exc
+
+        choices = getattr(response, "choices", None)
+        choice = choices[0] if choices else None
+        answer = getattr(getattr(choice, "message", None), "content", None)
+        if isinstance(answer, str) and answer.strip():
+            return answer
+
+        finish_reason = getattr(choice, "finish_reason", None)
+        logging.warning(
+            "OpenRouter returned no answer text (model=%s, finish_reason=%s).",
+            getattr(response, "model", None) or request["model"],
+            finish_reason or "missing",
+        )
+        if finish_reason == "content_filter":
+            raise OpenRouterAnswerError(
+                "OpenRouter blocked the answer. Try rephrasing your question.",
+                status_code=422,
+            )
+        if attempt == 0:
+            # Reasoning can use the entire completion budget before writing an answer.
+            if finish_reason == "length":
+                request = {**request, "max_tokens": 2 * request["max_tokens"]}
+            client = client.with_options(max_retries=0)
+
+    raise OpenRouterAnswerError(no_answer)
+
+
 def generate_answer(settings: dict, prompt: str) -> str:
     provider = settings["provider"]
 
@@ -222,15 +268,18 @@ def generate_answer(settings: dict, prompt: str) -> str:
             base_url=OPENAI_COMPATIBLE_BASE_URLS[provider],
             timeout=120,
         ) as client:
-            response = client.chat.completions.create(
-                model=settings["model"],
+            request = {
+                "model": settings["model"],
                 # The filled prompt already holds the question.
-                messages=[
+                "messages": [
                     {"role": "user", "content": prompt},
                 ],
-                temperature=settings["temperature"],
-                max_tokens=settings["max_tokens"],
-            )
+                "temperature": settings["temperature"],
+                "max_tokens": settings["max_tokens"],
+            }
+            if provider == "openrouter":
+                return _openrouter_answer(client, request)
+            response = client.chat.completions.create(**request)
         answer = response.choices[0].message.content if response.choices else None
 
     else:
@@ -328,7 +377,7 @@ def get_response(
         answer = generate_answer(settings, prompt)
         return answer, sources, scores, context
 
-    except PromptSetupError:
+    except (PromptSetupError, OpenRouterAnswerError):
         raise
     except Exception as exc:
         logging.exception("Error in get_response")
