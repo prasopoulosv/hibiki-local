@@ -17,7 +17,7 @@ from collections import deque
 from pathlib import Path
 from typing import Callable
 
-from . import checks, config, env, install, keys, procs, report, steps, system
+from . import checks, config, env, install, keys, openrouter, procs, report, steps, system
 from .checks import Status
 
 LOG_LINES = 300
@@ -266,7 +266,13 @@ class AppState:
     def join_install(self, timeout: float) -> bool:
         return self.install_done.wait(timeout)
 
-    # --- Key -----------------------------------------------------------------
+    # --- Answer settings -----------------------------------------------------
+
+    def _restart_answers(self) -> None:
+        if self.started and not self.stopping:
+            for service in self.supervisor.services:
+                if service.part == "Answers":
+                    self.supervisor.restart(service.name)
 
     def save_key(self, raw: str, provider: str = "openai") -> dict:
         if provider not in keys.PROVIDERS:
@@ -276,15 +282,24 @@ class AppState:
             return {"ok": False, "status": "invalid", "message": error}
         result = self._key_checker(key, provider=provider)
         if result.ok:
-            keys.save(key, provider)
             with self.lifecycle_lock:
-                if self.started and not self.stopping:
-                    # The Service reads the key once, when it starts.
-                    for service in self.supervisor.services:
-                        if service.part == "Answers":
-                            self.supervisor.restart(service.name)
+                keys.save(key, provider)
+                self._restart_answers()
             self.advance()
         return {"ok": result.ok, "status": result.status, "message": result.message}
+
+    def save_openrouter_model(self, raw: str) -> dict:
+        model = raw.strip()
+        if len(model) > 200 or not openrouter.MODEL_ID.fullmatch(model):
+            return {"ok": False, "error": "Enter the full OpenRouter model ID, such as openrouter/free."}
+        with self.lifecycle_lock:
+            try:
+                changed = openrouter.save_model(model)
+            except OSError:
+                return {"ok": False, "error": "Could not save the model. Check that Hibiki can write its .env file."}
+            if changed and keys.answering() == "openrouter":
+                self._restart_answers()
+        return {"ok": True, "message": "Saved. OpenRouter will use this model for new answers."}
 
     def activate_persona(self, identifier: str, *, video: bool = False, tts: str | None = None) -> None:
         """Continue the same setup flow, installing optional video only if requested."""
@@ -440,6 +455,7 @@ class AppState:
                     for provider, (name, _, _, url) in keys.PROVIDERS.items()
                 ],
             },
+            "openrouter": {"model": openrouter.current_model(), "default_model": openrouter.DEFAULT_MODEL},
             "services": self.supervisor.state() if started else [],
             "leftovers": [name for name, _ in self.leftovers],
             # A hosted run serving the public: named on the page, never offered for stopping.

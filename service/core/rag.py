@@ -135,7 +135,7 @@ def resolve_llm() -> dict:
         "openai": str(getattr(globals, "LLM_MODEL", "") or "").strip(),
         "anthropic": "claude-sonnet-5-5",
         "gemini": "gemini-3.6-flash",
-        "openrouter": "openai/gpt-4o-mini",
+        "openrouter": "openrouter/free",
     }
 
     # Explicit provider-specific configuration takes precedence.

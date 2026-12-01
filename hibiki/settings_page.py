@@ -17,6 +17,17 @@ PANEL = r'''<div id="settings-flow" hidden>
 <button id="settingsSaveKey">Check and save key</button>
 <p class="muted">Checking sends one small request to the provider (for OpenAI, a fraction of a cent). The key is kept on this computer only. Building a new persona and checking hosted videos still need an OpenAI key.</p>
 <div id="settingsKeyMessage" role="status"></div></section>
+<section class="card" id="settingsOpenRouter" hidden><h2>OpenRouter model</h2>
+<label for="openRouterModel">Answer model</label>
+<select id="openRouterModel"></select>
+<label id="openRouterCustomField" hidden>Full model ID
+  <input type="text" id="openRouterCustom" placeholder="provider/model" maxlength="200" spellcheck="false" autocomplete="off">
+</label>
+<p class="muted">OpenRouter sets limits on free requests. Hibiki reuses saved answers when it can.</p>
+<button id="openRouterSave">Save model</button>
+<button class="quiet" id="openRouterRefresh">Refresh free models</button>
+<p class="muted" id="openRouterCatalogueMessage" role="status"></p>
+<div id="openRouterSaveMessage" role="status"></div></section>
 <button id="closeSettings" class="quiet">Back to Hibiki</button>
 </div>'''
 
@@ -70,6 +81,66 @@ async function api(path, body) {
   if (!response.ok || data.ok === false) throw Error(data.error || data.message || 'Could not apply settings.');
   return data;
 }
+const modelChoice = el('openRouterModel');
+const customModel = el('openRouterCustom');
+let freeModels = [], savedModel = null, catalogueRequested = false;
+function showCustomModel() {
+  el('openRouterCustomField').hidden = modelChoice.value !== 'custom';
+}
+function chooseModelOptions(selected) {
+  const choices = [
+    {id: snap.openrouter.default_model, name: 'Automatic (free)'},
+    ...freeModels,
+    {id: 'custom', name: 'Other model ID (may incur charges)'},
+  ];
+  modelChoice.replaceChildren();
+  for (const model of choices) {
+    const option = document.createElement('option');
+    option.value = model.id;
+    option.textContent = model.name;
+    modelChoice.append(option);
+  }
+  modelChoice.value = choices.some(model => model.id === selected) ? selected : 'custom';
+  customModel.value = modelChoice.value === 'custom' ? selected : '';
+  showCustomModel();
+}
+const chosenModel = () => modelChoice.value === 'custom' ? customModel.value : modelChoice.value;
+async function loadFreeModels() {
+  const refresh = el('openRouterRefresh');
+  const status = el('openRouterCatalogueMessage');
+  catalogueRequested = true;
+  refresh.disabled = true;
+  status.textContent = 'Loading free models…';
+  try {
+    freeModels = (await api('/api/openrouter/models', {})).models;
+    chooseModelOptions(chosenModel());
+    status.textContent = freeModels.length ? '' : 'OpenRouter listed no individual free text models.';
+  } catch (e) { status.textContent = e.message; }
+  finally { refresh.disabled = false; }
+}
+function showOpenRouter() {
+  const key = snap?.key?.providers?.find(provider => provider.id === 'openrouter');
+  const visible = snap?.openrouter && (key?.masked || el('settingsProvider').value === 'openrouter');
+  el('settingsOpenRouter').hidden = !visible;
+  if (!visible) return;
+  if (savedModel !== snap.openrouter.model) {
+    savedModel = snap.openrouter.model;
+    chooseModelOptions(savedModel);
+  }
+  if (!catalogueRequested) loadFreeModels();
+}
+modelChoice.onchange = showCustomModel;
+el('settingsProvider').onchange = showOpenRouter;
+el('openRouterRefresh').onclick = loadFreeModels;
+el('openRouterSave').onclick = async () => {
+  el('openRouterSave').disabled = true;
+  try {
+    const result = await api('/api/openrouter/model', {model: chosenModel()});
+    say('openRouterSaveMessage', result.message, true);
+    await refreshSetup();
+  } catch (e) { say('openRouterSaveMessage', e.message, false); }
+  finally { el('openRouterSave').disabled = false; }
+};
 const showVideo = (model, wanted) => showVideoSwitch(el('settingsVideo'), el('settingsVideoHelp'), current.video_blockers, model, wanted);
 globalThis.refreshSettings = async () => {
   if (busy) return; busy = true;
@@ -99,6 +170,7 @@ globalThis.refreshSettings = async () => {
     el('settingsKeyStatus').textContent = saved.length
       ? 'Saved: ' + saved.join(', ') + '. Answers are written by ' + snap.key.answering + '.'
       : 'No key saved.';
+    showOpenRouter();
   } catch (e) { say('settingsMessage', e.message, false); }
   finally { busy = false; }
 };

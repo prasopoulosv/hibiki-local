@@ -22,7 +22,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Callable
 
-from . import app_page, config, env, system, ui
+from . import app_page, config, env, openrouter, system, ui
 from .app_state import AppState
 
 HOST, PORT = "127.0.0.1", config.APP_PORT
@@ -146,10 +146,16 @@ def serve(state, token: str, port: int = PORT) -> ThreadingHTTPServer:
                 task = persona_actions.builds.snapshot()
                 if task["persona"] == personas.active()[0] and (task["progress"] or {}).get("running"):
                     return self._json({"error": "Wait for this persona's current task to finish."}, 409)
+            if self.path == "/api/openrouter/models":
+                try:
+                    return self._json({"models": openrouter.free_models()})
+                except (OSError, ValueError):
+                    return self._json({"error": "Could not load OpenRouter’s free models. Try refreshing the list."}, 502)
             actions: dict[str, Callable[[], dict]] = {
                 "/api/check": lambda: _background(state.recheck_and_advance),
                 "/api/install": lambda: {"ok": state.start_install()},
                 "/api/key": lambda: state.save_key(str(body.get("key", "")), str(body.get("provider") or "openai")),
+                "/api/openrouter/model": lambda: state.save_openrouter_model(str(body.get("model", ""))),
                 "/api/start": lambda: {"ok": state.start_services()},
                 "/api/stop": lambda: {"ok": state.stop_services()},
                 "/api/action": lambda: {
