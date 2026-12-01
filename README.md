@@ -11,8 +11,9 @@ the Henry Madden Library at California State University, Fresno.
 
 ## Get started
 
-You need an [OpenAI API key](https://platform.openai.com/api-keys). OpenAI bills
-your key for each answer.
+You need an API key from OpenAI, Anthropic, Gemini, or OpenRouter for chat answers.
+Your provider may charge for each answer. Building a persona and moderating hosted
+videos require an OpenAI key. [OpenAI API keys](https://platform.openai.com/api-keys)
 
 **From the Hibiki download (a ZIP).** Unzip it, open the new folder, and
 double-click **Start Hibiki** (`Start Hibiki.cmd` on Windows, `Start Hibiki.command`
@@ -40,7 +41,7 @@ The shortcuts run Hibiki with [uv](https://docs.astral.sh/uv/)'s Python 3.12
 (double-click **Start Hibiki** once to install uv). Without uv they fall back to
 your own Python, which must be 3.10 or newer; a Mac's built-in `python3` is older.
 
-One page takes you through **computer check → install → OpenAI key → persona → chat**.
+One page takes you through **computer check → install → API key → persona → chat**.
 Choose Fred or create a persona from transcripts; Hibiki handles the remaining
 setup and opens chat at http://127.0.0.1:5173. Later launches reuse your choices.
 If another program is using one of Hibiki's ports, Hibiki uses the next free one
@@ -62,6 +63,17 @@ services with **both the terminal log dashboard and the browser monitor**.
 The equivalent shortcuts are `./hibiki.sh` and, on Windows, `hibiki.cmd`.
 Keep the terminal open while using Hibiki; press **q** or **Ctrl+C** there to stop
 the runner and its services. Closing the browser tab does not stop them.
+
+### Use OpenRouter for chat
+
+Choose **OpenRouter** in setup or **Settings**, then paste and save your key.
+You can also set `OPENROUTER_API_KEY` in the `.env` file next to `hibiki.py`.
+[Create an OpenRouter key](https://openrouter.ai/keys)
+
+If you also have an OpenAI, Anthropic, or Gemini key, add `LLM_PROVIDER=openrouter`
+to `.env` to select OpenRouter for chat answers. The default model is
+`openai/gpt-4o-mini`. To pick another model, set `OPENROUTER_MODEL` to its full
+OpenRouter model ID. Restart Hibiki after editing `.env`.
 
 ## Make your own persona
 
@@ -92,8 +104,8 @@ Choose a voice model during persona setup or later under **Settings**:
 Incompatible choices are disabled and rejected by the backend. The voice is heard
 only in talking video, so a voice model installs only when talking video is on for
 that persona; text chat never downloads one, and browsing choices downloads nothing.
-Each voice model has an isolated environment. Settings also lets you replace the
-OpenAI key and turn talking video on or off. Previously downloaded models are kept,
+Each voice model has an isolated environment. Settings also lets you replace an
+API key and turn talking video on or off. Previously downloaded models are kept,
 but an unselected model is not used.
 
 Talking video needs a voice model, a compatible GPU, and the persona's WAV voice

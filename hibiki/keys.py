@@ -1,5 +1,4 @@
-"""The API keys for the model that writes answers (OpenAI, Anthropic or Gemini):
-cleaning what was pasted, checking it with the provider, saving it.
+"""Clean, check and save API keys for the model that writes answers.
 
 Used by the app page and the terminal checks. Keys are kept in .env on this
 computer; checking sends one small request to the provider and nothing else.
@@ -28,6 +27,7 @@ PROVIDERS = {
     "openai": ("OpenAI", "OPENAI_API_KEY", ("sk-",), KEYS_URL),
     "anthropic": ("Anthropic", "ANTHROPIC_API_KEY", ("sk-ant-",), "https://console.anthropic.com/settings/keys"),
     "gemini": ("Gemini", "GEMINI_API_KEY", ("AQ", "AIza"), "https://aistudio.google.com/app/apikey"),
+    "openrouter": ("OpenRouter", "OPENROUTER_API_KEY", ("sk-or-v1-",), "https://openrouter.ai/keys"),
 }
 
 
@@ -47,18 +47,20 @@ def clean(raw: str, provider: str = "openai") -> tuple[str, str | None]:
         return "", "Paste your key first."
     if any(c.isspace() for c in key):
         return key, "The key can't contain spaces. Copy it again, in one piece."
-    if provider == "openai" and key.startswith("sk-ant-"):
-        return key, "That's an Anthropic key. Choose Anthropic, then paste it again."
+    if provider == "openai":
+        for other in ("anthropic", "openrouter"):
+            other_name, _, other_prefixes, _ = PROVIDERS[other]
+            if key.startswith(other_prefixes):
+                return key, f"That's an {other_name} key. Choose {other_name}, then paste it again."
     if not key.startswith(prefixes):
         return key, f"{name} keys start with {' or '.join(prefixes)}. Copy the whole key."
     return key, None
 
 
 def check(key: str, opener: Callable = urllib.request.urlopen, *, provider: str = "openai") -> Result:
-    """One tiny request (a fraction of a cent) tells a wrong key, an account
-    with no credit, and no connection apart."""
+    """Check the key with one request. OpenAI uses a small paid completion."""
     if provider != "openai":
-        return _check_by_listing_models(key, provider, opener)
+        return _check_without_completion(key, provider, opener)
     body = json.dumps(
         {
             "model": config.KEY_CHECK_MODEL,
@@ -101,30 +103,37 @@ def check(key: str, opener: Callable = urllib.request.urlopen, *, provider: str 
     return Result(True, "ok", "Saved. Your key works.")
 
 
-def _check_by_listing_models(key: str, provider: str, opener: Callable) -> Result:
-    """Anthropic and Gemini: asking which models the key can use costs nothing and
-    tells a wrong key apart. It can't tell whether the account has credit."""
+def _check_without_completion(key: str, provider: str, opener: Callable) -> Result:
+    """Check authentication without generating a billed answer."""
     name, _, _, keys_page = PROVIDERS[provider]
     if provider == "anthropic":
         request = urllib.request.Request(
             "https://api.anthropic.com/v1/models", headers={"x-api-key": key, "anthropic-version": "2023-06-01"}
         )
-    else:
+    elif provider == "gemini":
         request = urllib.request.Request(
             "https://generativelanguage.googleapis.com/v1beta/models", headers={"x-goog-api-key": key}
+        )
+    else:
+        request = urllib.request.Request(
+            "https://openrouter.ai/api/v1/key", headers={"Authorization": f"Bearer {key}"}
         )
     try:
         with opener(request, timeout=20):
             pass
     except urllib.error.HTTPError as exc:
+        exc.close()
         if exc.code in (400, 401, 403):
             return Result(False, "invalid", f"{name} says this key isn't valid. Copy it again from {keys_page}")
-        return Result(True, "ok", "Saved. Your key works.")
+        if provider != "openrouter":
+            return Result(True, "ok", "Saved. Your key works.")
     except (urllib.error.URLError, TimeoutError, OSError):
-        return Result(
-            True, "offline", f"Saved, but Hibiki couldn't reach {name} to check it. Check the internet connection."
-        )
-    return Result(True, "ok", f"Saved. Your key works. If answers fail, check that the {name} account has credit.")
+        pass
+    else:
+        return Result(True, "ok", f"Saved. Your key works. If answers fail, check that the {name} account has credit.")
+    return Result(
+        True, "offline", f"Saved, but Hibiki couldn't verify the key with {name}. Try again in a moment."
+    )
 
 
 def save(key: str, provider: str = "openai") -> None:

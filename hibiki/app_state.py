@@ -270,7 +270,7 @@ class AppState:
 
     def save_key(self, raw: str, provider: str = "openai") -> dict:
         if provider not in keys.PROVIDERS:
-            return {"ok": False, "status": "invalid", "message": "Choose OpenAI, Anthropic or Gemini."}
+            return {"ok": False, "status": "invalid", "message": "Choose an API key provider from the list."}
         key, error = keys.clean(raw, provider)
         if error:
             return {"ok": False, "status": "invalid", "message": error}
@@ -435,8 +435,9 @@ class AppState:
                 "set": bool(key), "masked": keys.mask(key) if key else "",
                 "answering": keys.PROVIDERS[answering][0] if answering else "",
                 "providers": [
-                    {"id": provider, "name": name, "masked": keys.mask(saved) if (saved := keys.current(provider)) else ""}
-                    for provider, (name, _, _, _) in keys.PROVIDERS.items()
+                    {"id": provider, "name": name, "keys_url": url,
+                     "masked": keys.mask(saved) if (saved := keys.current(provider)) else ""}
+                    for provider, (name, _, _, url) in keys.PROVIDERS.items()
                 ],
             },
             "services": self.supervisor.state() if started else [],

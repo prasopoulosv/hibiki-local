@@ -17,6 +17,7 @@ sys.path.insert(0, str(REPO))
 from hibiki import config, keys  # noqa: E402
 
 KEY = "sk-test-key-1234"  # short on purpose: real keys are longer, and the leak scan stays strict
+OPENROUTER_KEY = "sk-or-v1-test-key"
 
 
 def fails(code, body=b""):
@@ -49,6 +50,11 @@ class CleanTests(unittest.TestCase):
     def test_anthropic_prefix_is_unchanged(self):
         self.assertEqual(keys.clean("sk-ant-test-key", "anthropic"), ("sk-ant-test-key", None))
         self.assertIsNotNone(keys.clean("AQ.test-key", "anthropic")[1])
+
+    def test_openrouter_key_belongs_to_openrouter(self):
+        self.assertEqual(keys.clean(f' "{OPENROUTER_KEY}" ', "openrouter"), (OPENROUTER_KEY, None))
+        self.assertIsNotNone(keys.clean(KEY, "openrouter")[1])
+        self.assertIn("Choose OpenRouter", keys.clean(OPENROUTER_KEY)[1])
 
 
 class CheckTests(unittest.TestCase):
@@ -96,6 +102,19 @@ class CheckTests(unittest.TestCase):
         result = keys.check(KEY, opener)
         self.assertEqual((result.ok, result.status), (True, "offline"))
 
+    def test_openrouter_checks_key_without_requesting_a_completion(self):
+        def opener(request, timeout):
+            self.assertEqual(request.full_url, "https://openrouter.ai/api/v1/key")
+            self.assertEqual(request.get_method(), "GET")
+            self.assertEqual(request.get_header("Authorization"), f"Bearer {OPENROUTER_KEY}")
+            return io.BytesIO()
+
+        self.assertEqual(keys.check(OPENROUTER_KEY, opener, provider="openrouter").status, "ok")
+        invalid = keys.check(OPENROUTER_KEY, fails(401), provider="openrouter")
+        self.assertEqual((invalid.ok, invalid.status), (False, "invalid"))
+        unavailable = keys.check(OPENROUTER_KEY, fails(503), provider="openrouter")
+        self.assertEqual((unavailable.ok, unavailable.status), (True, "offline"))
+
 
 class SaveTests(unittest.TestCase):
     def test_saved_to_env_file_and_this_process(self):
@@ -111,6 +130,22 @@ class SaveTests(unittest.TestCase):
         text = (REPO / "service" / "config" / "config.yaml").read_text(encoding="utf-8")
         match = re.search(r'^model:\s*\n\s+name:\s*"([^"]+)"', text, re.MULTILINE)
         self.assertEqual(match.group(1), config.KEY_CHECK_MODEL)
+
+    def test_openrouter_key_can_be_saved_selected_and_cleared(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(config, "ENV_FILE", Path(tmp) / ".env"), \
+             patch.dict(os.environ, {}, clear=True):
+            keys.save(OPENROUTER_KEY, "openrouter")
+            self.assertEqual(keys.answering(), "openrouter")
+            self.assertEqual(keys.current(), OPENROUTER_KEY)
+            self.assertIn(f"OPENROUTER_API_KEY={OPENROUTER_KEY}", config.ENV_FILE.read_text(encoding="utf-8"))
+            keys.save(KEY)
+            self.assertEqual(keys.answering(), "openai")
+            os.environ["LLM_PROVIDER"] = "openrouter"
+            self.assertEqual(keys.current(), OPENROUTER_KEY)
+            keys.clear()
+            self.assertFalse(keys.is_set())
+            self.assertNotIn("OPENROUTER_API_KEY", os.environ)
+            self.assertNotIn(OPENROUTER_KEY, config.ENV_FILE.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -112,7 +112,7 @@ def _repo_installed(repo: config.Repo) -> Callable[[], str | None]:
 
 def _answer_key() -> str | None:
     """Passes when the model that writes answers (keys.answering) has a key."""
-    return None if keys.is_set() else "no key for OpenAI, Anthropic or Gemini"
+    return None if keys.is_set() else "no API key for the answer provider"
 
 
 def _env_var(key: str) -> Callable[[], str | None]:
@@ -427,7 +427,7 @@ def build_checks(gpu: bool | None = None) -> list[Check]:
         Check(
             name="API key set",
             group="key",
-            plain="No API key has been added yet (OpenAI, Anthropic or Gemini).",
+            plain="Add an API key for the provider that writes answers.",
             test=_answer_key,
             fix="run: python hibiki.py key",
         )
