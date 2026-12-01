@@ -12,7 +12,7 @@ PANEL = r'''<div id="settings-flow" hidden>
 <div id="settingsMessage" role="status"></div></section>
 <section class="card"><h2>API key</h2><p id="settingsKeyStatus" class="muted"></p>
 <label class="muted" for="settingsProvider">Key for</label>
-<select id="settingsProvider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option></select>
+<select id="settingsProvider"></select>
 <input type="password" id="settingsKey" placeholder="Paste a replacement key" autocomplete="off">
 <button id="settingsSaveKey">Check and save key</button>
 <p class="muted">Checking sends one small request to the provider (for OpenAI, a fraction of a cent). The key is kept on this computer only. Building a new persona and checking hosted videos still need an OpenAI key.</p>
@@ -85,7 +85,17 @@ globalThis.refreshSettings = async () => {
     }
     const blocked = !snap || ['checking','install','installing','persona_build','stopping'].includes(snap.phase);
     el('saveSettings').disabled = blocked;
-    const saved = (snap?.key?.providers || []).filter(p => p.masked).map(p => p.name + ' ' + p.masked);
+    const providers = snap?.key?.providers || [];
+    const select = el('settingsProvider');
+    if (!select.options.length) {
+      for (const provider of providers) {
+        const option = document.createElement('option');
+        option.value = provider.id;
+        option.textContent = provider.name;
+        select.append(option);
+      }
+    }
+    const saved = providers.filter(p => p.masked).map(p => p.name + ' ' + p.masked);
     el('settingsKeyStatus').textContent = saved.length
       ? 'Saved: ' + saved.join(', ') + '. Answers are written by ' + snap.key.answering + '.'
       : 'No key saved.';

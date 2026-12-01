@@ -100,7 +100,7 @@ PAGE = r"""<!doctype html>
   <div id="details" class="card hidden"><h2>Details</h2><pre id="log"></pre></div>
   <div id="reportbox" class="card hidden">
     <h2>Problem report</h2>
-    <p class="muted">Your OpenAI key and your user name have been removed. Copy it and paste
+    <p class="muted">Your API key and your user name have been removed. Copy it and paste
        it into an email to the Hibiki team.</p>
     <textarea id="report" readonly></textarea>
     <button id="copy">Copy</button>
@@ -174,7 +174,6 @@ function detailsButton() {
   return `<button class="quiet" data-toggle-log="1">${showLog ? "Hide details" : "Show details"}</button>`;
 }
 
-// Answers can be written by OpenAI, Anthropic or Gemini (hibiki/keys.py PROVIDERS).
 function keyForm(label) {
   const key = snap.key || {};
   const providers = (key.providers || [{id: "openai", name: "OpenAI", masked: ""}]).map(p => `<option value="${esc(p.id)}" ${p.id === keyProvider ? "selected" : ""}>
@@ -236,17 +235,12 @@ function failedView() {
 }
 
 function keyView() {
-  return `<h2>Your OpenAI key</h2>
-    <p>Hibiki's answers are written by OpenAI, so it needs a key from your
-       OpenAI account. OpenAI bills that account for each question
-       (<a href="${esc(snap.links.pricing)}" target="_blank" rel="noopener">see OpenAI's prices</a>).
-       Anthropic or Gemini can write the answers instead: choose one below.</p>
-    <ol class="muted">
-      <li>Sign in on <a href="${esc(snap.links.keys)}" target="_blank" rel="noopener">OpenAI's API keys page</a>
-          (make an account if you don't have one).</li>
-      <li>Add some credit under <a href="${esc(snap.links.billing)}" target="_blank" rel="noopener">Billing</a>.</li>
-      <li>Press <b>Create new secret key</b>, then copy the key.</li>
-    </ol>
+  const links = snap.key.providers.map(p =>
+    `<a href="${esc(p.keys_url)}" target="_blank" rel="noopener">${esc(p.name)}</a>`);
+  return `<h2>Your API key</h2>
+    <p>Choose the provider you want to use for chat answers, then paste a key from your account.
+       Your provider may charge for each answer.</p>
+    <p class="muted">Get a key from ${links.slice(0, -1).join(", ")}, or ${links.at(-1)}.</p>
     ${keyForm("Check key")}`;
 }
 

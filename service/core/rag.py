@@ -1,4 +1,4 @@
-"""RAG answer generation with OpenAI, Anthropic, and Gemini support."""
+"""RAG answer generation with OpenAI, Anthropic, Gemini, and OpenRouter."""
 
 import json
 import logging
@@ -35,11 +35,13 @@ PROVIDERS = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "gemini": "GEMINI_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
 }
 
-GEMINI_BASE_URL = (
-    "https://generativelanguage.googleapis.com/v1beta/openai/"
-)
+OPENAI_COMPATIBLE_BASE_URLS = {
+    "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "openrouter": "https://openrouter.ai/api/v1",
+}
 _openai_client = None
 
 
@@ -133,6 +135,7 @@ def resolve_llm() -> dict:
         "openai": str(getattr(globals, "LLM_MODEL", "") or "").strip(),
         "anthropic": "claude-sonnet-5-5",
         "gemini": "gemini-3.6-flash",
+        "openrouter": "openai/gpt-4o-mini",
     }
 
     # Explicit provider-specific configuration takes precedence.
@@ -213,22 +216,22 @@ def generate_answer(settings: dict, prompt: str) -> str:
     if provider == "anthropic":
         answer = _anthropic_answer(settings, prompt)
 
-    elif provider == "gemini":
+    elif provider in OPENAI_COMPATIBLE_BASE_URLS:
         with openai.OpenAI(
             api_key=settings["api_key"],
-            base_url=GEMINI_BASE_URL,
+            base_url=OPENAI_COMPATIBLE_BASE_URLS[provider],
             timeout=120,
         ) as client:
             response = client.chat.completions.create(
                 model=settings["model"],
-                # Gemini needs a user turn; the filled prompt holds the question.
+                # The filled prompt already holds the question.
                 messages=[
                     {"role": "user", "content": prompt},
                 ],
                 temperature=settings["temperature"],
                 max_tokens=settings["max_tokens"],
             )
-        answer = response.choices[0].message.content
+        answer = response.choices[0].message.content if response.choices else None
 
     else:
         # The same call the paper's runs made, reasoning models included.
