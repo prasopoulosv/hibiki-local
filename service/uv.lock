@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1150,6 +1150,8 @@ dependencies = [
     { name = "en-core-web-sm" },
     { name = "fastapi" },
     { name = "importlib-resources" },
+    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "openai" },
@@ -1159,6 +1161,8 @@ dependencies = [
     { name = "pyyaml" },
     { name = "qdrant-client" },
     { name = "requests" },
+    { name = "scikit-learn", version = "1.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scikit-learn", version = "1.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "scipy", version = "1.17.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "sentence-transformers" },
@@ -1173,6 +1177,7 @@ requires-dist = [
     { name = "en-core-web-sm", url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" },
     { name = "fastapi" },
     { name = "importlib-resources", specifier = ">=7.1.0" },
+    { name = "matplotlib" },
     { name = "numpy" },
     { name = "openai", specifier = ">=1.0.0" },
     { name = "pybiber", specifier = "==0.3.1" },
@@ -1181,6 +1186,7 @@ requires-dist = [
     { name = "pyyaml" },
     { name = "qdrant-client", specifier = "==1.13.3" },
     { name = "requests" },
+    { name = "scikit-learn" },
     { name = "scipy" },
     { name = "sentence-transformers" },
     { name = "tiktoken" },

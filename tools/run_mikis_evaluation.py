@@ -1,4 +1,4 @@
-"""Run Mikis's text, audio, video, and cache evaluations from one command."""
+"""Run Mikis's embedding, text, audio, video, and cache evaluations from one command."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ SERVICE = ROOT / config.SERVICE
 GENERATION = ROOT / config.GENERATION
 DATA = SERVICE / "data" / PERSONA
 QUESTIONS = DATA / "evaluation/pilot/questions.json"
-STAGES = ("text", "text-cache", "audio", "video")
+STAGES = ("chunk-embeddings", "text", "text-cache", "audio", "video")
 LOCAL_HTTP = build_opener(ProxyHandler({}))
 
 
@@ -355,38 +355,47 @@ def main() -> int:
     args.questions = args.questions.resolve()
     args.service_python = args.service_python.expanduser().absolute()
     stages = [stage for stage in STAGES if args.only is None or stage in args.only]
-    items, split = load_questions(args.questions)
-    answerable = [item for item in items if item.get("retrieval_coverage") == "full"
-                  and normalized_words(item.get("expected") or "")]
+    summary = {"persona": PERSONA, "stages": {}}
+    answerable = []
+    if stages != ["chunk-embeddings"]:
+        items, split = load_questions(args.questions)
+        answerable = [item for item in items if item.get("retrieval_coverage") == "full"
+                      and normalized_words(item.get("expected") or "")]
+        summary.update(questions=str(args.questions), question_count=len(items),
+                       questions_sha256=hashlib.sha256(args.questions.read_bytes()).hexdigest(), split=split)
     if args.dry_run:
-        print(f"Mikis evaluation on {args.questions} ({len(items)} questions, {split})")
+        if "questions" in summary:
+            print(f"Mikis evaluation on {args.questions} ({len(items)} questions, {split})")
+        else:
+            print("Mikis evaluation on the local document index")
         print("Stages: " + ", ".join(stages))
         if "audio" in stages or "video" in stages:
             print(f"Media samples per stage: {min(args.media_samples, len(answerable))}")
         return 0
 
-    meta = read_json(DATA / "persona_meta.json")
-    os.environ.update(HIBIKI_PERSONA=PERSONA, HIBIKI_LANGUAGE=meta["language"],
-                      HIBIKI_EMBEDDING_MODEL=meta["embedding_model"])
+    if "questions" in summary:
+        meta = read_json(DATA / "persona_meta.json")
+        os.environ.update(HIBIKI_PERSONA=PERSONA, HIBIKI_LANGUAGE=meta["language"],
+                          HIBIKI_EMBEDDING_MODEL=meta["embedding_model"])
     os.environ["PATH"] = os.pathsep.join([*map(str, system.local_tool_dirs()), os.environ.get("PATH", "")])
     run = args.output_dir.resolve() / f"mikis-{time.strftime('%Y%m%d-%H%M%S')}-{uuid4().hex[:8]}"
     run.mkdir(parents=True)
-    summary = {"persona": PERSONA, "questions": str(args.questions), "question_count": len(items),
-               "questions_sha256": hashlib.sha256(args.questions.read_bytes()).hexdigest(),
-               "split": split, "stages": {}}
     print(f"Reports will be saved in {run}", flush=True)
     for stage in stages:
         folder = run / stage
         folder.mkdir()
         print(f"Running {stage} evaluation", flush=True)
         try:
-            if stage in {"text", "text-cache"} and not args.service_python.is_file():
+            if stage in {"chunk-embeddings", "text", "text-cache"} and not args.service_python.is_file():
                 raise RuntimeError("Set up the Hibiki Service environment or pass --service-python.")
             if stage in {"audio", "video"} and not all(system.which(tool) for tool in ("ffmpeg", "ffprobe")):
                 raise RuntimeError("Install ffmpeg and ffprobe and add them to PATH.")
-            if stage != "text" and not answerable:
+            if stage in {"text-cache", "audio", "video"} and not answerable:
                 raise ValueError("Provide at least one full-coverage question with a reference answer.")
-            if stage == "text":
+            if stage == "chunk-embeddings":
+                service_command(args, "eval.inspect_embeddings", "--persona", PERSONA, "--out-dir", folder)
+                report = report_file(folder, "chunk_embeddings_evaluation.json")
+            elif stage == "text":
                 report = evaluate_text(args, folder)
             elif stage == "text-cache":
                 report = benchmark_text_cache(args, folder, answerable)

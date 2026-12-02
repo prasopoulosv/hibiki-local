@@ -142,6 +142,24 @@ the same 60% gold-quote content-word match as the retrieval ablation. Scores
 average across quotes within each question and then across questions. The
 report lists questions without gold quotes separately. Add `@REVISION` to pin a
 Hugging Face model version.
+## Chunk embedding inspection
+
+From `service/`, inspect the vectors already stored in a persona's document
+index. This runs locally without an API key or a question set. Close Hibiki
+if it is using the index.
+
+```bash
+uv run python -m eval.inspect_embeddings --persona mikis_theodorakis \
+  --out-dir ../.hibiki/evaluations/mikis-chunk-embeddings
+```
+
+The command exports the combined chunk text, source, and embedding table,
+plus chunk-only and embedding-only tables, as CSV and JSON. It also writes
+source-colored PCA and t-SNE plots and a JSON report with chunk counts,
+embedding dimensions, and PCA explained variance. PDF pages that use the
+Mikis citation format share a plot color by filename. The tables keep the
+full citation for every chunk. Use the plots to inspect the index visually
+and retrieval ablation to measure whether search finds the expected evidence.
 
 ## Backend Latency Benchmark
 
@@ -224,6 +242,9 @@ selected, OmniVoice and talking video enabled, and all three driving samples in
 place. The runner uses your running stack and accepts `--service-port` and
 `--upload-port` if Hibiki moved either port. Both media stages use FFmpeg.
 
+- **Chunk embeddings** exports the indexed chunks, citations, and vectors and
+  plots the vectors by source. Run `python tools/run_mikis_evaluation.py --only
+  chunk-embeddings` for this stage alone, without provider or judge credentials.
 - **Text** runs retrieval ablation, generates both prompt variants for every
   question, grades them with the absolute and claim-level judges, and writes a
   scorecard.
@@ -245,6 +266,7 @@ and generated WAVs go under `.hibiki/evaluations/`. Each run writes a
 
 ```bash
 python tools/run_mikis_evaluation.py --dry-run
+python tools/run_mikis_evaluation.py --only chunk-embeddings
 python tools/run_mikis_evaluation.py --only text text-cache
 ```
 

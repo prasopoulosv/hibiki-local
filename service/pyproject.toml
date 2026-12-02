@@ -16,6 +16,8 @@ dependencies = [
     "openai>=1.0.0",
     "numpy",
     "scipy",
+    "matplotlib",
+    "scikit-learn",
     "requests",
     "python-multipart",
     "cryptography",
