@@ -276,11 +276,11 @@ def run_ablation(questions_path: str, persona: str | None = None, out_dir: Path 
     ts = datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = os.path.join(out_dir, f"retrieval_ablation_{persona}_{ts}.json")
-    with open(out_path, "w") as f:
+    with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result_obj, f, indent=2)
 
     md_path = out_path.replace(".json", ".md")
-    with open(md_path, "w") as f:
+    with open(md_path, "w", encoding="utf-8") as f:
         f.write("# Retrieval Ablation\n\n")
         f.write(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n\n")
         f.write(f"Persona DB: {persona} | Questions: {n} | Budget: {EVIDENCE_TOKEN_BUDGET} tokens\n\n")
@@ -297,7 +297,7 @@ def run_ablation(questions_path: str, persona: str | None = None, out_dir: Path 
             mrr_str = f"{mrr:.3f}" if mrr is not None else "n/a"
             f.write(f"| {label} | {limit} | {score_str} | {recall_str} | {mrr_str} | {chunks:.1f} | {med:.0f} | {acc['zero_evidence']} |\n")
 
-    question_bytes = open(questions_path, "rb").read()
+    question_bytes = Path(questions_path).read_bytes()
     candidate_path = os.path.join(out_dir, f"retrieval_candidates_{persona}_{ts}.json")
     candidate_artifact = {
         "metadata": {
@@ -321,7 +321,7 @@ def run_ablation(questions_path: str, persona: str | None = None, out_dir: Path 
         },
         "questions": frozen_questions,
     }
-    with open(candidate_path, "w") as f:
+    with open(candidate_path, "w", encoding="utf-8") as f:
         json.dump(candidate_artifact, f, indent=2, ensure_ascii=False)
         f.write("\n")
 

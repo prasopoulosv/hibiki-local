@@ -6,21 +6,63 @@ Run with::
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 import sys
 import os
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_ROOT)
 
+from eval import retrieval_ablation
 from eval.retrieval_ablation import (
     _budget_select,
     gold_evidence_recall,
     mean_reciprocal_rank,
     quote_retrieval_metrics,
 )
+
+
+class AblationOutputTests(unittest.TestCase):
+    def test_greek_candidates_are_saved_with_a_cp1252_default(self):
+        question = "Ποιος μιλάει;"
+        candidate = {"text": "Μιλάει ο Μίκης.", "tokens": 8, "score": 0.9, "rank": 1}
+        client = MagicMock()
+        client.count.return_value.count = 1
+        dependencies = {
+            "globals": SimpleNamespace(PERSONA_NAME="mikis_theodorakis", EMBEDDING_MODEL="test"),
+            "utils.embedding_utils": SimpleNamespace(get_embedding=lambda _: [0.1]),
+            "db_schemas.docs_db_logic": SimpleNamespace(
+                get_client_for_persona=lambda _: client,
+                query_all_above=lambda *args, **kwargs: [candidate],
+            ),
+        }
+
+        def windows_open(path, mode, **kwargs):
+            if "b" not in mode:
+                kwargs.setdefault("encoding", "cp1252")
+            return open(path, mode, **kwargs)
+
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            questions = folder / "questions.json"
+            questions.write_text(json.dumps({"direct": [{"question": question}]}), encoding="utf-8")
+            with patch.dict(sys.modules, dependencies), patch.multiple(
+                retrieval_ablation, PROJECT_ROOT=folder, open=windows_open, create=True
+            ), patch("builtins.print"):
+                retrieval_ablation.run_ablation(str(questions), out_dir=folder)
+
+            path, = folder.glob("retrieval_candidates_*.json")
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(question, text)
+            entry, = json.loads(text)["questions"]
+            self.assertEqual(entry["ranked_candidates"], [candidate])
+            self.assertEqual(len(list(folder.glob("retrieval_ablation_*"))), 2)
 
 
 class BudgetSelectTests(unittest.TestCase):
