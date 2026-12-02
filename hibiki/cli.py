@@ -106,7 +106,9 @@ def run_services(gpu: bool) -> list[config.Service]:
     return [s for s in config.SERVICES if gpu or not s.gpu]
 
 
-def cmd_run(args: argparse.Namespace) -> int:
+def cmd_run(
+    args: argparse.Namespace, *, argv: list[str] | None = None, setup_if_needed: bool = False
+) -> int:
     public = getattr(args, "hosted", False)
     if getattr(args, "access", False) and not public:
         ui.error("--access goes with --hosted.")
@@ -126,12 +128,18 @@ def cmd_run(args: argparse.Namespace) -> int:
     held = {s.port for s in config.SERVICES if s.name in {name for name, _ in procs.leftovers(config.SERVICES)}}
     config.use_ports(config.choose_ports(keep=held))
 
-    if not args.skip_checks:
-        report = checks.run(gpu=gpu)
+    report = None if args.skip_checks else checks.run(gpu=gpu)
+    if report is not None and not report.ok:
+        if setup_if_needed and not public and any(check.group != "ports" for check, _, _ in report.failures):
+            ui.info("Opening guided setup to get Hibiki ready.")
+            return cmd_app(args)
         checks.print_report(report, verbose=args.verbose)
-        if not report.ok:
-            ui.error("Not starting. Fix the items above, then run 'python hibiki.py run' again.")
-            return 1
+        ui.error("Not starting. Fix the items above, then run 'python hibiki.py run' again.")
+        return 1
+    if argv is not None and (code := tui.bootstrap(argv, plain=args.plain)) is not None:
+        return code
+    if report is not None:
+        checks.print_report(report, verbose=args.verbose)
     if not gpu and not public:
         ui.warn(
             "Generation is off, so questions without a cached answer won't produce a video."
@@ -197,6 +205,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="hibiki",
         description="Set up and run the whole Hibiki-AI system.",
+        epilog="Run without a command to start Hibiki and open guided setup if needed.",
     )
 
     # The same flags are accepted before or after the subcommand, because
@@ -324,16 +333,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     argv = list(sys.argv[1:] if argv is None else argv)
 
-    # A bare invocation opens the terminal runner. Put its name first so
-    # runner-specific flags such as --skip-checks also work without a verb.
-    if not any(not arg.startswith("-") for arg in argv) and not any(
-        arg in ("-h", "--help") for arg in argv
-    ):
-        argv.insert(0, "run")
+    # Keep the original arguments for the Textual bootstrap so its child can
+    # still distinguish the default launch from an explicit run command.
+    default_run = all(arg.startswith("-") and arg not in ("-h", "--help") for arg in argv)
+    parse_argv = argv
+    if default_run:
+        parse_argv = ["run", *argv]
         if "--dashboard" not in argv and "--hosted" not in argv:
-            argv.append("--dashboard")
+            parse_argv.append("--dashboard")
 
-    args = parser.parse_args(argv)
+    args = parser.parse_args(parse_argv)
     if not getattr(args, "func", None):
         parser.print_help()
         return 0
@@ -344,9 +353,7 @@ def main(argv: list[str] | None = None) -> int:
     ui.set_plain(args.plain)
     try:
         if args.command == "run":
-            code = tui.bootstrap(argv, plain=args.plain)
-            if code is not None:
-                return code
+            return args.func(args, argv=argv, setup_if_needed=default_run)
         return args.func(args)
     except ui.Abort as exc:
         ui.error(str(exc))

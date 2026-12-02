@@ -5,25 +5,23 @@ import unittest
 from contextlib import ExitStack
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
-from hibiki import cli, config, logs, procs, tui
+from hibiki import app, checks, cli, config, logs, procs, tui
 
 
 class DefaultCommandTests(unittest.TestCase):
-    def test_bare_command_bootstraps_terminal_runner(self):
-        with patch.object(cli.tui, "bootstrap", return_value=None) as bootstrap, \
-             patch.object(cli, "cmd_run", return_value=0) as run:
+    def test_bare_command_requests_both_dashboards(self):
+        with patch.object(cli, "cmd_run", return_value=0) as run:
             self.assertEqual(cli.main([]), 0)
-        bootstrap.assert_called_once_with(["run", "--dashboard"], plain=False)
         self.assertEqual(run.call_args.args[0].command, "run")
         self.assertTrue(run.call_args.args[0].dashboard)
+        self.assertTrue(run.call_args.kwargs["setup_if_needed"])
 
     def test_runner_flags_work_without_subcommand(self):
-        with patch.object(cli.tui, "bootstrap", return_value=None) as bootstrap, \
-             patch.object(cli, "cmd_run", return_value=0) as run, \
+        with patch.object(cli, "cmd_run", return_value=0) as run, \
              patch.object(cli.ui, "set_plain"):
             self.assertEqual(cli.main(["--plain", "--skip-checks"]), 0)
-        bootstrap.assert_called_once_with(["run", "--plain", "--skip-checks", "--dashboard"], plain=True)
         self.assertTrue(run.call_args.args[0].skip_checks)
+        self.assertTrue(run.call_args.args[0].plain)
 
     def test_explicit_go_keeps_browser_setup(self):
         with patch.object(cli.tui, "bootstrap") as bootstrap, \
@@ -33,10 +31,55 @@ class DefaultCommandTests(unittest.TestCase):
         go.assert_called_once()
 
     def test_explicit_run_keeps_terminal_only(self):
-        with patch.object(cli.tui, "bootstrap", return_value=None), \
-             patch.object(cli, "cmd_run", return_value=0) as run:
+        with patch.object(cli, "cmd_run", return_value=0) as run:
             self.assertEqual(cli.main(["run"]), 0)
         self.assertFalse(run.call_args.args[0].dashboard)
+        self.assertFalse(run.call_args.kwargs["setup_if_needed"])
+
+    def test_run_preflight_routes_to_setup_only_when_needed(self):
+        cases = (
+            ([], "install", 7),
+            (["--no-gpu"], "key", 7),
+            ([], "computer", 7),
+            ([], None, 8),
+            (["--plain", "--skip-checks"], "install", 8),
+            ([], "ports", 1),
+            (["run"], "install", 1),
+            (["--hosted"], "install", 1),
+        )
+        for argv, group, result in cases:
+            with self.subTest(argv=argv, group=group), ExitStack() as stack:
+                report = checks.Report()
+                if group is not None:
+                    check = checks.Check("missing requirement", lambda: None, group=group)
+                    report.results.append((check, checks.Status.FAIL, "missing"))
+                stack.enter_context(patch.dict(cli.os.environ))
+                stack.enter_context(patch.object(config, "client_prebuilt", return_value=True))
+                stack.enter_context(patch.object(config, "choose_ports", return_value={}))
+                stack.enter_context(patch.object(config, "use_ports"))
+                stack.enter_context(patch.object(procs, "leftovers", return_value=[]))
+                stack.enter_context(patch.object(cli, "_gpu_from_args", return_value=False))
+                run_checks = stack.enter_context(patch.object(checks, "run", return_value=report))
+                stack.enter_context(patch.object(checks, "print_report"))
+                stack.enter_context(patch.object(cli.ui, "info"))
+                stack.enter_context(patch.object(cli.ui, "error"))
+                stack.enter_context(patch.object(cli.ui, "set_plain"))
+                opened = stack.enter_context(patch.object(app, "main", return_value=7))
+                bootstrap = stack.enter_context(patch.object(tui, "bootstrap", return_value=8))
+
+                self.assertEqual(cli.main(argv), result)
+                if result == 7:
+                    opened.assert_called_once_with(no_gpu="--no-gpu" in argv)
+                else:
+                    opened.assert_not_called()
+                if result == 8:
+                    bootstrap.assert_called_once_with(argv, plain="--plain" in argv)
+                else:
+                    bootstrap.assert_not_called()
+                if "--skip-checks" in argv:
+                    run_checks.assert_not_called()
+                else:
+                    run_checks.assert_called_once_with(gpu=False)
 
 
 class BootstrapTests(unittest.TestCase):
