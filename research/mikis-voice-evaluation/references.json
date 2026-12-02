@@ -1,0 +1,8 @@
+[
+  {"id":"conditioning", "path":"../audio-cpu/reference-6s.wav", "role":"used to condition synthesis", "session":"repo-sample", "source":"service/data/mikis_theodorakis/assets/sample_audio.wav", "selection":"0.00–6.00 s"},
+  {"id":"repo-tail", "path":"real/reference-tail.wav", "role":"disjoint speech from the conditioning recording", "session":"repo-sample", "source":"service/data/mikis_theodorakis/assets/sample_audio.wav", "selection":"6.00–13.72 s"},
+  {"id":"repo-talking", "path":"real/reference_talking_video.wav", "role":"distinct repository speech excerpt", "session":"repo-talking", "source":"service/data/mikis_theodorakis/assets/reference_talking_video.mp4", "selection":"0.00–4.78 s"},
+  {"id":"ert-monogram-1", "path":"real/ert-monogram-1.wav", "role":"held-out ERT interview speech", "session":"ert-monogram", "source":"https://archive.ert.gr/id_91901/", "selection":"approximately 05:23–05:31; source frame introduces Μίκης Θεοδωράκης"},
+  {"id":"ert-monogram-2", "path":"real/ert-monogram-2.wav", "role":"held-out ERT interview speech", "session":"ert-monogram", "source":"https://archive.ert.gr/id_91901/", "selection":"approximately 10:32–10:40; separate excerpt of the same on-camera interview"},
+  {"id":"ert-other", "path":"real/ert-other-voice.wav", "role":"other-speaker control", "session":"ert-eleftheriou", "source":"https://archive.ert.gr/id_ps048418/", "selection":"approximately 04:15.5–04:23; Manos Eleftheriou interview"}
+]

@@ -1,0 +1,427 @@
+{
+  "model": "microsoft/wavlm-base-plus-sv",
+  "revision": "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
+  "model_sha256": "e906bce2fa42fb497a1d1a9ecf81548adb7e03b12a5644e32d2f42f0d6500fad",
+  "samples": [
+    {
+      "id": "conditioning",
+      "path": "../audio-cpu/reference-6s.wav",
+      "role": "used to condition synthesis",
+      "session": "repo-sample",
+      "source": "service/data/mikis_theodorakis/assets/sample_audio.wav",
+      "selection": "0.00–6.00 s"
+    },
+    {
+      "id": "repo-tail",
+      "path": "real/reference-tail.wav",
+      "role": "disjoint speech from the conditioning recording",
+      "session": "repo-sample",
+      "source": "service/data/mikis_theodorakis/assets/sample_audio.wav",
+      "selection": "6.00–13.72 s"
+    },
+    {
+      "id": "repo-talking",
+      "path": "real/reference_talking_video.wav",
+      "role": "distinct repository speech excerpt",
+      "session": "repo-talking",
+      "source": "service/data/mikis_theodorakis/assets/reference_talking_video.mp4",
+      "selection": "0.00–4.78 s"
+    },
+    {
+      "id": "ert-monogram-1",
+      "path": "real/ert-monogram-1.wav",
+      "role": "held-out ERT interview speech",
+      "session": "ert-monogram",
+      "source": "https://archive.ert.gr/id_91901/",
+      "selection": "approximately 05:23–05:31; source frame introduces Μίκης Θεοδωράκης"
+    },
+    {
+      "id": "ert-monogram-2",
+      "path": "real/ert-monogram-2.wav",
+      "role": "held-out ERT interview speech",
+      "session": "ert-monogram",
+      "source": "https://archive.ert.gr/id_91901/",
+      "selection": "approximately 10:32–10:40; separate excerpt of the same on-camera interview"
+    },
+    {
+      "id": "ert-other",
+      "path": "real/ert-other-voice.wav",
+      "role": "other-speaker control",
+      "session": "ert-eleftheriou",
+      "source": "https://archive.ert.gr/id_ps048418/",
+      "selection": "approximately 04:15.5–04:23; Manos Eleftheriou interview"
+    }
+  ],
+  "recording_pairs": [
+    {
+      "left": "conditioning",
+      "right": "repo-tail",
+      "cosine": 0.9100562334060669
+    },
+    {
+      "left": "conditioning",
+      "right": "repo-talking",
+      "cosine": 0.8967550992965698
+    },
+    {
+      "left": "conditioning",
+      "right": "ert-monogram-1",
+      "cosine": 0.9353762865066528
+    },
+    {
+      "left": "conditioning",
+      "right": "ert-monogram-2",
+      "cosine": 0.9134697318077087
+    },
+    {
+      "left": "conditioning",
+      "right": "ert-other",
+      "cosine": 0.7449653744697571
+    },
+    {
+      "left": "repo-tail",
+      "right": "repo-talking",
+      "cosine": 0.9712761044502258
+    },
+    {
+      "left": "repo-tail",
+      "right": "ert-monogram-1",
+      "cosine": 0.9409996271133423
+    },
+    {
+      "left": "repo-tail",
+      "right": "ert-monogram-2",
+      "cosine": 0.9371140003204346
+    },
+    {
+      "left": "repo-tail",
+      "right": "ert-other",
+      "cosine": 0.8316187858581543
+    },
+    {
+      "left": "repo-talking",
+      "right": "ert-monogram-1",
+      "cosine": 0.9497682452201843
+    },
+    {
+      "left": "repo-talking",
+      "right": "ert-monogram-2",
+      "cosine": 0.9615987539291382
+    },
+    {
+      "left": "repo-talking",
+      "right": "ert-other",
+      "cosine": 0.8216521739959717
+    },
+    {
+      "left": "ert-monogram-1",
+      "right": "ert-monogram-2",
+      "cosine": 0.9513272047042847
+    },
+    {
+      "left": "ert-monogram-1",
+      "right": "ert-other",
+      "cosine": 0.7924752235412598
+    },
+    {
+      "left": "ert-monogram-2",
+      "right": "ert-other",
+      "cosine": 0.7830163240432739
+    }
+  ],
+  "generated": {
+    "baseline8": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.9720010757446289,
+          "repo-tail": 0.9476742744445801,
+          "repo-talking": 0.9256120920181274,
+          "ert-monogram-1": 0.9470201730728149,
+          "ert-monogram-2": 0.9235641956329346,
+          "ert-other": 0.7731344699859619
+        }
+      },
+      {
+        "id": "cal-diary-kypseli",
+        "cosines": {
+          "conditioning": 0.9473345279693604,
+          "repo-tail": 0.9207272529602051,
+          "repo-talking": 0.9188454151153564,
+          "ert-monogram-1": 0.9525390267372131,
+          "ert-monogram-2": 0.9336984753608704,
+          "ert-other": 0.7692439556121826
+        }
+      },
+      {
+        "id": "test-posthumous-concert",
+        "cosines": {
+          "conditioning": 0.957465648651123,
+          "repo-tail": 0.9208092093467712,
+          "repo-talking": 0.911457896232605,
+          "ert-monogram-1": 0.9467556476593018,
+          "ert-monogram-2": 0.927993655204773,
+          "ert-other": 0.7787150144577026
+        }
+      },
+      {
+        "id": "test-lyrics-partial",
+        "cosines": {
+          "conditioning": 0.905503511428833,
+          "repo-tail": 0.9490435123443604,
+          "repo-talking": 0.9285656213760376,
+          "ert-monogram-1": 0.9221376180648804,
+          "ert-monogram-2": 0.9154741764068604,
+          "ert-other": 0.8070902228355408
+        }
+      },
+      {
+        "id": "test-tapestry",
+        "cosines": {
+          "conditioning": 0.9574800729751587,
+          "repo-tail": 0.919776439666748,
+          "repo-talking": 0.9061055183410645,
+          "ert-monogram-1": 0.921735942363739,
+          "ert-monogram-2": 0.9183849692344666,
+          "ert-other": 0.758930504322052
+        }
+      },
+      {
+        "id": "test-ap-essay",
+        "cosines": {
+          "conditioning": 0.9680609107017517,
+          "repo-tail": 0.9079934358596802,
+          "repo-talking": 0.924804151058197,
+          "ert-monogram-1": 0.9472307562828064,
+          "ert-monogram-2": 0.9357532858848572,
+          "ert-other": 0.7785077095031738
+        }
+      }
+    ],
+    "prepared16": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.9557914137840271,
+          "repo-tail": 0.9522329568862915,
+          "repo-talking": 0.9519097805023193,
+          "ert-monogram-1": 0.9413403868675232,
+          "ert-monogram-2": 0.9434731006622314,
+          "ert-other": 0.7820357084274292
+        }
+      }
+    ],
+    "int8-prepared16": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.7754244208335876,
+          "repo-tail": 0.882861316204071,
+          "repo-talking": 0.9036132097244263,
+          "ert-monogram-1": 0.8350194096565247,
+          "ert-monogram-2": 0.8563748002052307,
+          "ert-other": 0.7941850423812866
+        }
+      },
+      {
+        "id": "cal-diary-kypseli",
+        "cosines": {
+          "conditioning": 0.9022897481918335,
+          "repo-tail": 0.8611445426940918,
+          "repo-talking": 0.8634711503982544,
+          "ert-monogram-1": 0.8961739540100098,
+          "ert-monogram-2": 0.8546788692474365,
+          "ert-other": 0.7721544504165649
+        }
+      },
+      {
+        "id": "test-posthumous-concert",
+        "cosines": {
+          "conditioning": 0.8487213850021362,
+          "repo-tail": 0.8739298582077026,
+          "repo-talking": 0.8591318130493164,
+          "ert-monogram-1": 0.8912531137466431,
+          "ert-monogram-2": 0.8623995780944824,
+          "ert-other": 0.7825620174407959
+        }
+      }
+    ],
+    "fp32-prepared16": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.9565563201904297,
+          "repo-tail": 0.9126883149147034,
+          "repo-talking": 0.8897361159324646,
+          "ert-monogram-1": 0.91152024269104,
+          "ert-monogram-2": 0.9093982577323914,
+          "ert-other": 0.7336646318435669
+        }
+      },
+      {
+        "id": "test-lyrics-partial",
+        "cosines": {
+          "conditioning": 0.9439276456832886,
+          "repo-tail": 0.9691010117530823,
+          "repo-talking": 0.951093316078186,
+          "ert-monogram-1": 0.9402186870574951,
+          "ert-monogram-2": 0.95395427942276,
+          "ert-other": 0.8207528591156006
+        }
+      },
+      {
+        "id": "test-ap-essay",
+        "cosines": {
+          "conditioning": 0.955878496170044,
+          "repo-tail": 0.9447009563446045,
+          "repo-talking": 0.9314272403717041,
+          "ert-monogram-1": 0.9494598507881165,
+          "ert-monogram-2": 0.9333548545837402,
+          "ert-other": 0.7793006300926208
+        }
+      }
+    ],
+    "ert-reference12": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.8903324007987976,
+          "repo-tail": 0.890667200088501,
+          "repo-talking": 0.8897330164909363,
+          "ert-monogram-1": 0.9131216406822205,
+          "ert-monogram-2": 0.9308910965919495,
+          "ert-other": 0.720393717288971
+        }
+      },
+      {
+        "id": "cal-diary-kypseli",
+        "cosines": {
+          "conditioning": 0.9007101655006409,
+          "repo-tail": 0.9257201552391052,
+          "repo-talking": 0.9309741854667664,
+          "ert-monogram-1": 0.95613694190979,
+          "ert-monogram-2": 0.9431772232055664,
+          "ert-other": 0.7588249444961548
+        }
+      }
+    ],
+    "selected-takes": [
+      {
+        "id": "test-interview-host",
+        "cosines": {
+          "conditioning": 0.9565563201904297,
+          "repo-tail": 0.9126883149147034,
+          "repo-talking": 0.8897361159324646,
+          "ert-monogram-1": 0.91152024269104,
+          "ert-monogram-2": 0.9093982577323914,
+          "ert-other": 0.7336646318435669
+        }
+      },
+      {
+        "id": "cal-diary-kypseli",
+        "cosines": {
+          "conditioning": 0.9473345279693604,
+          "repo-tail": 0.9207272529602051,
+          "repo-talking": 0.9188454151153564,
+          "ert-monogram-1": 0.9525390267372131,
+          "ert-monogram-2": 0.9336984753608704,
+          "ert-other": 0.7692439556121826
+        }
+      },
+      {
+        "id": "test-posthumous-concert",
+        "cosines": {
+          "conditioning": 0.957465648651123,
+          "repo-tail": 0.9208092093467712,
+          "repo-talking": 0.911457896232605,
+          "ert-monogram-1": 0.9467556476593018,
+          "ert-monogram-2": 0.927993655204773,
+          "ert-other": 0.7787150144577026
+        }
+      },
+      {
+        "id": "test-lyrics-partial",
+        "cosines": {
+          "conditioning": 0.9439276456832886,
+          "repo-tail": 0.9691010117530823,
+          "repo-talking": 0.951093316078186,
+          "ert-monogram-1": 0.9402186870574951,
+          "ert-monogram-2": 0.95395427942276,
+          "ert-other": 0.8207528591156006
+        }
+      },
+      {
+        "id": "test-tapestry",
+        "cosines": {
+          "conditioning": 0.9574800729751587,
+          "repo-tail": 0.919776439666748,
+          "repo-talking": 0.9061055183410645,
+          "ert-monogram-1": 0.921735942363739,
+          "ert-monogram-2": 0.9183849692344666,
+          "ert-other": 0.758930504322052
+        }
+      },
+      {
+        "id": "test-ap-essay",
+        "cosines": {
+          "conditioning": 0.955878496170044,
+          "repo-tail": 0.9447009563446045,
+          "repo-talking": 0.9314272403717041,
+          "ert-monogram-1": 0.9494598507881165,
+          "ert-monogram-2": 0.9333548545837402,
+          "ert-other": 0.7793006300926208
+        }
+      }
+    ]
+  },
+  "median_by_real_anchor": {
+    "baseline8": {
+      "conditioning": 0.9574728608131409,
+      "repo-tail": 0.9207682311534882,
+      "repo-talking": 0.9218247830867767,
+      "ert-monogram-1": 0.9468879103660583,
+      "ert-monogram-2": 0.9257789254188538,
+      "ert-other": 0.7758210897445679
+    },
+    "prepared16": {
+      "conditioning": 0.9557914137840271,
+      "repo-tail": 0.9522329568862915,
+      "repo-talking": 0.9519097805023193,
+      "ert-monogram-1": 0.9413403868675232,
+      "ert-monogram-2": 0.9434731006622314,
+      "ert-other": 0.7820357084274292
+    },
+    "int8-prepared16": {
+      "conditioning": 0.8487213850021362,
+      "repo-tail": 0.8739298582077026,
+      "repo-talking": 0.8634711503982544,
+      "ert-monogram-1": 0.8912531137466431,
+      "ert-monogram-2": 0.8563748002052307,
+      "ert-other": 0.7825620174407959
+    },
+    "fp32-prepared16": {
+      "conditioning": 0.955878496170044,
+      "repo-tail": 0.9447009563446045,
+      "repo-talking": 0.9314272403717041,
+      "ert-monogram-1": 0.9402186870574951,
+      "ert-monogram-2": 0.9333548545837402,
+      "ert-other": 0.7793006300926208
+    },
+    "ert-reference12": {
+      "conditioning": 0.8955212831497192,
+      "repo-tail": 0.9081936776638031,
+      "repo-talking": 0.9103536009788513,
+      "ert-monogram-1": 0.9346292912960052,
+      "ert-monogram-2": 0.9370341598987579,
+      "ert-other": 0.7396093308925629
+    },
+    "selected-takes": {
+      "conditioning": 0.9562174081802368,
+      "repo-tail": 0.9207682311534882,
+      "repo-talking": 0.9151516556739807,
+      "ert-monogram-1": 0.9434871673583984,
+      "ert-monogram-2": 0.9306742548942566,
+      "ert-other": 0.7739794850349426
+    }
+  }
+}
