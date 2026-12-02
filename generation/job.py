@@ -70,7 +70,8 @@ def job(uuid, gpu_id):
             _save_job_data(json_path, job_data)
             print(f"[TIMING] {name}={timings[name]:.3f}s")
 
-    samples_folder = os.path.abspath(
+    reference_dir = os.environ.get("HIBIKI_REFERENCE_DIR") if persona == os.environ.get("HIBIKI_PERSONA") else None
+    samples_folder = reference_dir or os.path.abspath(
         os.path.join("data", "generation_db", "driving_samples", persona)
     )
     required_samples = (

@@ -7,10 +7,8 @@ __pycache__/
 .DS_Store
 
 data/logs/
-data/*/persona_prompt.txt
 data/*/persona_prompt.backup.txt
 data/*/persona_prompt.draft.txt
-data/*/persona_meta.json
 
 # Generated media (too large for git)
 data/*/service_db/entries/
@@ -35,7 +33,5 @@ eval/retrieval_ablation_*.json
 eval/retrieval_ablation_*.md
 eval/*.partial.jsonl
 
-# Fred ships ready to chat (the lab holds the copyright). Other personas stay local.
-!data/fred_hirasuna/persona_prompt.txt
-!data/fred_hirasuna/persona_meta.json
+# Fred's bundled placeholder video.
 !data/fred_hirasuna/placeholders/final_video.mp4

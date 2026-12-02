@@ -54,6 +54,11 @@ class CiWorkflowTests(unittest.TestCase):
 
 @unittest.skipUnless((REPO / ".git").exists() and shutil.which("git"), "needs a git checkout")
 class IgnoreRulesTests(unittest.TestCase):
+    def test_persona_definitions_prompts_and_source_media_can_be_committed(self):
+        for path in ("persona_meta.json", "persona_prompt.txt", "assets/sample_audio.wav"):
+            self.assertFalse(ignored(f"service/data/someone_else/{path}"))
+        self.assertTrue(ignored("service/data/someone_else/persona_prompt.draft.txt"))
+
     def test_only_freds_driving_samples_can_be_committed(self):
         self.assertFalse(ignored("generation/data/generation_db/driving_samples/fred_hirasuna/sample_audio.wav"))
         self.assertTrue(ignored("generation/data/generation_db/driving_samples/someone_else/sample_audio.wav"))

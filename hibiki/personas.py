@@ -316,6 +316,8 @@ def child_settings(persona: str) -> dict[str, str]:
         values["HIBIKI_EMBEDDING_MODEL"] = meta["embedding_model"]
     from . import voice
     values["HIBIKI_TTS_PROVIDER"] = voice.selected(persona)
+    reference = voice.reference_folder(persona)
+    values["HIBIKI_REFERENCE_DIR"] = str(reference) if reference is not None else ""
     return values
 
 

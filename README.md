@@ -104,8 +104,9 @@ initial credits. There are no configuration files to edit.
 
 Builds use your billed OpenAI key. Progress and completed steps are saved; use
 **Retry remaining setup** after an interruption. A completed build automatically
-selects the persona and opens chat. Imported personas and their build data stay local and
-are excluded from Git. Fred's bundled data remains unchanged.
+selects the persona and opens chat. You can track persona definitions, prompts,
+and source media under `service/data/<id>/` in Git. Prompt drafts and generated
+answers stay local.
 
 English and Greek text are supported. Greek uses a multilingual embedding model
 and Greek speech-input locale; English style statistics are unavailable for Greek.

@@ -117,13 +117,14 @@ class VoiceVideoTests(unittest.TestCase):
         folder = personas.data_dir("greek_persona")
         personas.write_json(folder / "persona_meta.json", {"name": "Greek", "language": "el", "video_ready": False})
         personas.write_json(folder / "build" / "manifest.json", {"ready": True, "steps": {}})
-        samples = self.root / config.GENERATION / "data/generation_db/driving_samples" / "greek_persona"
+        samples = folder / "assets"
         samples.mkdir(parents=True)
         for name in SAMPLES:
             (samples / name).write_bytes(b"x")
 
         voice.save("greek_persona", "omnivoice")
         self.assertIs(personas.read_json(folder / "persona_meta.json")["video_ready"], True)
+        self.assertEqual(personas.child_settings("greek_persona")["HIBIKI_REFERENCE_DIR"], str(samples))
 
         voice.save("greek_persona", "none")
         self.assertIs(personas.read_json(folder / "persona_meta.json")["video_ready"], False)

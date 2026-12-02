@@ -1,6 +1,8 @@
 """Voice capabilities and per-persona opt-in settings, without model imports."""
 from __future__ import annotations
 
+from pathlib import Path
+
 from . import config, personas, system
 
 MODELS = {
@@ -90,11 +92,16 @@ def installed(provider: str, generation=None) -> bool:
             and any((root / "checkpoints").glob("*.safetensors")))
 
 
+def reference_folder(persona: str) -> Path | None:
+    assets = personas.data_dir(persona) / "assets"
+    driving_samples = personas.root() / config.GENERATION / "data/generation_db/driving_samples" / persona
+    references = (personas.ASSETS["voice"], personas.ASSETS["reference"], personas.ASSETS["listening"])
+    return next((folder for folder in (assets, driving_samples)
+                 if all((folder / name).is_file() for name in references)), None)
+
+
 def media_ready(persona: str) -> bool:
-    """The voice reference, talking reference and listening clip video needs."""
-    folder = personas.root() / config.GENERATION / "data/generation_db/driving_samples" / persona
-    return all((folder / name).is_file() for name in
-               ("sample_audio.wav", "reference_talking_video.mp4", "listening_video.mp4"))
+    return reference_folder(persona) is not None
 
 
 def video_blocker(persona: str, provider: str, gpu: bool) -> str:

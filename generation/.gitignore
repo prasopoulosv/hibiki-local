@@ -19,7 +19,7 @@ models/OmniVoice/
 # Data
 data/generation_db/*
 !data/generation_db/driving_samples/
-# Only Fred's samples ship; other personas' samples stay local.
+# Other personas' source media can be tracked in service/data/<id>/assets/.
 data/generation_db/driving_samples/*
 !data/generation_db/driving_samples/fred_hirasuna/
 data/job_queue_db/

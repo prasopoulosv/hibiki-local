@@ -141,9 +141,10 @@ def cmd_run(
     if report is not None:
         checks.print_report(report, verbose=args.verbose)
     if not gpu and not public:
-        ui.warn(
-            "Generation is off, so questions without a cached answer won't produce a video."
-        )
+        message = "Generation is off, so new answers will be text only."
+        if gpu_available and args.dashboard:
+            message += " Open Settings in the browser monitor to turn on Talking video."
+        ui.warn(message)
 
     services = run_services(gpu)
     interactive = tui.available(getattr(args, "plain", False))

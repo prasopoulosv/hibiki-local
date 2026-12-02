@@ -31,7 +31,9 @@ tests from that folder:
   `git restore`. That drops the local answers, so check with the person first.
 - **Fred's interviews, voice and face stay unchanged.** They are CC BY-NC-ND 4.0
   (`LICENSE-FRED.md` lists the files). Fred is the only bundled persona.
-  Imported personas live in `service/data/<id>/` and are gitignored.
+  Imported personas live in `service/data/<id>/`. Their definitions, prompts,
+  and source media can be tracked in Git. Generated answers and prompt drafts
+  are gitignored.
 - **The leak scan guards every push.** It rejects API keys, home-directory paths
   and the names of a withdrawn persona, and it checks history too. Turn the hook
   on with `git config core.hooksPath tools/hooks`. Write repo-relative paths. A

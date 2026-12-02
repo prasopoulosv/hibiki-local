@@ -264,9 +264,8 @@ MAC_FIXES: dict[str, str] = {
     "ffmpeg": "brew install ffmpeg",
 }
 
-# Files a fresh clone won't have because they're gitignored. `pack` bundles
-# these so they can be carried to another machine. Paths are relative to ROOT
-# and may contain globs.
+# `pack` bundles these persona files and local settings for another machine.
+# Paths are relative to ROOT and may contain globs.
 CARRYOVER_GLOBS: list[str] = [
     "service/data/*/persona_prompt.txt",
     "service/data/*/persona_meta.json",
