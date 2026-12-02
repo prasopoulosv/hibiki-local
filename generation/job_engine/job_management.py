@@ -5,7 +5,6 @@ from job_engine.gpu_management import allocate_gpu, free_gpu
 from job_engine.worker_logs import emit, watch
 from job_queue.models import Job, JobStatus
 from job_queue.session import SessionLocal
-from scipy.spatial.distance import cosine
 import globals
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from pipeline.call_service_generation_api import check_similarity_api
@@ -100,19 +99,6 @@ def load_job_data(uuid):
         return json.load(file)
 
 
-def calculate_similarity_vectors(embedding1, embedding2):
-    """Calculate cosine similarity between two embedding vectors (lists)."""
-    if embedding1 is None or embedding2 is None:
-        return 0.0
-    
-    try:
-        similarity = 1 - cosine(embedding1, embedding2)
-        print(f"Similarity: {similarity:.4f}")
-        return similarity >= globals.SERVICE_DB_SIMILARITY_THRESHOLD 
-    except Exception as e:
-        print(f"Error calculating similarity: {e}")
-        return 0.0
-
 def cache_scope(job_data):
     return (
         job_data["persona"],
@@ -121,54 +107,45 @@ def cache_scope(job_data):
     )
 
 
-def similar_job_exists(session, job):
+def duplicate_job_action(session, job):
+    """Wait for an identical recording, or drop the job after the Service links its cached video."""
     try:
         job_data = load_job_data(job.uuid)
         if job_data.get("force_fresh"):
-            return False
+            return None
         persona, collection, version = cache_scope(job_data)
-        response = job_data["response"]
-        answer_text = response["answer"]
-        answer_embedding = response["answer_embedding"]
+        answer_text = job_data["response"]["answer"]
     except (OSError, ValueError, KeyError) as exc:
         print(f"[WARN] Could not load info for job {job.uuid}: {exc}")
-        return False
+        return None
 
-    if not answer_text or (not version and not job_data.get("debug_run")):
-        return False
+    debug = job_data.get("debug_run", False)
+    if not answer_text or (not version and not debug):
+        return None
 
     if version:
         for running in get_jobs_top_down(session, status=JobStatus.running):
             try:
                 other = load_job_data(running.uuid)
-                if cache_scope(other) == (persona, collection, version) and calculate_similarity_vectors(
-                    answer_embedding, other["response"]["answer_embedding"]
-                ):
-                    return True
+                if cache_scope(other) == (persona, collection, version) and other["response"]["answer"] == answer_text:
+                    return "drop" if debug else "wait"
             except (OSError, ValueError, KeyError):
                 continue
 
-    print("Checking Similarity with Service DB via API...")
     is_similar_flag, api_payload = check_similarity_api(
         answer_text,
         persona,
         collection_service=collection,
         vector_name="answer_embedding",
         job_data=job_data,
+        reuse_for=None if debug else job.uuid,
     )
 
-    print("\nSimilarity Response:") 
-    #"similar": True, or "similar": False,
-    print(api_payload)
-
     if api_payload.get("status") == "error":
-        # Safer behavior: do not silently permit the job when the check failed.
-        print(
-            f"[WARN] Similarity check failed for {job.uuid}; "
-            "treating the job as not ready to proceed."
-        )
-        return True
-    return is_similar_flag
+        print(f"[WARN] Couldn't check the video cache for {job.uuid}: {api_payload.get('error', '')}")
+    if debug:
+        return "drop" if is_similar_flag or api_payload.get("status") == "error" else None
+    return "drop" if is_similar_flag and api_payload.get("video_reused") is True else None
 
 def get_env_for_gpu(gpu_id):
     env = os.environ.copy()

@@ -129,10 +129,12 @@ class FakeService(BaseHTTPRequestHandler):
     received = []
     status = 200
 
-    def _reply(self, status, body, kind="application/json"):
+    def _reply(self, status, body, kind="application/json", **headers):
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
+        for name, value in headers.items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -146,6 +148,9 @@ class FakeService(BaseHTTPRequestHandler):
 
     def do_GET(self):
         FakeService.received.append(("GET", self.path, None, None))
+        if self.path.startswith("/api/stream_video/") and self.headers.get("Range") == "bytes=0-4":
+            return self._reply(206, b"video", "video/mp4",
+                               **{"Content-Range": "bytes 0-4/10", "Accept-Ranges": "bytes"})
         self._reply(200, b"portrait-bytes", "image/jpeg")
 
     def log_message(self, *args):
@@ -241,6 +246,13 @@ class GateTests(unittest.TestCase):
                 self.assertEqual((status, body), (200, b"portrait-bytes"))
                 self.assertEqual(headers["Content-Type"], "image/jpeg")
         self.assertEqual([path for _, path, _, _ in FakeService.received], list(paths))
+
+    def test_video_byte_ranges_pass_through(self):
+        status, headers, body = call(self.base + "/api/stream_video/?path=gAAAA-token",
+                                     headers={"Range": "bytes=0-4"})
+        self.assertEqual((status, body), (206, b"video"))
+        self.assertEqual(headers["Content-Range"], "bytes 0-4/10")
+        self.assertEqual(headers["Accept-Ranges"], "bytes")
 
     def test_nothing_else_reaches_the_service(self):
         for method, path in (("POST", "/api/generate-persona-prompt"), ("GET", "/api/"),

@@ -17,6 +17,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 import api_client
+import api_generation
 import globals
 from core import engine, video_guard
 
@@ -158,6 +159,41 @@ class ChatReplyTests(unittest.TestCase):
                 "collection_service": "1", "question": "Where did you grow up?"})
         self.assertEqual(reply.status_code, 200)
         self.assertEqual(reply.json()["video_skipped"], "busy")
+
+
+class CachedVideoTests(unittest.TestCase):
+    def test_a_queued_job_can_play_its_cached_recording_by_the_original_job_id(self):
+        persona = "test_persona"
+        saved = "56d85f21cafefbfd3766060e64a79967"
+        queued = "56d85f21cafefbfd3766060e64a79968"
+        answer = "I grew up in Fowler."
+        job = {"uuid": saved, "persona": persona, "response": {"answer": answer}}
+        result = {"score": 1.0}
+        with tempfile.TemporaryDirectory() as tmp:
+            data_root = Path(tmp) / "data"
+            video = data_root / persona / "service_db" / "entries" / saved / "final_video.mp4"
+            video.parent.mkdir(parents=True)
+            video.write_bytes(b"video-bytes")
+            request = {"persona": persona, "query": "A similar answer", "answer_version": "current", "reuse_for": queued}
+            receiver = TestClient(api_generation.app, base_url="http://127.0.0.1:8000")
+            client = TestClient(api_client.app, base_url="http://127.0.0.1:5002")
+            with patch.object(api_generation, "project_root", tmp), patch.object(api_client, "DATA_ROOT", data_root), \
+                    patch.object(api_generation, "_cached_job", return_value=(result, job)), \
+                    patch.dict(os.environ, {"HIBIKI_INTERNAL_TOKEN": "test-video-token"}), \
+                    patch.object(api_client, "generation_progress", return_value={"gone": True}) as progress:
+                send = lambda: receiver.post("/exists-similar-entry/", json=request,
+                                             headers={"X-Hibiki-Internal": "test-video-token"})
+                params = {"persona": persona, "job_uuid": queued}
+                self.assertFalse(send().json()["video_reused"])
+                self.assertEqual(client.get("/api/video_status/", params=params).json(), {"ready": False, "gone": True})
+                request["query"] = answer
+                self.assertTrue(send().json()["video_reused"])
+                ready = client.get("/api/video_status/", params=params).json()
+                self.assertTrue(ready["ready"])
+                progress.assert_called_once()
+                media = client.get(ready["video_url"], headers={"Range": "bytes=0-4"})
+                self.assertEqual((media.status_code, media.content), (206, b"video"))
+                self.assertEqual(media.headers["Content-Range"], "bytes 0-4/11")
 
 
 class GenerationQueueTests(unittest.TestCase):

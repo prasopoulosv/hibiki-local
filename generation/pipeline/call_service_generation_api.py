@@ -244,6 +244,7 @@ def check_similarity_api(
         collection_service: str = "1", 
         vector_name: str = "answer_embedding",
         job_data: dict | None = None,
+        reuse_for: str | None = None,
     ):
     """
     Calls POST /exists-similar-entry/ which expects JSON body:
@@ -292,6 +293,8 @@ def check_similarity_api(
         "vector_name": vector_name,
         "answer_version": job_data.get("configuration", {}).get("answer_version"),
     }
+    if reuse_for is not None:
+        payload["reuse_for"] = reuse_for
 
     try:
         resp = requests.post(url, json=payload, headers=internal_headers(), timeout=8)

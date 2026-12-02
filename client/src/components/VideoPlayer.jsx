@@ -15,7 +15,11 @@ function savedSound() {
   return { volume: 0.7, muted: false };
 }
 
-function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
+function reportPlaybackError(error) {
+  if (error?.name !== 'AbortError') console.error('Playback failed:', error);
+}
+
+function VideoPlayer({ isTalking, videoSrc, playbackId, onTalkingComplete }) {
   // Refs for video elements and controls
   const listeningVideoRef = useRef(null);
   const talkingVideoRef = useRef(null);
@@ -50,11 +54,11 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
   // Start the answer; if the browser refuses sound without a tap, start it silently.
   const playAnswer = (video) => video.play().catch((error) => {
     if (error?.name !== 'NotAllowedError') {
-      console.error(error);
+      reportPlaybackError(error);
       return;
     }
     video.muted = true;
-    video.play().then(() => setNeedsTap(true)).catch(console.error);
+    video.play().then(() => setNeedsTap(true)).catch(reportPlaybackError);
   });
 
   const tapForSound = () => {
@@ -64,7 +68,7 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
     if (isMuted || volume === 0) updateVolume(0.7);
     talking.muted = false;
     talking.currentTime = 0;
-    talking.play().catch(console.error);
+    talking.play().catch(reportPlaybackError);
   };
 
   // Update volume with immediate effect
@@ -148,31 +152,6 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
     };
   }, []);
 
-  // Preload talking video
-  useEffect(() => {
-    if (talkingVideoRef.current) {
-      talkingVideoRef.current.preload = 'auto';
-    }
-  }, []);
-
-  // Set up listening video loop
-  useEffect(() => {
-    const listeningVideo = listeningVideoRef.current;
-    if (!listeningVideo) return;
-
-    const playVideo = () => {
-      listeningVideo.play().catch(e => console.error('Playback failed:', e));
-    };
-
-    playVideo();
-    listeningVideo.onended = playVideo;
-
-    return () => {
-      listeningVideo.pause();
-      listeningVideo.onended = null;
-    };
-  }, []);
-
   // Handle talking/listening transitions
   useEffect(() => {
     const listeningVideo = listeningVideoRef.current;
@@ -182,6 +161,7 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
       if (isTalking && videoSrc) {
         talkingVideo.style.display = 'block';
         talkingVideo.style.opacity = '1';
+        talkingVideo.currentTime = 0;
         playAnswer(talkingVideo);
         talkingVideo.onended = () => {
           setNeedsTap(false);
@@ -196,10 +176,13 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
     }
 
     let cancelled = false;
+    let started = false;
     let animationFrame;
 
     const playTalking = () => {
-      if (!cancelled) playAnswer(talkingVideo);
+      if (cancelled || started) return;
+      started = true;
+      playAnswer(talkingVideo);
     };
 
     if (isTalking) {
@@ -220,13 +203,6 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
 
       talkingVideo.onended = () => {
         if (cancelled) return;
-        setNeedsTap(false);
-        talkingVideo.muted = mutedRef.current;
-        talkingVideo.style.opacity = '0';
-        talkingVideo.style.display = 'none';
-        listeningVideo.currentTime = 0;
-        listeningVideo.style.opacity = '1';
-        listeningVideo.play().catch(console.error);
         onTalkingComplete();
       };
     } else {
@@ -237,7 +213,7 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
       talkingVideo.style.display = 'none';
       listeningVideo.currentTime = 0;
       listeningVideo.style.opacity = '1';
-      listeningVideo.play().catch(console.error);
+      listeningVideo.play().catch(reportPlaybackError);
     }
 
     return () => {
@@ -246,7 +222,7 @@ function VideoPlayer({ isTalking, videoSrc, onTalkingComplete }) {
       talkingVideo.removeEventListener('canplay', playTalking);
       talkingVideo.onended = null;
     };
-  }, [isTalking, onTalkingComplete, videoSrc]);
+  }, [isTalking, onTalkingComplete, videoSrc, playbackId]);
 
   return (
     <div className="video-player">

@@ -36,13 +36,14 @@ const serviceUrl = (path) => new URL(path, new URL(config.SERVICE_URL, window.lo
 
 // Fills the window: the persona and where the answers come from on the left, the
 // conversation on the right with the question box always in view. Phones stack them.
-function MainContent({ messages, images, isTalking, isWaiting, videoSrc, onTalkingComplete, handleSendMessage, onReplay }) {
+function MainContent({ messages, images, isTalking, isWaiting, videoSrc, playbackId, onTalkingComplete, handleSendMessage, onReplay }) {
   return (
     <div className="stage-layout">
       <div className="stage">
         <VideoPlayer
           isTalking={isTalking}
           videoSrc={videoSrc}
+          playbackId={playbackId}
           onTalkingComplete={onTalkingComplete}
         />
         <ContextPanel images={images} />
@@ -65,6 +66,7 @@ function AppContent() {
   const [messages, setMessages] = useState(saved.messages);
   const [isTalking, setIsTalking] = useState(false);
   const [videoSrc, setVideoSrc] = useState(null);
+  const [playbackId, setPlaybackId] = useState(0);
   const [images, setImages] = useState([]);
   const [isWaiting, setIsWaiting] = useState(false);
   const requestInProgress = useRef(false);
@@ -81,14 +83,11 @@ function AppContent() {
   // time the page re-renders, e.g. on each progress update.
   const handleTalkingComplete = useCallback(() => setIsTalking(false), []);
 
-  // Play an earlier answer's video again. Talking is switched off first, so the player
-  // starts over even when it's the video already showing.
+  // Each playback request starts over, including when a cached answer returns the same URL.
   const handleReplay = useCallback((url) => {
-    setIsTalking(false);
-    setTimeout(() => {
-      setVideoSrc(url);
-      setIsTalking(true);
-    }, 0);
+    setVideoSrc(url);
+    setPlaybackId(id => id + 1);
+    setIsTalking(true);
   }, []);
 
   const updateVideoMessage = (uuid, changes) => {
@@ -98,6 +97,7 @@ function AppContent() {
   useEffect(() => {
     if (!pendingVideo) return undefined;
     let cancelled = false;
+    let timer;
     const check = async () => {
       if (Date.now() - pendingVideo.startedAt > VIDEO_WAIT_LIMIT_MS) {
         updateVideoMessage(pendingVideo.uuid, { videoStatus: 'late' });
@@ -120,22 +120,26 @@ function AppContent() {
           }
           return;
         }
-        updateVideoMessage(pendingVideo.uuid, { videoStatus: null, videoUrl: serviceUrl(data.video_url) });
-        setHistory(prev => updateByJob(prev, pendingVideo.uuid, { videoUrl: serviceUrl(data.video_url), videoStatus: null }));
+        const videoUrl = serviceUrl(data.video_url);
+        updateVideoMessage(pendingVideo.uuid, { videoStatus: null, videoUrl });
+        setHistory(prev => updateByJob(prev, pendingVideo.uuid, { videoUrl, videoStatus: null }));
         setPendingVideo(null);
-        setVideoSrc(serviceUrl(data.video_url));
-        setIsTalking(true);
+        handleReplay(videoUrl);
       } catch (error) {
         // The Service may be restarting; the next check tries again.
         console.error('Error checking on the answer video:', error);
       }
     };
-    const timer = setInterval(check, VIDEO_POLL_MS);
+    const poll = async () => {
+      await check();
+      if (!cancelled) timer = setTimeout(poll, VIDEO_POLL_MS);
+    };
+    poll();
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
-  }, [pendingVideo]);
+  }, [handleReplay, pendingVideo]);
 
   const handleSendMessage = async (message, forceFresh = false) => {
     if (requestInProgress.current) return;
@@ -170,6 +174,7 @@ function AppContent() {
       // one exists the Service sends a stand-in clip of the real person, which would put
       // unrelated words in their mouth, so they keep listening instead.
       const hasVideo = Boolean(response.data.service_match_found && response.data.video_url);
+      const videoUrl = hasVideo ? serviceUrl(response.data.video_url) : null;
       // No video yet means the Service sent the answer off to be recorded; watch for it.
       const videoJob = !hasVideo && response.data.generation_pending && response.data.job_uuid ? response.data.job_uuid : null;
       setMessages(prev => [...prev, {
@@ -181,13 +186,10 @@ function AppContent() {
         videoStatus: videoJob ? 'recording' : (response.data.video_skipped || null),
         videoProgress: 0,
         // For the answer's replay button.
-        videoUrl: hasVideo ? serviceUrl(response.data.video_url) : null,
+        videoUrl,
         // Its reference numbers and Sources (components/CitedAnswer).
         ownWords: response.data.own_words || null,
       }]);
-      if (hasVideo) {
-        setVideoSrc(serviceUrl(response.data.video_url));
-      }
       if (videoJob) {
         setPendingVideo({ uuid: videoJob, startedAt: Date.now() });
       }
@@ -203,11 +205,12 @@ function AppContent() {
         photo: photos[0] ? { src: photos[0].src, caption: photos[0].caption || '', source: photos[0].source || '' } : null,
         sources: Array.isArray(response.data.sources) ? response.data.sources.slice(0, 3) : [],
         ownWords: forGallery(response.data.own_words),
-        videoUrl: hasVideo ? serviceUrl(response.data.video_url) : null,
+        videoUrl,
         videoStatus: videoJob ? 'recording' : (response.data.video_skipped || null),
         jobUuid: videoJob,
       })]);
-      setIsTalking(hasVideo);
+      if (videoUrl) handleReplay(videoUrl);
+      else setIsTalking(false);
     } catch (error) {
       console.error('Error getting response from API:', error);
       // Shown as a notice from the app, not as words from the persona.
@@ -245,6 +248,7 @@ function AppContent() {
               isTalking={isTalking}
               isWaiting={isWaiting}
               videoSrc={videoSrc}
+              playbackId={playbackId}
               onTalkingComplete={handleTalkingComplete}
               handleSendMessage={handleSendMessage}
               onReplay={handleReplay}

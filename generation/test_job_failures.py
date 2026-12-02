@@ -60,19 +60,32 @@ class DuplicateAnswerTests(unittest.TestCase):
         with patch.object(job_management, "get_jobs_top_down", return_value=[running]), \
                 patch.object(job_management, "load_job_data", side_effect=[job, old]), \
                 patch.object(job_management, "check_similarity_api", return_value=(False, {})) as lookup:
-            self.assertFalse(job_management.similar_job_exists(None, queued))
+            self.assertIsNone(job_management.duplicate_job_action(None, queued))
             self.assertEqual(lookup.call_args.kwargs["job_data"], job)
+            self.assertEqual(lookup.call_args.kwargs["reuse_for"], queued.uuid)
         with patch.object(job_management, "get_jobs_top_down", return_value=[running]), \
                 patch.object(job_management, "load_job_data", return_value=job), \
                 patch.object(job_management, "check_similarity_api") as lookup:
-            self.assertTrue(job_management.similar_job_exists(None, queued))
+            self.assertEqual(job_management.duplicate_job_action(None, queued), "wait")
             lookup.assert_not_called()
         with patch.object(job_management, "load_job_data", return_value={**job, "force_fresh": True}), \
                 patch.object(job_management, "get_jobs_top_down") as running_jobs, \
                 patch.object(job_management, "check_similarity_api") as lookup:
-            self.assertFalse(job_management.similar_job_exists(None, queued))
+            self.assertIsNone(job_management.duplicate_job_action(None, queued))
             running_jobs.assert_not_called()
             lookup.assert_not_called()
+
+    def test_only_a_linked_video_can_replace_a_queued_recording(self):
+        job = {"persona": "test_persona", "collection": "1", "configuration": {"answer_version": "current"},
+               "response": {"answer": "Answer"}}
+        with patch.object(job_management, "get_jobs_top_down", return_value=[]), \
+                patch.object(job_management, "load_job_data", return_value=job), \
+                patch.object(job_management, "check_similarity_api") as lookup:
+            for reply, action in (((True, {"video_reused": True}), "drop"), ((True, {}), None),
+                                  ((False, {"status": "error"}), None)):
+                with self.subTest(reply=reply):
+                    lookup.return_value = reply
+                    self.assertEqual(job_management.duplicate_job_action(None, SimpleNamespace(uuid="queued")), action)
 
 class FailedJobTests(unittest.TestCase):
     def setUp(self):

@@ -111,16 +111,24 @@ class Handler(SimpleHTTPRequestHandler):
 
     def _pass_through(self) -> None:
         """A finished video or the portrait, streamed from the answer service."""
+        headers = {name: self.headers[name] for name in ("Range", "If-Range") if name in self.headers}
+        request = urllib.request.Request(self.gate.service + self.path, headers=headers)
         try:
-            with urllib.request.urlopen(self.gate.service + self.path, timeout=hosted.SERVICE_TIMEOUT_SECONDS) as upstream:
+            with urllib.request.urlopen(request, timeout=hosted.SERVICE_TIMEOUT_SECONDS) as upstream:
                 self.send_response(upstream.status)
-                for name in ("Content-Type", "Content-Length"):
+                for name in ("Content-Type", "Content-Length", "Accept-Ranges", "Content-Range", "ETag", "Last-Modified"):
                     if upstream.headers.get(name):
                         self.send_header(name, upstream.headers[name])
                 self.end_headers()
                 shutil.copyfileobj(upstream, self.wfile, 64 * 1024)
         except urllib.error.HTTPError as exc:
-            self._json(404 if exc.code == 404 else 502, {"detail": "Not available."})
+            if exc.code == 416 and exc.headers.get("Content-Range"):
+                self.send_response(416)
+                self.send_header("Content-Range", exc.headers["Content-Range"])
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+            else:
+                self._json(404 if exc.code == 404 else 502, {"detail": "Not available."})
         except (BrokenPipeError, ConnectionResetError):
             pass  # The visitor closed the page.
         except (urllib.error.URLError, OSError):

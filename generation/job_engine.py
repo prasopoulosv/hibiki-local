@@ -7,7 +7,7 @@ from job_engine.job_management import (
     clean_up_duplicate_job, 
     clean_up_failed_jobs,
     should_bypass_duplicate_check,
-    similar_job_exists, 
+    duplicate_job_action,
     start_job
 )
 from logging.handlers import RotatingFileHandler
@@ -60,12 +60,10 @@ def monitor_loop():
             waiting_jobs = get_jobs_top_down(session, status=JobStatus.waiting)
             for job in waiting_jobs:
                 try:
-                    if (
-                        not should_bypass_duplicate_check() 
-                        and similar_job_exists(session, job)
-                       ):
+                    duplicate = None if should_bypass_duplicate_check() else duplicate_job_action(session, job)
+                    if duplicate == "drop":
                         clean_up_duplicate_job(session, job)
-                    elif sum(globals.gpu_usage) < globals.MAX_CAPACITY:
+                    elif duplicate != "wait" and sum(globals.gpu_usage) < globals.MAX_CAPACITY:
                         start_job(session, job)
                 except Exception as e:
                     print(f"[ERROR] Failed handling job {job.uuid}: {e}")

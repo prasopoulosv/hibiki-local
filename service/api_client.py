@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Body
 from pydantic import BaseModel
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import FileResponse
 from cryptography.fernet import Fernet, InvalidToken
 import core.engine as CORE_ENGINE
 from core import own_words
@@ -114,15 +114,8 @@ def persona_asset(kind: str):
 # Streaming videos
 @app.get("/api/stream_video/")
 async def stream_video(path: str):
-    """Stream an authorized MP4 to the client in 1 MB chunks."""
-    video_path = resolve_video_path(path)
-
-    def iterfile():
-        with video_path.open(mode="rb") as file:
-            while chunk := file.read(1024 * 1024):
-                yield chunk
-
-    return StreamingResponse(iterfile(), media_type="video/mp4")
+    """Serve browser byte-range requests for an authorized MP4."""
+    return FileResponse(resolve_video_path(path), media_type="video/mp4")
 
 
 @app.get("/api/video_status/")

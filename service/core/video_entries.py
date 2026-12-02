@@ -23,8 +23,38 @@ def finished_video(data_root, persona: str, job_uuid: str):
     """Return the job's final_video.mp4 once its entry is installed, else None."""
     if not _plain_name(persona) or not _plain_name(job_uuid):
         raise ValueError("Invalid persona or job id")
-    video = Path(data_root) / persona / "service_db" / "entries" / job_uuid / "final_video.mp4"
-    return video if video.is_file() else None
+    database = Path(data_root) / persona / "service_db"
+    video = database / "entries" / job_uuid / "final_video.mp4"
+    if video.is_file():
+        return video
+    try:
+        source = (database / "video_reuse" / f"{job_uuid}.txt").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    if not _plain_name(source):
+        return None
+    cached = database / "entries" / source / "final_video.mp4"
+    return cached if cached.is_file() else None
+
+
+def remember_video_reuse(data_root, persona: str, job_uuid: str, source_uuid: str) -> bool:
+    """Let a waiting job play a finished answer without copying the video."""
+    if not all(_plain_name(value) for value in (persona, job_uuid, source_uuid)):
+        raise ValueError("Invalid persona or job id")
+    database = Path(data_root) / persona / "service_db"
+    if not (database / "entries" / source_uuid / "final_video.mp4").is_file():
+        return False
+    aliases = database / "video_reuse"
+    aliases.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=aliases, delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            file.write(source_uuid)
+            file.close()
+            os.replace(temporary, aliases / f"{job_uuid}.txt")
+        finally:
+            temporary.unlink(missing_ok=True)
+    return True
 
 
 def install_entry_archive(archive: bytes, entries_dir, uuid: str, persona: str):
