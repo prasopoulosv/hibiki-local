@@ -8,9 +8,10 @@ import subprocess
 import unittest
 from pathlib import Path
 
+from visitor_question_fixture import SUGGESTIONS
+
 REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "client" / "src"
-QUESTIONS = json.loads((REPO / "service/data/fred_hirasuna/visitor_questions.json").read_text(encoding="utf-8"))["suggestions"]
 
 STORAGE = """
 function storage() {
@@ -67,7 +68,7 @@ class ConversationTests(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "needs Node.js to run the page's code")
 class FollowUpTests(unittest.TestCase):
     def follow(self, text, asked=()):
-        return run(f"console.log(JSON.stringify(s.followUps({json.dumps(text)}, {json.dumps(QUESTIONS)}, {json.dumps(list(asked))})))")
+        return run(f"console.log(JSON.stringify(s.followUps({json.dumps(text)}, {json.dumps(SUGGESTIONS)}, {json.dumps(list(asked))})))")
 
     def test_an_answer_suggests_questions_about_what_it_mentions(self):
         answer = ("During the war, we stayed in Mankato, Minnesota, where we ran the chick-sexing business "

@@ -1,2 +1,12 @@
 # Exceptions to tools/leak_scan.py, one per line: <path> <rule>
 # Every line needs a comment saying why it is safe. Keep this empty if you can.
+
+# These tracked source PDFs exceed the size limit. All content checks still apply.
+books/book1.pdf large-file
+books/book2-1-662.pdf large-file
+books/book2-663-1223.pdf large-file
+
+# These generated files are needed to ship the Mikis retrieval index.
+service/data/mikis_theodorakis/build/chunks.json large-file
+service/data/mikis_theodorakis/docs_db/collection/1/storage.sqlite.part0001 large-file
+service/data/mikis_theodorakis/docs_db/collection/1/storage.sqlite.part0002 large-file

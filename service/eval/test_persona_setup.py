@@ -3,12 +3,12 @@ from contextlib import ExitStack, closing
 import base64
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -98,11 +98,13 @@ class BuildPersonaTests(unittest.TestCase):
     def test_cache_miss_returns_text_when_generation_is_unavailable(self):
         self.create()
         self.build()
-        reply = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Ζούσα κοντά στην Αθήνα."))])
-        with patch.object(rag, "get_openai_client"), patch.object(rag, "create_chat_completion", return_value=reply), \
+        answer = "Ζούσα κοντά στην Αθήνα."
+        with patch.dict(os.environ, {"LLM_PROVIDER": "openai", "OPENAI_API_KEY": "fixture-key"}), \
+             patch.object(rag, "generate_answer", return_value=answer) as generate, \
              patch.object(engine, "_submit_generation_job") as submit:
             job, *_ = engine.run_full_pipeline(self.identifier, "1", "1", "1", "Πού ζούσατε;")
-        self.assertEqual(job["response"]["answer"], "Ζούσα κοντά στην Αθήνα.")
+        generate.assert_called_once()
+        self.assertEqual(job["response"]["answer"], answer)
         self.assertFalse(job["generation_pending"])
         submit.assert_not_called()
 

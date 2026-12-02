@@ -168,7 +168,7 @@ def _source_files(folder: str, archive: str) -> dict[str, bytes]:
                     raise ValueError("Too many ZIP entries")
                 for info in zf.infolist():
                     path = PurePosixPath(info.filename)
-                    if (path.is_absolute() or ".." in path.parts or "\\" in info.filename
+                    if (path.is_absolute() or ".." in path.parts or "\\" in info.orig_filename
                             or ":" in info.filename or stat.S_ISLNK(info.external_attr >> 16)):
                         raise ValueError("Unsafe ZIP path")
                     if (info.is_dir() or (path.suffix.lower() != ".txt" and path.name != "sources.json")

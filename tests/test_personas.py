@@ -18,7 +18,10 @@ def zip_data(files):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         for name, content in files.items():
-            archive.writestr(name, content)
+            entry = zipfile.ZipInfo()
+            # Keep malformed names byte-for-byte, even on Windows.
+            entry.filename = name
+            archive.writestr(entry, content)
     return base64.b64encode(buffer.getvalue()).decode()
 
 

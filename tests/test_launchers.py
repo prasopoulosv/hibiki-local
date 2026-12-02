@@ -37,10 +37,11 @@ class LauncherTests(unittest.TestCase):
         self.assertIn("*.cmd text eol=crlf", text)
 
     @unittest.skipUnless((REPO / ".git").exists() and shutil.which("git"), "needs a git checkout")
-    def test_mac_launcher_is_executable_in_git(self):
-        mode = subprocess.run(["git", "ls-files", "-s", "Start Hibiki.command"], cwd=REPO,
-                              capture_output=True, text=True).stdout.split()[0]
-        self.assertEqual(mode, "100755")
+    def test_unix_launchers_are_executable_in_git(self):
+        for name in ("Start Hibiki.command", "hibiki.sh"):
+            with self.subTest(name=name):
+                mode = subprocess.check_output(["git", "ls-files", "-s", "--", name], cwd=REPO, text=True).split()[0]
+                self.assertEqual(mode, "100755")
 
     def test_alone_it_says_to_unzip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -59,13 +60,11 @@ class LauncherTests(unittest.TestCase):
 
     @unittest.skipUnless(WINDOWS, "Windows opens ZIP contents in a temp folder")
     def test_inside_a_zip_says_to_unzip(self):
-        temp = Path(os.environ["TEMP"]) / "Temp1_Hibiki-1.0.zip" / "Hibiki-1.0"
-        temp.mkdir(parents=True, exist_ok=True)
-        (temp / "hibiki.py").write_text("")
-        try:
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = Path(tmp) / "AppData" / "Local" / "Temp" / "Temp1_Hibiki-1.0.zip" / "Hibiki-1.0"
+            temp.mkdir(parents=True)
+            (temp / "hibiki.py").write_text("")
             result = run(temp)
-        finally:
-            shutil.rmtree(temp.parent, ignore_errors=True)
         self.assertEqual(result.returncode, 2)
 
 

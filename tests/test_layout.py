@@ -14,7 +14,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from hibiki import checks, config, install  # noqa: E402
+from hibiki import checks, config, install, personas  # noqa: E402
 
 
 class LayoutTests(unittest.TestCase):
@@ -34,10 +34,11 @@ class LayoutTests(unittest.TestCase):
         for service in config.SERVICES:
             self.assertTrue(service.cwd.is_dir(), service.name)
 
-    def test_fred_is_where_the_config_says(self):
-        self.assertEqual(config.persona_data_dir(), REPO / "service" / "data" / "fred_hirasuna")
-        self.assertTrue(config.persona_meta_path().is_file())
-        self.assertTrue((REPO / config.DEFAULT_TRANSCRIPTS).is_dir())
+    def test_bundled_persona_can_be_selected(self):
+        persona = "mikis_theodorakis"
+        self.assertTrue(any(row["id"] == persona and row["ready"] for row in personas.list_personas()))
+        self.assertEqual(config.persona_data_dir(persona), REPO / "service" / "data" / persona)
+        self.assertTrue(config.persona_meta_path(persona).is_file())
 
     def test_no_old_repo_names_in_workspace_code(self):
         # utils/Hibiki-AI-Database-Helpers keeps its name; the five repo names must be gone.

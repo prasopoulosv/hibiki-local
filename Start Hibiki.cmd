@@ -6,7 +6,8 @@ cd /d "%~dp0"
 title Hibiki
 
 if not exist "%~dp0hibiki.py" goto unzip
-echo "%~dp0" | findstr /i /c:"\AppData\Local\Temp\" >nul && goto unzip
+set "LAUNCH_PATH=%~dp0"
+if /i not "%LAUNCH_PATH:\AppData\Local\Temp\=%"=="%LAUNCH_PATH%" goto unzip
 
 set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 where uv >nul 2>nul

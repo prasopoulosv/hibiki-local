@@ -127,7 +127,7 @@ class GeneralChunkerTests(unittest.TestCase):
 class RepoLayoutTests(unittest.TestCase):
     def test_finds_the_service_data_in_this_repo(self):
         self.assertEqual(ce.SERVICE_DATA, ce.REPOS_ROOT / "service" / "data")
-        self.assertTrue((ce.SERVICE_DATA / "fred_hirasuna" / "persona_meta.json").is_file())
+        self.assertTrue((ce.SERVICE_DATA / "mikis_theodorakis" / "persona_meta.json").is_file())
 
     def test_default_persona_comes_from_the_service_config(self):
         self.assertEqual(ce.default_persona(), "fred_hirasuna")

@@ -136,7 +136,9 @@ NODE_STUBS = (
 def run_page_script(check, fetch="() => new Promise(() => {})"):
     script = "\n".join(re.findall(r"<script>(.*?)</script>", app_page.render("t"), re.S))
     stubs = NODE_STUBS + f"globalThis.fetch = {fetch};"
-    return subprocess.run(["node", "-e", stubs + script + check], capture_output=True, text=True, timeout=30)
+    return subprocess.run(
+        ["node", "-"], input=stubs + script + check, capture_output=True, encoding="utf-8", timeout=30,
+    )
 
 
 class PageTests(unittest.TestCase):
@@ -163,21 +165,13 @@ class PageTests(unittest.TestCase):
     def test_change_key_section_stays_open_across_refreshes(self):
         # The runner redraws every 1.5 s; the key section must keep the open
         # state the person gave it, or it snaps shut before they can paste.
-        script = "\n".join(re.findall(r"<script>(.*?)</script>", app_page.render("t"), re.S))
-        stubs = (
-            "globalThis.window = globalThis;"
-            "const el = {content: 't', classList: {toggle() {}, add() {}, remove() {}}, dataset: {}};"
-            "globalThis.document = {querySelector: () => el, getElementById: () => el,"
-            " addEventListener() {}, activeElement: null};"
-            "globalThis.fetch = () => new Promise(() => {}); globalThis.setInterval = () => 0;"
-        )
         check = (
             "snap = {persona: 'Fred', chat_url: 'u', services: [], leftovers: []};"
             "const shut = runnerView(); keyOpen = true; const open = runnerView();"
             "console.log(JSON.stringify([shut.includes('<details id=\"keybox\" open'),"
             " open.includes('<details id=\"keybox\" open')]));"
         )
-        result = subprocess.run(["node", "-e", stubs + script + check], capture_output=True, text=True, timeout=30)
+        result = run_page_script(check)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout), [False, True])
 

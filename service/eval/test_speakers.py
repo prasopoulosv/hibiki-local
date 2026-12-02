@@ -108,7 +108,8 @@ class RenderTests(unittest.TestCase):
         self.assertEqual(fred_text(["IT: Q? FH: One.", "FH: Two. IT: Ok."]), "One. Two.")
 
 
-@unittest.skipUnless(DOCS_DB.exists(), "Fred docs DB not available")
+@unittest.skipUnless((DOCS_DB / "collection" / "1" / "storage.sqlite").is_file(),
+                     "Fred transcript index not available")
 class RealCorpusTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -117,6 +118,8 @@ class RealCorpusTests(unittest.TestCase):
         client = QdrantClient(path=DOCS_DB)
         try:
             total = client.count("1", exact=True).count
+            if not total:
+                raise unittest.SkipTest("Fred transcript index is empty")
             points = client.scroll("1", limit=total, with_payload=True, with_vectors=False)[0]
         finally:
             client.close()

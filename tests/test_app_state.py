@@ -88,7 +88,8 @@ class FlowTests(unittest.TestCase):
             patcher = patch.object(target, value, Path(self.tmp.name) / value.lower())
             patcher.start()
             self.addCleanup(patcher.stop)
-        for patcher in (patch.object(procs, "leftovers", return_value=[]), patch.dict(os.environ)):
+        environment = dict.fromkeys(["LLM_PROVIDER", *(provider[1] for provider in keys.PROVIDERS.values())], "")
+        for patcher in (patch.object(procs, "leftovers", return_value=[]), patch.dict(os.environ, environment)):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.machine = Machine()

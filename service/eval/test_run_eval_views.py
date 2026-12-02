@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
+import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from unittest import mock
 
+from core import prompt_store
 from eval import run_eval
 
 EVAL_DIR = Path(__file__).resolve().parent
@@ -62,7 +67,24 @@ class CheckpointPathTests(unittest.TestCase):
         self.assertIn(".questions_v2_top30_score0p2_viewlabeled.partial.jsonl", names)
 
 
-class MetadataAndArgsTests(unittest.TestCase):
+class EvalPersonaTestCase(unittest.TestCase):
+    def setUp(self):
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        self.data_root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+        # These tests cover the original evaluation's Fred-specific context views.
+        persona = "fred_hirasuna"
+        folder = self.data_root / persona
+        folder.mkdir()
+        (folder / "persona_meta.json").write_text(json.dumps({"name": "Fred Hirasuna"}), encoding="utf-8")
+        (folder / "persona_prompt.txt").write_text(
+            "Answer as Fred Hirasuna using these excerpts.\n{resources}\n{question}\n", encoding="utf-8",
+        )
+        stack.enter_context(mock.patch.object(prompt_store, "_DATA_ROOT", self.data_root))
+        stack.enter_context(mock.patch.object(run_eval.globals, "PERSONA_NAME", persona))
+
+
+class MetadataAndArgsTests(EvalPersonaTestCase):
     def test_run_metadata_records_the_view(self):
         questions_path = EVAL_DIR / "questions.json"
         questions = run_eval.load_questions(questions_path)
@@ -89,7 +111,7 @@ class MetadataAndArgsTests(unittest.TestCase):
                 run_eval.parse_args()
 
 
-class ReuseRetrievalTests(unittest.TestCase):
+class ReuseRetrievalTests(EvalPersonaTestCase):
     """A view run can reuse another run's frozen retrieval, so only the view differs."""
 
     def test_frozen_sources_skip_the_database(self):
@@ -116,24 +138,18 @@ class ReuseRetrievalTests(unittest.TestCase):
             self.assertEqual(run_eval.parse_args()[6], Path("eval/results_x.json"))
 
 
-class PersonaPromptOverrideTests(unittest.TestCase):
+class PersonaPromptOverrideTests(EvalPersonaTestCase):
     """Run M evaluates a regenerated prompt file without touching persona_prompt.txt."""
 
     def setUp(self):
-        import hashlib
-        import tempfile
-
-        self.tmp = tempfile.TemporaryDirectory()
-        self.path = Path(self.tmp.name) / "persona_prompt.m.txt"
+        super().setUp()
+        self.path = self.data_root / "persona_prompt.m.txt"
         self.content = "You are Fred Hirasuna.\n{resources}\n{question}\n"
         self.path.write_text(self.content, encoding="utf-8")
         self.sha = hashlib.sha256(self.content.encode("utf-8")).hexdigest()
         self.questions_path = EVAL_DIR / "questions.json"
         self.questions = run_eval.load_questions(self.questions_path)
         self.retrieval = run_eval.RetrievalSettings(30, 0.2, 4096)
-
-    def tearDown(self):
-        self.tmp.cleanup()
 
     def test_run_metadata_hashes_the_override(self):
         default = run_eval.run_metadata(self.questions_path, self.questions, self.retrieval, 0)
@@ -154,10 +170,10 @@ class PersonaPromptOverrideTests(unittest.TestCase):
 
     def test_missing_override_is_a_setup_error(self):
         with self.assertRaises(run_eval.PromptSetupError):
-            run_eval.load_active_prompt(Path(self.tmp.name) / "missing.txt")
+            run_eval.load_active_prompt(self.data_root / "missing.txt")
 
     def test_override_without_placeholders_is_rejected(self):
-        bad = Path(self.tmp.name) / "bad.txt"
+        bad = self.data_root / "bad.txt"
         bad.write_text("You are Fred.", encoding="utf-8")
         with self.assertRaises(run_eval.PromptSetupError):
             run_eval.load_active_prompt(bad)

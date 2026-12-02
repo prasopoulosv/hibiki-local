@@ -11,21 +11,24 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from visitor_question_fixture import STARTERS, SUGGESTIONS
+
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
 from hibiki import config, personas  # noqa: E402
 
-FRED = REPO / "service" / "data" / "fred_hirasuna" / "visitor_questions.json"
-
-
 class SettingsTests(unittest.TestCase):
     def test_the_page_gets_the_personas_starters_and_suggestions(self):
-        with patch.object(personas, "active", lambda: ("fred_hirasuna", {"name": "Fred Hirasuna"})):
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(personas, "active", return_value=("sample", {"name": "Sample Persona"})), \
+                patch.object(personas, "data_dir", return_value=Path(tmp)) as data_dir:
+            path = Path(tmp) / "visitor_questions.json"
+            path.write_text(json.dumps({"starters": STARTERS, "suggestions": SUGGESTIONS}), encoding="utf-8")
             settings = config.client_settings()
-        shipped = json.loads(FRED.read_text(encoding="utf-8"))
-        self.assertEqual(settings["STARTER_QUESTIONS"], shipped["starters"])
-        self.assertEqual(settings["SUGGESTED_QUESTIONS"], shipped["suggestions"])
+        data_dir.assert_any_call("sample")
+        self.assertEqual(settings["STARTER_QUESTIONS"], STARTERS)
+        self.assertEqual(settings["SUGGESTED_QUESTIONS"], SUGGESTIONS)
 
     def test_a_persona_without_them_gets_none(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(personas, "data_dir", lambda persona: Path(tmp)):
@@ -36,22 +39,11 @@ class SettingsTests(unittest.TestCase):
             (Path(tmp) / "visitor_questions.json").write_text('{"starters": "not a list"')
             self.assertEqual(personas.visitor_questions("someone"), {"starters": [], "suggestions": []})
 
-    def test_freds_questions_fit_the_question_box(self):
-        shipped = json.loads(FRED.read_text(encoding="utf-8"))
-        self.assertTrue(3 <= len(shipped["starters"]) <= 6)
-        for question in shipped["starters"] + shipped["suggestions"]:
-            self.assertLessEqual(len(question), 500, question)
-        # Every starter can also be found by typing.
-        self.assertLessEqual(set(shipped["starters"]), set(shipped["suggestions"]))
-
-
 @unittest.skipUnless(shutil.which("node"), "needs Node.js to run the page's code")
 class MatchingTests(unittest.TestCase):
-    QUESTIONS = json.loads(FRED.read_text(encoding="utf-8"))["suggestions"]
-
     def match(self, text, limit=5):
         script = (f"import {{ matchSuggestions }} from {json.dumps((REPO / 'client/src/suggestions.js').as_uri())};"
-                  f"console.log(JSON.stringify(matchSuggestions({json.dumps(text)}, {json.dumps(self.QUESTIONS)}, {limit})));")
+                  f"console.log(JSON.stringify(matchSuggestions({json.dumps(text)}, {json.dumps(SUGGESTIONS)}, {limit})));")
         result = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)

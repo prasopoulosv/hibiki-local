@@ -13,13 +13,14 @@ def ignored(rel: str) -> bool:
 
 
 class CiWorkflowTests(unittest.TestCase):
-    def test_placeholder_key_is_written_before_setup(self):
-        # setup ends by running every check, and a missing key fails it.
-        text = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertLess(text.index("set_value('OPENAI_API_KEY'"), text.index("python hibiki.py setup"))
+    def test_workspace_selects_the_bundled_persona_and_saves_the_key_before_setup(self):
+        workspace = self.ci().split("\n  workspace:\n", 1)[1].split("\n  release-trial:\n", 1)[0]
+        setup = workspace.index("python hibiki.py setup")
+        self.assertLess(workspace.index("personas.select('mikis_theodorakis')"), setup)
+        self.assertLess(workspace.index("set_value('OPENAI_API_KEY', 'ci-placeholder')"), setup)
 
     def test_leak_scan_covers_the_whole_history(self):
-        text = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        text = self.ci()
         self.assertIn("fetch-depth: 0", text)
         self.assertIn("python tools/leak_scan.py --history", text)
 
@@ -27,7 +28,8 @@ class CiWorkflowTests(unittest.TestCase):
         return (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
 
     def test_workspace_runs_on_mac_too(self):
-        self.assertIn("os: [ubuntu-latest, windows-latest, macos-latest]", self.ci())
+        workspace = self.ci().split("\n  workspace:\n", 1)[1].split("\n  release-trial:\n", 1)[0]
+        self.assertIn("os: [ubuntu-latest, windows-latest, macos-latest]", workspace)
 
     def test_release_trial_runs_the_download_on_three_systems(self):
         trial = self.ci().split("release-trial:", 1)[1]
@@ -35,6 +37,15 @@ class CiWorkflowTests(unittest.TestCase):
                        "build_release.py", "Start Hibiki.cmd", "Start Hibiki.command", "ditto -x -k",
                        "leak_scan.py"):
             self.assertIn(needle, trial)
+
+    def test_release_trial_scans_before_seeding_settings_and_launching(self):
+        trial = self.ci().split("\n  release-trial:\n", 1)[1]
+        scan = trial.index("python tools/leak_scan.py")
+        seed_key = trial.index("set_value('OPENAI_API_KEY', 'ci-placeholder')")
+        self.assertIn("working-directory: ${{ runner.temp }}/trial/Hibiki-trial", trial[scan:seed_key])
+        self.assertIn("personas.select('mikis_theodorakis')", trial[scan:seed_key])
+        for launcher in ("Start Hibiki.cmd", "Start Hibiki.command"):
+            self.assertLess(seed_key, trial.index(launcher))
 
     def test_release_trial_leaves_long_paths_off(self):
         # A text-only download must work without Windows' long-paths setting.
