@@ -116,6 +116,7 @@ class OpenRouterTests(unittest.TestCase):
         engine = api_client.CORE_ENGINE
         with (
             router_responses(completion(None), completion(" ")) as requests,
+            patch.dict(os.environ, {key: "" for key in rag.PROVIDERS.values()}),
             patch.object(engine, "get_service_client"),
             patch.object(engine, "_saved_answer", return_value=None),
             patch.object(rag, "resolve_llm", return_value=self.settings),
@@ -136,3 +137,51 @@ class OpenRouterTests(unittest.TestCase):
         self.assertEqual(reply.status_code, 502)
         self.assertEqual(reply.json(), {"detail": "OpenRouter didn't return an answer. Try again."})
         build_job.assert_not_called()
+
+    def test_switches_providers_after_a_rate_limit(self):
+        requests = []
+
+        def respond(request):
+            requests.append(request)
+            if request.url.host == "generativelanguage.googleapis.com":
+                return httpx.Response(429, json={"error": {"message": "Rate limited"}})
+            return completion("An answer")
+
+        client_class = rag.openai.OpenAI
+
+        def client(**kwargs):
+            return client_class(**kwargs, max_retries=0, http_client=httpx.Client(transport=httpx.MockTransport(respond)))
+
+        with (
+            patch.dict(os.environ, {
+                "LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "gemini-fixture",
+                "OPENROUTER_API_KEY": "router-fixture", "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "",
+            }, clear=True),
+            patch.object(rag.openai, "OpenAI", side_effect=client),
+        ):
+            answer, settings = rag._generate_with_fallback(rag.resolve_llm(), "Filled prompt")
+
+        self.assertEqual(answer, "An answer")
+        self.assertEqual(settings["provider"], "openrouter")
+        self.assertEqual([request.url.host for request in requests], ["generativelanguage.googleapis.com", "openrouter.ai"])
+        self.assertEqual([request.headers["Authorization"] for request in requests], ["Bearer gemini-fixture", "Bearer router-fixture"])
+
+    def test_reports_exhausted_providers_and_keeps_content_blocks(self):
+        with patch.dict(os.environ, {
+            "OPENAI_API_KEY": "openai-fixture", "ANTHROPIC_API_KEY": "anthropic-fixture", "GEMINI_API_KEY": "",
+        }, clear=True):
+            for primary_status, expected_status, expected_providers in (
+                (502, 502, ["openrouter", "openai", "anthropic"]),
+                (422, 422, ["openrouter"]),
+            ):
+                with self.subTest(primary_status=primary_status), patch.object(rag, "generate_answer", side_effect=[
+                    rag.OpenRouterAnswerError("OpenRouter failed", status_code=primary_status),
+                    rag.AnswerProviderError("OpenAI failed"),
+                    rag.AnswerProviderError("Anthropic failed"),
+                ]) as generate:
+                    with self.assertRaises(rag.AnswerProviderError) as error:
+                        rag._generate_with_fallback(self.settings, "Filled prompt")
+                    self.assertEqual(error.exception.status_code, expected_status)
+                    self.assertEqual([call.args[0]["provider"] for call in generate.call_args_list], expected_providers)
+                    if primary_status == 502:
+                        self.assertIn("None of the configured providers", str(error.exception))

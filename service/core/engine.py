@@ -49,6 +49,11 @@ def _retrieval_metadata(folder, collection, mode, page_data, prompt, settings):
     corpus = _file_revision(index, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
     if page_data:
         corpus = hashlib.sha256(f"{corpus}:{page_data[2]}".encode()).hexdigest()
+    version = _answer_version(folder, collection, mode, corpus, prompt, settings)
+    return {"retrieval_mode": mode, "corpus_revision": corpus, "answer_version": version}
+
+
+def _answer_version(folder, collection, mode, corpus, prompt, settings):
     version_inputs = {
         "prompt": prompt,
         "persona": folder.name,
@@ -62,8 +67,7 @@ def _retrieval_metadata(folder, collection, mode, page_data, prompt, settings):
         "embedding_revision": globals.config.get("EMBEDDING_REVISION"),
         "model": {key: value for key, value in settings.items() if key != "api_key"},
     }
-    version = hashlib.sha256(json.dumps(version_inputs, sort_keys=True).encode()).hexdigest()
-    return {"retrieval_mode": mode, "corpus_revision": corpus, "answer_version": version}
+    return hashlib.sha256(json.dumps(version_inputs, sort_keys=True).encode()).hexdigest()
 
 
 def _absolute_folder_path(folder_path: str) -> str:
@@ -216,6 +220,13 @@ def run_full_pipeline(
     settings = rag.resolve_llm()
     prompt = rag.get_persona_prompt(persona, prompt_variant)
     metadata = _retrieval_metadata(folder, collection_docs, mode, page_data, prompt, settings)
+
+    def metadata_for_settings(used_settings):
+        corpus = metadata.get("corpus_revision")
+        if used_settings is settings or not corpus:
+            return metadata
+        return {**metadata, "answer_version": _answer_version(folder, collection_docs, mode, corpus, prompt, used_settings)}
+
     version = None if force_fresh else metadata.get("answer_version")
     meta = folder / "persona_meta.json"
     use_video = os.environ.get("HIBIKI_GENERATION_ENABLED", "1") != "0" and (
@@ -229,7 +240,7 @@ def run_full_pipeline(
         # a failed model/database call cannot be mistaken for a valid answer.
         job_data = run_query_and_build_job_data(
             persona, collection_docs, question, prompt_variant=prompt_variant,
-            llm_settings=settings, prompt_template=prompt, page_data=page_data, retrieval_metadata=metadata,
+            llm_settings=settings, prompt_template=prompt, page_data=page_data, metadata_for_settings=metadata_for_settings,
         )
         # Keep generated media in the same Service DB collection queried by the
         # caller. This also permits isolated, repeatable initialization runs.
@@ -239,6 +250,7 @@ def run_full_pipeline(
 
         # SERVICE DB - Search for a similar entry based on answer embedding
         answer = job_data["response"]["answer"]
+        version = None if force_fresh else job_data["configuration"].get("answer_version")
         result, saved_job = _cached_job(persona, collection_service, answer, "answer_embedding", version, use_video)
         if result:
             job_data = saved_job

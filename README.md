@@ -64,6 +64,25 @@ You can also use `python ./hibiki.py` from the repository folder.
 Keep the terminal open while using Hibiki; press **q** or **Ctrl+C** there to stop
 the runner and its services. Closing the browser tab does not stop them.
 
+### Chat providers and fallback
+
+Hibiki starts with `LLM_PROVIDER` if you set it. Otherwise it uses the first
+provider with a saved key in this order: OpenAI, Anthropic, Gemini, OpenRouter.
+If the provider returns an error or an empty answer, Hibiki tries the other
+providers with saved keys in that same order. If a provider explicitly blocks
+the answer, Hibiki asks you to rephrase the question.
+
+To choose a model, set its variable in the `.env` file next to `hibiki.py` and
+restart Hibiki. Each provider uses its own model setting when it serves an
+answer, including during fallback.
+
+| Provider | Model variable | Default |
+| --- | --- | --- |
+| OpenAI | `OPENAI_MODEL` | `model.name` in `service/config/config.yaml` |
+| Anthropic | `ANTHROPIC_MODEL` | `claude-sonnet-5-5` |
+| Gemini | `GEMINI_MODEL` | `gemini-3.6-flash` |
+| OpenRouter | `OPENROUTER_MODEL` | `openrouter/free` |
+
 ### Use OpenRouter for chat
 
 Choose **OpenRouter** in setup or **Settings**, then paste and save your key.

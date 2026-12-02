@@ -140,6 +140,38 @@ class BuildPersonaTests(unittest.TestCase):
             self.assertEqual(switched["response"]["answer"], "New model")
             self.assertEqual(generate.call_count, 3)
 
+    def test_fallback_answers_use_the_serving_providers_cache(self):
+        self.create()
+        self.build()
+        args = (self.identifier, "1", "1", "1", "Πού ζούσατε;")
+        keys = {
+            "LLM_PROVIDER": "gemini",
+            "GEMINI_API_KEY": "gemini-fixture",
+            "OPENAI_API_KEY": "openai-fixture",
+            "OPENAI_MODEL": "fallback-model",
+            "ANTHROPIC_API_KEY": "",
+            "OPENROUTER_API_KEY": "",
+        }
+        responses = [rag.AnswerProviderError("Gemini failed"), "Fallback answer", "Primary answer"]
+        with patch.dict(os.environ, keys), patch.object(rag, "generate_answer", side_effect=responses) as generate:
+            fallback, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertFalse(reused)
+            self.assertEqual(fallback["configuration"]["llm_provider"], "openai")
+            self.assertEqual(fallback["configuration"]["llm_model"], "fallback-model")
+            self.assertEqual(fallback["response"]["answer"], "Fallback answer")
+            self.assertEqual(generate.call_args_list[0].args[1], generate.call_args_list[1].args[1])
+
+            with patch.dict(os.environ, {"LLM_PROVIDER": "openai"}):
+                saved_answer, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertTrue(reused)
+            self.assertEqual(saved_answer["uuid"], fallback["uuid"])
+
+            primary, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertFalse(reused)
+            self.assertEqual(primary["configuration"]["llm_provider"], "gemini")
+            self.assertEqual(primary["response"]["answer"], "Primary answer")
+            self.assertEqual([call.args[0]["provider"] for call in generate.call_args_list], ["gemini", "openai", "gemini"])
+
     def test_answer_version_tracks_prompt_retrieval_and_corpus(self):
         folder = self.root / "persona"
         index = folder / "docs_db" / "collection" / "1" / "storage.sqlite"

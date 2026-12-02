@@ -117,6 +117,32 @@ The script retrieves one shared top-30 list per question. It derives every
 setting from that list and reports gold-evidence recall, mean reciprocal rank,
 token use, and the exact social-sciences evidence rank for `direct_008`.
 
+## Compare Chunk Embedding Models
+
+From `service/`, run the same questions and transcript chunks through each
+embedding model. This uses local CPU inference and leaves the chat index alone.
+
+```bash
+uv run python -m eval.chunk_embeddings eval/questions_v2.json \
+  --chunks db_initializations/docs_db/processed_data/chunks_embeddings.json \
+  --model sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41 \
+  --model sentence-transformers/all-MiniLM-L12-v2 \
+  --top-k 7 30 --output ../.hibiki/evaluations/chunk-embeddings.json
+```
+
+For an imported persona, use its `build/chunks.json` and a question set from the
+same transcripts. Categorized question sets can use `gold_quotes` or quoted
+`evidence_notes`. Imported-persona evaluation files can use `evidence.quote`.
+Use reviewed questions for comparisons you intend to publish. With no `--model`,
+the benchmark uses the Service embedding model and revision.
+
+The report records input hashes, cosine-ranked chunk references for each
+question, and gold-quote recall and mean reciprocal rank at each cutoff. It uses
+the same 60% gold-quote content-word match as the retrieval ablation. Scores
+average across quotes within each question and then across questions. The
+report lists questions without gold quotes separately. Add `@REVISION` to pin a
+Hugging Face model version.
+
 ## Backend Latency Benchmark
 
 Measure startup, database search, cache-miss, and cache-hit latency:
