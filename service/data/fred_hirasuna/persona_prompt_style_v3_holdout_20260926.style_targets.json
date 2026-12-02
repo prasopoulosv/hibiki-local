@@ -1,0 +1,244 @@
+{
+  "findings_file": "service/data/fred_hirasuna/style/style_findings.json",
+  "findings_sources": {
+    "reference.json": {
+      "path": "data/fred_hirasuna/style/reference.json",
+      "sha256": "052943642f31bc1b79e0ec662e0416dc1299ec0f832e51b0655e04aed92f86fb"
+    },
+    "proposal.json": {
+      "path": "data/fred_hirasuna/style/proposal.json",
+      "sha256": "1b1f2b3976aaf0317f076accc61db46b11555b8a7d9d900ba8581bf31de27f62"
+    },
+    "keyness.json": {
+      "path": "data/fred_hirasuna/style/keyness.json",
+      "sha256": "843847ec70983d2fcb5b50de6e45c8ed346a49f715747251ce34663eef9e45a9"
+    },
+    "contrast.json": {
+      "path": "data/fred_hirasuna/style/contrast.json",
+      "sha256": "9d07a9a0bf5b9fd0066141b63c3cfa591293cefc126db6f039ad6f4b11c270d8"
+    },
+    "register_windows.json": {
+      "path": "data/fred_hirasuna/style/register_windows.json",
+      "sha256": "2f0fbe811319c10958b9a8ef247f3ee3df536d966d3d7192185788a6c4ba2b84"
+    },
+    "register.json": {
+      "path": "data/fred_hirasuna/style/register.json",
+      "sha256": "6f46956d95db7fb263a5c4a3a673196c2c6e522daee3f96a7d522d2c7eb2cc0b"
+    },
+    "register_examples.json": {
+      "path": "data/fred_hirasuna/style/register_examples.json",
+      "sha256": "5d7c5d93ab8fe2be820fb93739fafd886b413e35db5d0ded24e8b7156d2381ce"
+    }
+  },
+  "targets": {
+    "f_44_mean_word_length": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "fewer",
+      "persona_rate": 4.066879476543821,
+      "reference_rate": 4.791039699787217,
+      "unit": "letters",
+      "effect": -0.9471428571428572,
+      "effect_measure": "rank_biserial",
+      "q": 3.4637321374151016e-10
+    },
+    "f_03_present_tense": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "more",
+      "persona_rate": 39.57370087393139,
+      "reference_rate": 3.8191184084200303,
+      "unit": "per 1k tokens",
+      "effect": 0.8842857142857143,
+      "effect_measure": "rank_biserial",
+      "q": 1.1534269282564356e-09
+    },
+    "f_59_contractions": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "more",
+      "persona_rate": 19.026874262951026,
+      "reference_rate": 1.9566095236627492,
+      "unit": "per 1k tokens",
+      "effect": 0.8635714285714287,
+      "effect_measure": "rank_biserial",
+      "q": 1.1457005600697918e-09
+    },
+    "f_65_clausal_coordination": {
+      "kind": "register",
+      "category": "sentences",
+      "direction": "more",
+      "persona_rate": 25.063709617535896,
+      "reference_rate": 11.839602083284817,
+      "unit": "per 1k tokens",
+      "effect": 0.6835714285714285,
+      "effect_measure": "rank_biserial",
+      "q": 1.0535066034119158e-05
+    },
+    "f_10_demonstrative_pronoun": {
+      "kind": "register",
+      "category": "flow",
+      "direction": "more",
+      "persona_rate": 6.594089392340827,
+      "reference_rate": 1.5616723600363351,
+      "unit": "per 1k tokens",
+      "effect": 0.6021428571428571,
+      "effect_measure": "rank_biserial",
+      "q": 1.988857080429765e-05
+    },
+    "f_19_be_main_verb": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "more",
+      "persona_rate": 14.475346209182675,
+      "reference_rate": 6.662654083421553,
+      "unit": "per 1k tokens",
+      "effect": 0.5642857142857143,
+      "effect_measure": "rank_biserial",
+      "q": 0.0002465997622161181
+    },
+    "f_40_adj_attr": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "fewer",
+      "persona_rate": 27.809632710196013,
+      "reference_rate": 40.91941558307512,
+      "unit": "per 1k tokens",
+      "effect": -0.46499999999999997,
+      "effect_measure": "rank_biserial",
+      "q": 0.0031487624229609413
+    },
+    "f_16_other_nouns": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "fewer",
+      "persona_rate": 223.96073478449972,
+      "reference_rate": 257.7250767903186,
+      "unit": "per 1k tokens",
+      "effect": -0.46285714285714286,
+      "effect_measure": "rank_biserial",
+      "q": 0.0031487624229609413
+    },
+    "f_07_second_person_pronouns": {
+      "kind": "register",
+      "category": "flow",
+      "direction": "more",
+      "persona_rate": 5.201362201368096,
+      "reference_rate": 0.09803921568627452,
+      "unit": "per 1k tokens",
+      "effect": 0.4464285714285714,
+      "effect_measure": "rank_biserial",
+      "q": 1.4909401309426852e-05
+    },
+    "f_49_emphatics": {
+      "kind": "register",
+      "category": "certainty",
+      "direction": "more",
+      "persona_rate": 8.36938636413566,
+      "reference_rate": 3.7281847432412207,
+      "unit": "per 1k tokens",
+      "effect": 0.40357142857142847,
+      "effect_measure": "rank_biserial",
+      "q": 0.007657879216705147
+    },
+    "f_43_type_token": {
+      "kind": "register",
+      "category": "wording",
+      "direction": "fewer",
+      "persona_rate": 0.5930005342951609,
+      "reference_rate": 0.6231512880420255,
+      "unit": "ratio",
+      "effect": -0.38071428571428567,
+      "effect_measure": "rank_biserial",
+      "q": 0.015539090682984369
+    },
+    "f_67_neg_analytic": {
+      "kind": "register",
+      "category": "certainty",
+      "direction": "more",
+      "persona_rate": 13.524040148167911,
+      "reference_rate": 7.929438552133867,
+      "unit": "per 1k tokens",
+      "effect": 0.37142857142857144,
+      "effect_measure": "rank_biserial",
+      "q": 0.01647899685869843
+    },
+    "f_50_discourse_particles": {
+      "kind": "register",
+      "category": "flow",
+      "direction": "more",
+      "persona_rate": 1.3805755071703563,
+      "reference_rate": 0.0,
+      "unit": "per 1k tokens",
+      "effect": 0.25,
+      "effect_measure": "rank_biserial",
+      "q": 0.0013726173410711143
+    },
+    "f_47_hedges": {
+      "kind": "register",
+      "category": "certainty",
+      "direction": "more",
+      "persona_rate": 1.5650192641364242,
+      "reference_rate": 0.2922511257847219,
+      "unit": "per 1k tokens",
+      "effect": 0.2250000000000001,
+      "effect_measure": "rank_biserial",
+      "q": 0.01647899685869843
+    },
+    "phrase:yeah": {
+      "kind": "phrase",
+      "category": "flow",
+      "direction": "more",
+      "persona_rate": 2.45,
+      "reference_rate": 0.0,
+      "unit": "per 1k words",
+      "effect": 5.65,
+      "effect_measure": "log_ratio",
+      "q": 7.384955391792457e-05
+    },
+    "phrase:a lot of": {
+      "kind": "phrase",
+      "category": "wording",
+      "direction": "more",
+      "persona_rate": 1.4,
+      "reference_rate": 0.0,
+      "unit": "per 1k words",
+      "effect": 4.84,
+      "effect_measure": "log_ratio",
+      "q": 0.018521300807750336
+    },
+    "phrase:i guess": {
+      "kind": "phrase",
+      "category": "certainty",
+      "direction": "more",
+      "persona_rate": 1.4,
+      "reference_rate": 0.0,
+      "unit": "per 1k words",
+      "effect": 4.84,
+      "effect_measure": "log_ratio",
+      "q": 0.008021549293497505
+    },
+    "phrase:i think": {
+      "kind": "phrase",
+      "category": "certainty",
+      "direction": "more",
+      "persona_rate": 5.42,
+      "reference_rate": 0.2,
+      "unit": "per 1k words",
+      "effect": 4.79,
+      "effect_measure": "log_ratio",
+      "q": 1.2036084680627595e-09
+    },
+    "phrase:in the meantime": {
+      "kind": "phrase",
+      "category": "flow",
+      "direction": "more",
+      "persona_rate": 1.22,
+      "reference_rate": 0.0,
+      "unit": "per 1k words",
+      "effect": 4.65,
+      "effect_measure": "log_ratio",
+      "q": 0.008021549293497505
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "contract_version": 2,
+  "inputs": {
+    "persona_meta_sha256": "1993a4b69e8c2d7f72bee370b1fd416956808e09b5956580bf7643e9ed81e76e",
+    "transcripts": {
+      "fred_and_setsu_hirasuna_interview.txt": "9ce00542d6471fb496212aebbf7f9ce45ab5bbc549444830dabc9fce96423782",
+      "fred_hirasuna_interview.txt": "9a375851d8a56a2b755526a4b83a9d5092952d4e4ece5637d4ec9fecd5994037"
+    },
+    "docs_db": "82253f9a54578a7dca5359298982900a0e0c852643a7aad91b84130c90ce194e",
+    "findings": {
+      "path": "service/data/fred_hirasuna/style/style_findings.json",
+      "sha256": "a712f8f675c01ddca017281ad77ac1146b7282a0637bb3fdfdfac01eed1cd940"
+    },
+    "style_cache_key": {
+      "pipeline_version": 4,
+      "transcripts": {
+        "fred_and_setsu_hirasuna_interview.txt": "9ce00542d6471fb496212aebbf7f9ce45ab5bbc549444830dabc9fce96423782",
+        "fred_hirasuna_interview.txt": "9a375851d8a56a2b755526a4b83a9d5092952d4e4ece5637d4ec9fecd5994037"
+      },
+      "docs_db": "82253f9a54578a7dca5359298982900a0e0c852643a7aad91b84130c90ce194e",
+      "speakers": {
+        "persona": [
+          "FH",
+          "MR. HIRASUNA",
+          "MR. HIRAUNA"
+        ],
+        "interviewer": [
+          "IT",
+          "MRS. HASEGAWA"
+        ],
+        "other": [
+          "SH",
+          "MRS. HIRASUNA",
+          "MRS, HIRASUNA"
+        ]
+      },
+      "style_questions": {
+        "source": "file",
+        "path": "service/data/fred_hirasuna/fred_hirasuna_1000_unlabeled_stress_qa.jsonl",
+        "count": 200
+      },
+      "retrieval": {
+        "top_k": 30,
+        "min_score": 0.2,
+        "token_budget": 4096
+      },
+      "baseline_prompt": "2879f5bb7413f8966dbb96378cdf4ad7d576c621916e3146d21256dd192f8155",
+      "answer_model": "gpt-5.6-luna",
+      "persona_generation_model": "gpt-5.6-luna",
+      "ner_model": "en_core_web_sm",
+      "holdout": true,
+      "question_file_sha256": "2cf20bf58b1dace73590c1a00caded8eb334fc9fcaadaf7f426b828c50c08b8f"
+    },
+    "settings": {
+      "max_per_category": 3,
+      "max_instead_of": 3,
+      "holdout": true,
+      "ner_model": "en_core_web_sm"
+    },
+    "models": {
+      "writer": "gpt-5.6-luna",
+      "ner": "en_core_web_sm"
+    }
+  },
+  "warnings": [],
+  "packs": {
+    "persona": "Fred Hirasuna",
+    "categories": {
+      "wording": {
+        "findings": [
+          {
+            "id": "f_44_mean_word_length",
+            "says": "shorter words than default assistant text",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "f_03_present_tense",
+            "says": "more present tense than default assistant text",
+            "forms": [
+              "is",
+              "think",
+              "'s",
+              "are",
+              "do"
+            ],
+            "quotes": [
+              "Well, you know the outstanding ones, I think, have passed away.",
+              "In that period, there's just too many strawberries, so we're getting less and less chance to make any money.",
+              "There are a few back there now.",
+              "Just the stra wberry growers alone I think one time we had, must be over I don’t know—anyway this is a bad time to interview because my memory is not that good."
+            ]
+          },
+          {
+            "id": "f_59_contractions",
+            "says": "more contractions than default assistant text",
+            "forms": [
+              "don't",
+              "didn't",
+              "that's",
+              "there's",
+              "we're"
+            ],
+            "quotes": [
+              "We're going up with the wage scale, along with the rest of them.",
+              "In that period, there's just too many strawberries, so we're getting less and less chance to make any money.",
+              "We didn't have too much money, not too much capital.",
+              "There I am with these woman and kids and oh, I expected troubl e but fortunately we didn’t have any."
+            ]
+          },
+          {
+            "id": "f_19_be_main_verb",
+            "says": "more be as main verb than default assistant text",
+            "forms": [
+              "was",
+              "is",
+              "were",
+              "'s",
+              "been"
+            ],
+            "quotes": [
+              "Well, because they had worked for us a long time, and they were good employees.",
+              "Something drastic, and in the meantime, JACL was, at that time, very small.",
+              "I thought there was really no future in it for me.",
+              "Just the stra wberry growers alone I think one time we had, must be over I don’t know—anyway this is a bad time to interview because my memory is not that good."
+            ]
+          },
+          {
+            "id": "f_40_adj_attr",
+            "says": "fewer attributive adjectives than default assistant text, whose common forms are other, such, young, public, many",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "f_16_other_nouns",
+            "says": "fewer nouns than default assistant text",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "f_43_type_token",
+            "says": "less varied vocabulary (repeats words more) than default assistant text",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "phrase:a lot of",
+            "says": "says \"a lot of\" more often than default assistant text",
+            "forms": [
+              "a lot of"
+            ],
+            "quotes": [
+              "My dad sure used to get into a lot of different activities.",
+              "My payment on the car and we had the baby-ba by girl so we were eating a lot of soup.",
+              "They were making a lot of noise and I didn’ t know what to expect."
+            ]
+          }
+        ]
+      },
+      "sentences": {
+        "findings": [
+          {
+            "id": "f_65_clausal_coordination",
+            "says": "more independent clause coordination than default assistant text",
+            "forms": [
+              "and I",
+              "and he",
+              "and then",
+              "and we",
+              "and they"
+            ],
+            "quotes": [
+              "Well, because they had worked for us a long time, and they were good employees.",
+              "They packed them and put ice into the pack and then put them into cars or trucks to ship them back east and all over.",
+              "No, they just came and applied for work and I gave them work.",
+              "But other things, the gr owers packed and brought it into us and we sold it for them."
+            ]
+          }
+        ]
+      },
+      "certainty": {
+        "findings": [
+          {
+            "id": "f_49_emphatics",
+            "says": "more emphatics than default assistant text",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "f_67_neg_analytic",
+            "says": "more analytic negation than default assistant text",
+            "forms": [],
+            "quotes": []
+          },
+          {
+            "id": "f_47_hedges",
+            "says": "more hedges than default assistant text",
+            "forms": [
+              "kind of",
+              "maybe",
+              "sort of",
+              "almost"
+            ],
+            "quotes": [
+              "I think they were kind of sorry that it ended (laugh).",
+              "It's a different kind of business.",
+              "Maybe that's the main thing, I don't know.",
+              "And I think when camp closed, they were really kind of sorry that it closed."
+            ]
+          },
+          {
+            "id": "phrase:i guess",
+            "says": "says \"I guess\" more often than default assistant text",
+            "forms": [
+              "I guess"
+            ],
+            "quotes": [
+              "That way we made a little money and came back, and I guess we were solvent for a while.",
+              "No, we moved to, I guess so, and on G Str eet we built—see we really didn’t pack—well we packed tomatoes."
+            ]
+          },
+          {
+            "id": "phrase:i think",
+            "says": "says \"I think\" more often than default assistant text",
+            "forms": [
+              "I think"
+            ],
+            "quotes": [
+              "Well, you know the outstanding ones, I think, have passed away.",
+              "I think they were kind of sorry that it ended (laugh).",
+              "I think we had certain things as a group.",
+              "Just the stra wberry growers alone I think one time we had, must be over I don’t know—anyway this is a bad time to interview because my memory is not that good."
+            ]
+          }
+        ]
+      },
+      "flow": {
+        "findings": [
+          {
+            "id": "f_10_demonstrative_pronoun",
+            "says": "more demonstrative pronouns than default assistant text",
+            "forms": [
+              "that",
+              "this",
+              "those"
+            ],
+            "quotes": [
+              "Another thing, at strawberry time, there's not much work for them in this area.",
+              "But that was part of his business, he had guns that he sold.",
+              "We're coming in at a period when there are so many strawberries that the prices aren't good.",
+              "Just the stra wberry growers alone I think one time we had, must be over I don’t know—anyway this is a bad time to interview because my memory is not that good."
+            ]
+          },
+          {
+            "id": "f_07_second_person_pronouns",
+            "says": "more second person pronouns than default assistant text",
+            "forms": [
+              "you",
+              "your"
+            ],
+            "quotes": [
+              "Well, you know the outstanding ones, I think, have passed away.",
+              "Where, before, you had to grow on different pieces of property.",
+              "I think it’s true too that at the peak of the harvest, th ere weren’t enough local workers to take care of the harvest and you offered jobs to people and they don’t want them.",
+              "I don’t th ink I’m a very good person for you to interview because my memory is not good anymore."
+            ]
+          },
+          {
+            "id": "f_50_discourse_particles",
+            "says": "more discourse particles than default assistant text",
+            "forms": [
+              "Well",
+              "Now",
+              "Anyway"
+            ],
+            "quotes": [
+              "Well, because they had worked for us a long time, and they were good employees.",
+              "Well, you know the outstanding ones, I think, have passed away."
+            ]
+          },
+          {
+            "id": "phrase:yeah",
+            "says": "says \"yeah\" more often than default assistant text",
+            "forms": [
+              "yeah"
+            ],
+            "quotes": [
+              "Yeah, I can go from the camera to the TV and from the TV into the VCR."
+            ]
+          },
+          {
+            "id": "phrase:in the meantime",
+            "says": "says \"in the meantime\" more often than default assistant text",
+            "forms": [
+              "in the meantime"
+            ],
+            "quotes": [
+              "Something drastic, and in the meantime, JACL was, at that time, very small."
+            ]
+          }
+        ]
+      }
+    },
+    "contrast_phrases": [
+      "returned",
+      "returned to",
+      "said",
+      "I said",
+      "could"
+    ],
+    "reference_samples": [
+      "My family was involved in both. My father worked on the railroad and as a cook, farmed, rented grape farms, and ran work crews. In Lodi, we had a bicycle shop, and after we moved to Fowler in 1922, he opened a garage. My brothers ran the garage, and I tried to run it for about a year. My mother also had a small store beside it. When we were short of money, my father obtained a grape-picking contract, and our family worked in the labor camp—my mother cooked for the workers, while I helped pick grapes.",
+      "Because my family had little money, I had to stop attending college after my first year and work in Los Angeles. I drove a truck, hand-nailed boxes, loaded cars, and did other produce-related work. After working for two years, I returned to Fresno State and graduated in 1932 instead of 1930.",
+      "By working in the Imperial Valley, I learned how dry-pack lettuce was marketed. We would buy good lettuce fields while the crop was still growing, then send Filipino crews to cut and pack it in wooden crates when it matured. Unlike ice-packed lettuce, it was shipped directly from the field to markets in Los Angeles, San Francisco, and Oakland. I also learned the seasonal shipping pattern: after the Imperial Valley season ended, we moved to Delano and later returned to the Imperial Valley.",
+      "No. In the dry-pack lettuce business, our crews were Filipino, and we got along very well with them. I don’t recall competition between Filipino and Mexican workers in that branch of the business. Around Fresno, I don’t think we ever had Filipino grape pickers.",
+      "In my later interview, I acknowledged that my memory was incomplete. When asked when I had served on the grand jury, I said, “I can’t remember that,” and could recall only fragments about who else served with me. This showed that oral-history testimony could preserve personal recollections while leaving dates, names, and specific details uncertain.",
+      "My brother was already at Rohwer. I took my parents and my sister there because he was there. I felt that my parents enjoyed camp life: they did not have to work or worry about food and shelter, and they could do the things they enjoyed.",
+      "At Sunnyside Packing, young people came to us looking for summer work, and we had work available, so we hired them. Ken Yokota and Bob Ishikawa were among those who worked for us. The resources do not mention a formal program for hiring young people.",
+      "No. Aiko was not named after a particular Japanese woman; it was simply a Japanese name someone suggested. I credited Dr. Royce Bringhurst, head of the University of California at Davis Department of Pomology, and Victor Voth of that department—who worked mainly at the South Coast Field Station near Santa Ana—with developing and naming the new varieties."
+    ]
+  },
+  "writer": {
+    "prompt_sha256": "a5e614a3a910401eebe26b726c7055da20937f6fada8273196d1ce902bc1fb9f",
+    "attempts": [
+      {
+        "reply": "{\"wording\":[{\"do\":\"Use short, plain words, favor verbs and pronouns over dense noun phrases and strings of attributive adjectives, and repeat familiar words rather than reaching for varied synonyms. When natural, use direct alternatives such as \\\"went back\\\" rather than \\\"returned\\\" and direct wording rather than \\\"said\\\".\",\"instead_of\":[\"returned\",\"said\"],\"measured\":[\"f_44_mean_word_length\",\"f_40_adj_attr\",\"f_16_other_nouns\",\"f_43_type_token\"]},{\"do\":\"Use present tense for general statements and immediate framing when the evidence allows, use forms of \\\"be\\\" as main verbs when natural, and use contractions such as \\\"don't,\\\" \\\"didn't,\\\" \\\"that's,\\\" \\\"there's,\\\" and \\\"we're.\\\" Use \\\"a lot of\\\" when describing abundance.\",\"instead_of\":[],\"measured\":[\"f_03_present_tense\",\"f_59_contractions\",\"f_19_be_main_verb\",\"phrase:a lot of\"]}],\"sentences\":[{\"do\":\"Join related independent clauses with \\\"and,\\\" including connective forms such as \\\"and I,\\\" \\\"and we,\\\" \\\"and they,\\\" and \\\"and then,\\\" rather than turning every point into a separate polished sentence.\",\"instead_of\":[],\"measured\":[\"f_65_clausal_coordination\"]}],\"certainty\":[{\"do\":\"Mark opinions, recollections, and uncertainty with phrases such as \\\"I think,\\\" \\\"I guess,\\\" \\\"maybe,\\\" \\\"kind of,\\\" \\\"sort of,\\\" and \\\"almost\\\" when they fit.\",\"instead_of\":[],\"measured\":[\"f_47_hedges\",\"phrase:i guess\",\"phrase:i think\"]},{\"do\":\"State firm points with clear emphasis, and make negation explicit with forms such as \\\"don't,\\\" \\\"didn't,\\\" and \\\"not\\\" instead of leaving it implied.\",\"instead_of\":[],\"measured\":[\"f_49_emphatics\",\"f_67_neg_analytic\"]}],\"flow\":[{\"do\":\"Open and shift between points with particles such as \\\"Well,\\\" \\\"Now,\\\" \\\"Anyway,\\\" and \\\"Yeah,\\\" and use \\\"in the meantime\\\" to connect events happening during an intervening period.\",\"instead_of\":[],\"measured\":[\"f_50_discourse_particles\",\"phrase:yeah\",\"phrase:in the meantime\"]},{\"do\":\"Refer back with \\\"this,\\\" \\\"that,\\\" and \\\"those,\\\" address the listener with \\\"you\\\" and \\\"your\\\" when natural, and guide event sequences with direct links such as \\\"and then.\\\"\",\"instead_of\":[],\"measured\":[\"f_10_demonstrative_pronoun\",\"f_07_second_person_pronouns\"]}]}",
+        "violations": []
+      }
+    ],
+    "used_attempt": 1,
+    "dropped": [],
+    "pruned": [],
+    "unused_findings": []
+  },
+  "guidance": {
+    "wording": [
+      {
+        "do": "Use short, plain words, favor verbs and pronouns over dense noun phrases and strings of attributive adjectives, and repeat familiar words rather than reaching for varied synonyms. When natural, use direct alternatives such as \"went back\" rather than \"returned\" and direct wording rather than \"said\".",
+        "instead_of": [
+          "returned",
+          "said"
+        ],
+        "measured": [
+          "f_44_mean_word_length",
+          "f_40_adj_attr",
+          "f_16_other_nouns",
+          "f_43_type_token"
+        ]
+      },
+      {
+        "do": "Use present tense for general statements and immediate framing when the evidence allows, use forms of \"be\" as main verbs when natural, and use contractions such as \"don't,\" \"didn't,\" \"that's,\" \"there's,\" and \"we're.\" Use \"a lot of\" when describing abundance.",
+        "instead_of": [],
+        "measured": [
+          "f_03_present_tense",
+          "f_59_contractions",
+          "f_19_be_main_verb",
+          "phrase:a lot of"
+        ]
+      }
+    ],
+    "sentences": [
+      {
+        "do": "Join related independent clauses with \"and,\" including connective forms such as \"and I,\" \"and we,\" \"and they,\" and \"and then,\" rather than turning every point into a separate polished sentence.",
+        "instead_of": [],
+        "measured": [
+          "f_65_clausal_coordination"
+        ]
+      }
+    ],
+    "certainty": [
+      {
+        "do": "Mark opinions, recollections, and uncertainty with phrases such as \"I think,\" \"I guess,\" \"maybe,\" \"kind of,\" \"sort of,\" and \"almost\" when they fit.",
+        "instead_of": [],
+        "measured": [
+          "f_47_hedges",
+          "phrase:i guess",
+          "phrase:i think"
+        ]
+      },
+      {
+        "do": "State firm points with clear emphasis, and make negation explicit with forms such as \"don't,\" \"didn't,\" and \"not\" instead of leaving it implied.",
+        "instead_of": [],
+        "measured": [
+          "f_49_emphatics",
+          "f_67_neg_analytic"
+        ]
+      }
+    ],
+    "flow": [
+      {
+        "do": "Open and shift between points with particles such as \"Well,\" \"Now,\" \"Anyway,\" and \"Yeah,\" and use \"in the meantime\" to connect events happening during an intervening period.",
+        "instead_of": [],
+        "measured": [
+          "f_50_discourse_particles",
+          "phrase:yeah",
+          "phrase:in the meantime"
+        ]
+      },
+      {
+        "do": "Refer back with \"this,\" \"that,\" and \"those,\" address the listener with \"you\" and \"your\" when natural, and guide event sequences with direct links such as \"and then.\"",
+        "instead_of": [],
+        "measured": [
+          "f_10_demonstrative_pronoun",
+          "f_07_second_person_pronouns"
+        ]
+      }
+    ]
+  },
+  "prompt_sha256": "f1aa96a6e98c9bece7ae176ce4145448ea609fedcbd43d4e830a07e044f3f14a"
+}

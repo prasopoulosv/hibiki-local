@@ -5,8 +5,9 @@ __pycache__/
 .DS_Store
 tools-local/
 .hibiki/
-# Imported personas and build artifacts stay local. Bundled files remain tracked.
-/service/data/*/
+
+# Ignore logs
+/service/data/logs
 
 # Archive photos for the gallery: downloaded from the archives by
 # service/db_initializations/gallery_db/processed_data/download_images.py, not shipped.

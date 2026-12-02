@@ -1,0 +1,41 @@
+{
+  "_about": "Questions the chat page offers visitors: starters as buttons before the first question, suggestions as they type. Drawn from questions the interviews answer (eval/questions_v2.json). Edit freely; record the starters' videos so they play at once.",
+  "starters": [
+    "How did you feel when Pearl Harbor happened?",
+    "Where did your family go during the war?",
+    "What exactly is chick sexing?",
+    "Why did you leave college?"
+  ],
+  "suggestions": [
+    "Who are you?",
+    "Where were you born, and where did you grow up?",
+    "What high school did you attend?",
+    "What did you study at Fresno State?",
+    "Why did you leave college?",
+    "How many brothers and sisters did you have?",
+    "Where in Japan was your family from?",
+    "What was your father like as a worker?",
+    "Tell me about a time when money was tight.",
+    "What kind of work did you do in Los Angeles?",
+    "When did you first join the JACL?",
+    "What made the JACL important during the war?",
+    "How did you feel when Pearl Harbor happened?",
+    "Where did your family go during the war?",
+    "How did you get permission to leave California during the evacuation?",
+    "What was the drive to Minnesota like?",
+    "What made Minnesota different from California during the war?",
+    "What happened to your parents during the war?",
+    "What exactly is chick sexing?",
+    "How did the chick-sexing business make money?",
+    "What produce company did you help start after the war?",
+    "Did you know bookkeeping when you first took that job?",
+    "Why did you make your longtime employees shareholders?",
+    "How did Japanese strawberry growers organize before and after the war?",
+    "Why are there fewer Japanese strawberry growers now?",
+    "What did you think of Cesar Chavez and the farm workers' union?",
+    "What was difficult about being Nisei before the war?",
+    "How did the war change Japanese American leadership?",
+    "What role did family play in your life?",
+    "What do you think people should remember about the evacuation?"
+  ]
+}
