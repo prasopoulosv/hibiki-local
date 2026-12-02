@@ -179,6 +179,51 @@ pilot) are not in the repo. They are attached to the
 
 ## Imported personas
 
+### Run the Mikis evaluation suite
+
+Run this command from the repository root with Python 3.12.
+
+```bash
+python tools/run_mikis_evaluation.py
+```
+
+Set up the Service environment and configure an answer provider and judge
+credentials. The runner uses the repository's OpenAI judge defaults, or Gemini
+when Gemini is the only judge credential available. Set `GEMINI_MODEL` to choose
+the Gemini model or use `--judge-model`, `--judge-base-url`, and
+`--judge-api-key-env` to configure the judges separately.
+
+Install OmniVoice for the audio evaluation. For video, start Hibiki with Mikis
+selected, OmniVoice and talking video enabled, and all three driving samples in
+place. The runner uses your running stack and accepts `--service-port` and
+`--upload-port` if Hibiki moved either port. Both media stages use FFmpeg.
+
+- **Text** runs retrieval ablation, generates both prompt variants for every
+  question, grades them with the absolute and claim-level judges, and writes a
+  scorecard.
+- **Text cache** measures miss and hit latency with an isolated Service DB and
+  verifies the reported cache flags.
+- **Audio** synthesizes Greek reference answers, checks that the WAVs decode
+  and contain audible signal, and reports generation time, real-time factor,
+  and Whisper word and character error rates.
+- **Video** measures cold generation and warm cache-hit latency, checks that the
+  final MP4 decodes with audio and video, and verifies that the repeat request
+  serves the same saved file. Benchmark videos remain in the local Service DB
+  under separate collections.
+
+The default question file is the ten-question development set. Use
+`--questions PATH` for another categorized set and `--media-samples N` to
+change the default of three full-coverage questions per media stage. Reports
+and generated WAVs go under `.hibiki/evaluations/`. Each run writes a
+`summary.json` and exits with an error if any requested stage fails.
+
+```bash
+python tools/run_mikis_evaluation.py --dry-run
+python tools/run_mikis_evaluation.py --only text text-cache
+```
+
+### Run individual evaluations
+
 Run these commands from `service/`. Select the persona and its embedding model
 for this process with `HIBIKI_PERSONA`, `HIBIKI_LANGUAGE`, and
 `HIBIKI_EMBEDDING_MODEL`. The evaluation uses the selected persona's local
