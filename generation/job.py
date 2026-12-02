@@ -141,16 +141,19 @@ def job(uuid, gpu_id):
     print("3 ATTEMPING TO GENERATE TRANSITION")
     write_progress(job_folder, "finishing")
     if run_transition_and_finalize:    
-        run_timed_stage(
+        cutaway = run_timed_stage(
             "transition_and_smmm_seconds",
             generate_video_with_transition,
             job_folder,
             samples_folder,
             gpu_id,
+            job_data.get("cutaways"),
         )
 
         if not os.path.isfile(final_video_path):
             raise RuntimeError("Transition/finalization failed")
+        if cutaway:
+            job_data["cutaway"] = {"kind": cutaway, **job_data["cutaways"][cutaway]}
     else:
         print("[DEBUG] Transition/finalization disbaled; "
               "using fallback final video"
@@ -160,6 +163,7 @@ def job(uuid, gpu_id):
             final_video_path,
         )
 
+    job_data.pop("cutaways", None)
     timings["generation_total_seconds"] = round(
         time.monotonic() - generation_started, 3
     )

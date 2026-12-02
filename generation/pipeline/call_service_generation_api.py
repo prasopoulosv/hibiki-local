@@ -6,6 +6,7 @@ if project_root not in sys.path:
 import globals
 from local_access import internal_headers
 from utils.zip_utils import zip_folder
+from pipeline.cutaways import MEDIA_FOLDER
 
 
 
@@ -217,6 +218,7 @@ def cleanup_generation_folder(folder_path):
         "img1",
         "img2",
         "listening_video_formatted",
+        MEDIA_FOLDER,
         "progress",  # the chat page's progress bar, only meaningful while generating
     ]
 

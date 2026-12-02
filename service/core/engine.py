@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import zipfile
+from pathlib import Path
 
 import requests
 import globals
@@ -16,6 +17,7 @@ from db_schemas.gallery_db_logic import question_for_photos, search_gallery
 from qdrant_client import models
 
 from core import video_guard
+from core.cutaways import MAX_MEDIA_BYTES, MEDIA_MEMBERS, MIKIS, select_cutaways
 from core.local_access import internal_headers
 from core.prompt_store import PromptSetupError
 from core.rag import run_query_and_build_job_data
@@ -27,11 +29,25 @@ def _absolute_folder_path(folder_path: str) -> str:
     return os.path.join(project_root, folder_path)
 
 
-def _submit_generation_job(job_data: dict) -> None:
+def _submit_generation_job(job_data: dict, cutaways=None) -> None:
     archive_buffer = io.BytesIO()
     with zipfile.ZipFile(
         archive_buffer, mode="w", compression=zipfile.ZIP_DEFLATED
     ) as archive:
+        if cutaways:
+            details, paths = cutaways
+            attached = {}
+            for kind, path in paths.items():
+                try:
+                    with path.open("rb") as media:
+                        contents = media.read(MAX_MEDIA_BYTES + 1)
+                except OSError:
+                    continue
+                if 0 < len(contents) <= MAX_MEDIA_BYTES:
+                    archive.writestr(MEDIA_MEMBERS[kind], contents)
+                    attached[kind] = details[kind]
+            if attached:
+                job_data = {**job_data, "cutaways": attached}
         archive.writestr(
             "job_data.json",
             json.dumps(job_data, indent=4, ensure_ascii=False),
@@ -70,7 +86,7 @@ def _saved_answer(client, collection: str, text: str, vector_name: str):
     return None
 
 
-def send_to_video(job_data: dict) -> None:
+def send_to_video(job_data: dict, cutaways=None) -> None:
     """Send a new answer off to be recorded. A hosted run checks it first
     (core/video_guard.py); a skipped answer says why in video_skipped."""
     job_data["generation_pending"] = False
@@ -80,7 +96,7 @@ def send_to_video(job_data: dict) -> None:
             job_data["video_skipped"] = skipped
             return
     try:
-        _submit_generation_job(job_data)
+        _submit_generation_job(job_data, cutaways)
         job_data["generation_pending"] = True
     except requests.RequestException as exc:
         print(f"[WARN] Video generation unavailable; returning the text answer: {type(exc).__name__}")
@@ -124,6 +140,7 @@ def run_full_pipeline(
         result = _saved_answer(service_client, collection_service, answer, "answer_embedding")
         service_client.close()
 
+    generate_mikis_video = False
     if result:
         #print(f"Service match found: {result}")
         service_folder_path = _absolute_folder_path(result["folder_path"])
@@ -140,7 +157,10 @@ def run_full_pipeline(
             meta = json.load(file)
         legacy = persona == "fred_hirasuna"
         if os.environ.get("HIBIKI_GENERATION_ENABLED", "1") != "0" and (legacy or meta.get("video_ready")):
-            send_to_video(job_data)
+            if persona == MIKIS:
+                generate_mikis_video = True
+            else:
+                send_to_video(job_data)
         service_folder_path = placeholder_folder_path
         service_match_found = False
         service_score = 0
@@ -148,9 +168,20 @@ def run_full_pipeline(
     # GALLERY DB - Search for similar multimedia entries
     answer = job_data["response"]["answer"]
     # The visitor's own question, even when the answer is a saved one from another asker.
+    photo_question = question_for_photos(question, answer)
+    can_add_cutaways = generate_mikis_video and bool(photo_question)
     gallery_matches = search_gallery(
-        persona, collection_gallery, answer, question=question_for_photos(question, answer)
+        persona, collection_gallery, answer, question=photo_question, include_answer_score=can_add_cutaways
     )
+    if generate_mikis_video:
+        cutaways = None
+        if can_add_cutaways:
+            photos = [photo for photo in gallery_matches if photo.get("answer_score") is not None]
+            cutaways = select_cutaways(Path(project_root) / "data" / persona, answer, photos)
+            for photo in gallery_matches:
+                photo.pop("answer_score", None)
+        send_to_video(job_data, cutaways)
+
     if gallery_matches:
         #print("\nSufficiently similar gallery match found.")
         gallery_match_found = True

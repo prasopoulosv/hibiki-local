@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 import subprocess
 from pipeline.cartoonize import cartoonize_video
+from pipeline.cutaways import render_cutaway
 
 def reformat_video2_to_match_video1(
     video1_path, video2_path, gpu_id, output_path=None
@@ -206,7 +207,7 @@ def get_audio_codec(file_path, gpu_id):
     result = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
     return result.stdout.decode().strip()
 
-def generate_video_with_transition(folder_uuid, folder_reference, gpu_id,):
+def generate_video_with_transition(folder_uuid, folder_reference, gpu_id, cutaways=None):
     print(f"[INFO] Loading VIDEO TRANSITION on GPU ID: {gpu_id}")
     generated_video_path = os.path.join(folder_uuid, "generated_video.mp4")
     listening_video_path = os.path.join(folder_reference, "listening_video.mp4")
@@ -240,3 +241,4 @@ def generate_video_with_transition(folder_uuid, folder_reference, gpu_id,):
     )
     cartoonize_video(folder_uuid, final_video_path, gpu_id)
     fix_codec(folder_uuid, final_video_path, gpu_id)
+    return render_cutaway(folder_uuid, cutaways)

@@ -187,6 +187,29 @@ Under **Optional media and evaluation**, choose **Review questions** to check th
 report. Generation and judging use your API key; generated questions and automated
 scores do not substitute for a reviewed evaluation set.
 
+### Cutaways in Mikis’s videos
+
+New Mikis videos can show a relevant gallery image for up to four seconds
+while he speaks. If the answer names a song with a local excerpt, the video
+plays up to eight seconds of that excerpt after the narration, then returns
+to the listening loop. The MP4 includes the source credit in its metadata.
+
+To add a song, create `service/data/mikis_theodorakis/assets/cutaways/` and
+place a recording excerpt you have permission to use in that folder. Add a
+`songs.json` file in the same folder. Use aliases for other spellings or forms
+the answer might use.
+
+```json
+[
+  {
+    "title": "Το γελαστό παιδί",
+    "aliases": ["Γελαστό παιδί"],
+    "file": "gelasto-paidi-excerpt.mp3",
+    "source": "Recording and performer credit"
+  }
+]
+```
+
 ## Put it online
 
 Hosted mode serves the chat page to the public through a

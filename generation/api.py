@@ -1,5 +1,6 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from io import BytesIO
+from pathlib import Path
 import os
 import json
 import shutil
@@ -11,6 +12,7 @@ from job_engine.job_management import print_all_jobs
 from job_progress import read_progress
 import globals
 from local_access import internal_only
+from pipeline.cutaways import MAX_MEDIA_BYTES, MEDIA_FOLDER, MEDIA_MEMBERS
 app = FastAPI()
 # Only the Service sends anything here: no browser access, and it must know the secret.
 internal_only(app)
@@ -31,6 +33,22 @@ async def submit_job(file: UploadFile = File(...)):
                     status_code=400, detail="Archive does not contain job_data.json"
                 ) from exc
 
+            cutaway_assets = {}
+            cutaway_details = {}
+            candidates = job_data.pop("cutaways", None)
+            for kind, name in MEDIA_MEMBERS.items():
+                if not isinstance(candidates, dict) or not isinstance(candidates.get(kind), dict):
+                    continue
+                try:
+                    entry = archive.getinfo(name)
+                    if 0 < entry.file_size <= MAX_MEDIA_BYTES:
+                        cutaway_assets[name] = archive.read(entry)
+                        cutaway_details[kind] = candidates[kind]
+                except (KeyError, zipfile.BadZipFile, RuntimeError, NotImplementedError):
+                    continue
+            if cutaway_details:
+                job_data["cutaways"] = cutaway_details
+
         uuid = job_data.get("uuid")
         if not uuid:
             raise HTTPException(status_code=400, detail="UUID not found in job data")
@@ -40,10 +58,17 @@ async def submit_job(file: UploadFile = File(...)):
             raise HTTPException(status_code=400, detail="Invalid job UUID") from exc
 
         # Create job folder
-        folder_path = os.path.join("data", "generation_db", uuid)
-        if os.path.exists(folder_path):
-            raise HTTPException(status_code=409, detail=f"Job {uuid} already exists")
-        os.makedirs(folder_path)
+        target = os.path.join("data", "generation_db", uuid)
+        try:
+            os.makedirs(target)
+        except FileExistsError as exc:
+            raise HTTPException(status_code=409, detail=f"Job {uuid} already exists") from exc
+        folder_path = target
+        if cutaway_assets:
+            media_folder = Path(folder_path) / MEDIA_FOLDER
+            media_folder.mkdir()
+            for name, contents in cutaway_assets.items():
+                (media_folder / name).write_bytes(contents)
         
         # Save JSON data
         json_path = os.path.join(folder_path, "job_data.json")

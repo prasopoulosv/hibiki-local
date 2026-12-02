@@ -138,7 +138,7 @@ def question_for_photos(question: str, answer: str):
 
 
 def search_gallery(persona: str, collection_name: str, query: str, limit: int = globals.GALLERY_DB_TOP_K,
-                   question: str = None):
+                   question: str = None, include_answer_score: bool = False):
     """
     Search the gallery for photos whose caption matches the answer (query) or, when
     given, the visitor's question. Captions describe what a photo shows, while answers
@@ -149,13 +149,16 @@ def search_gallery(persona: str, collection_name: str, query: str, limit: int = 
     client = get_gallery_client(persona)
     try:
         best = {}
-        for text in texts:
+        answer_scores = {}
+        for index, text in enumerate(texts):
             for hit in client.search(
                 collection_name=collection_name,
                 query_vector=get_embedding(text),
                 limit=limit,
                 score_threshold=globals.GALLERY_DB_SCORE_THRESHOLD
             ):
+                if index == 0:
+                    answer_scores[hit.id] = hit.score
                 if hit.id not in best or hit.score > best[hit.id].score:
                     best[hit.id] = hit
     finally:
@@ -167,7 +170,8 @@ def search_gallery(persona: str, collection_name: str, query: str, limit: int = 
         "original_filename": r.payload.get("original_filename"),
         "caption": r.payload["caption"],
         "source": r.payload["source"],
-        "score": r.score
+        "score": r.score,
+        **({"answer_score": answer_scores.get(r.id)} if include_answer_score else {}),
     } for r in results]
 
 # Debug/test

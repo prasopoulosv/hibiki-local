@@ -41,12 +41,13 @@ class FakeClient:
 
 
 class SearchGalleryTests(unittest.TestCase):
-    def search(self, hits_by_text, question=None, limit=3):
+    def search(self, hits_by_text, question=None, limit=3, include_answer_score=False):
         client = FakeClient(hits_by_text)
         with patch.object(gallery, "get_gallery_client", return_value=client), \
                 patch.object(gallery, "get_embedding", side_effect=lambda text: text), \
                 patch.object(gallery.globals, "GALLERY_DB_SCORE_THRESHOLD", 0.5):
-            results = gallery.search_gallery("fred", "1", ANSWER, limit=limit, question=question)
+            results = gallery.search_gallery("fred", "1", ANSWER, limit=limit, question=question,
+                                             include_answer_score=include_answer_score)
         self.assertTrue(client.closed)
         return client, results
 
@@ -72,6 +73,14 @@ class SearchGalleryTests(unittest.TestCase):
         )
         self.assertEqual([(r["original_filename"], r["score"]) for r in results],
                          [("b", 0.80), ("a", 0.70), ("c", 0.60)])
+
+    def test_video_can_distinguish_photos_matching_the_spoken_answer(self):
+        _, results = self.search(
+            {ANSWER: [point(1, 0.65, "answer")], QUESTION: [point(2, 0.85, "question"), point(1, 0.75, "answer")]},
+            question=QUESTION, include_answer_score=True,
+        )
+        self.assertEqual([(r["original_filename"], r["answer_score"]) for r in results],
+                         [("question", None), ("answer", 0.65)])
 
 
 class QuestionForPhotosTests(unittest.TestCase):
