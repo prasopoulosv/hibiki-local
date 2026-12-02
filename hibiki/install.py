@@ -130,7 +130,7 @@ def voice_model_steps(generation: Path, provider: str) -> list[Step]:
     if provider == "omnivoice":
         root = voice.model_root(provider, generation)
         python = voice.interpreter(provider, generation)
-        return [
+        plan = [
             Step("models-omnivoice-env", "Creating the OmniVoice environment",
                  lambda out: run_command(["uv", "venv", "--python", "3.12", str(python.parent.parent)], out),
                  done=lambda: python.is_file()),
@@ -142,6 +142,10 @@ def voice_model_steps(generation: Path, provider: str) -> list[Step]:
                                           "--download", str(root)], out),
                  done=lambda: voice.installed(provider, generation), measure=generation / "models"),
         ]
+        if sys.platform.startswith("linux") and system.gpu_backend() == "cuda":
+            plan.append(Step("models-omnivoice-kernels", "Preparing optional OmniVoice CUDA kernels",
+                             lambda out: _omnivoice_kernels(generation, root, python, out)))
+        return plan
     if provider != "indextts2":
         raise ValueError("Unknown voice model")
     models = generation / "models"
@@ -206,6 +210,15 @@ def _omnivoice_dependencies(generation: Path, out: Listener) -> None:
         _require_rocm(python)
     personas.write_json(_omnivoice_marker(voice.model_root("omnivoice", generation), python),
                         {"version": voice.OMNIVOICE_VERSION})
+
+
+def _omnivoice_kernels(generation: Path, root: Path, python: Path, out: Listener) -> None:
+    try:
+        run_command(["uv", "pip", "install", "--python", str(python), "kernels==0.19.1"], out)
+        run_command([str(python), str(generation / "pipeline/omnivoice_inference.py"),
+                     "--download-kernels", str(root)], out)
+    except (ui.Abort, OSError):
+        out.say("Couldn't prepare the optional OmniVoice kernels. OmniVoice can use standard PyTorch operations.", "warn")
 
 
 def model_steps(generation: Path) -> list[Step]:

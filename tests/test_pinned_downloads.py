@@ -56,6 +56,31 @@ class HuggingFaceTests(unittest.TestCase):
         for repo, options in calls:
             self.assertRegex(options.get("revision", ""), COMMIT, repo)
 
+    def test_omnivoice_kernel_setup_reuses_the_pinned_cache(self):
+        spec = importlib.util.spec_from_file_location(
+            "omnivoice_inference", REPO / "generation" / "pipeline" / "omnivoice_inference.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        calls = []
+
+        def install_kernel(repo, *, local_files_only=False, **options):
+            calls.append((repo, options, local_files_only))
+            if len(calls) == 1:
+                raise FileNotFoundError("Empty cache")
+
+        fake_torch = types.SimpleNamespace(cuda=types.SimpleNamespace(is_available=lambda: True),
+                                           version=types.SimpleNamespace(hip=None))
+        fake_kernels = types.SimpleNamespace(install_kernel=install_kernel)
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"torch": fake_torch, "kernels": fake_kernels}), \
+                patch.dict(module.os.environ):
+            root = Path(tmp)
+            module.download_kernels(root)
+            module.download_kernels(root)
+            self.assertEqual(module.os.environ["KERNELS_CACHE"], str(root.resolve() / "kernels"))
+        self.assertRegex(module.KERNEL_REVISION, COMMIT)
+        self.assertEqual(calls, [("kernels-community/liger-kernels", {"revision": module.KERNEL_REVISION, "backend": "cuda"}, local)
+                                 for local in (True, False, True)])
+
 
 class VoiceCodeTests(unittest.TestCase):
     def test_the_voice_model_code_is_one_fixed_commit(self):
