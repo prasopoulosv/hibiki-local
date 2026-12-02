@@ -34,7 +34,7 @@ rest. The download needs no git, Python or Node.js of your own.
 ```bash
 git clone https://github.com/AIISLab/Hibiki
 cd Hibiki
-./hibiki.sh go          # on Windows: hibiki.cmd go
+./hibiki.sh             # on Windows: hibiki.cmd
 ```
 
 The shortcuts run Hibiki with [uv](https://docs.astral.sh/uv/)'s Python 3.12
@@ -58,9 +58,9 @@ retry there. Reopen Hibiki after an interruption to resume setup.
 For terminal diagnostics, `./hibiki.sh check` (Windows: `hibiki.cmd check`)
 lists every problem at once.
 
-After setup, run `python ./hibiki.py` from the repository folder to start the
+Once setup is complete, the same command starts the
 services with **both the terminal log dashboard and the browser monitor**.
-The equivalent shortcuts are `./hibiki.sh` and, on Windows, `hibiki.cmd`.
+You can also use `python ./hibiki.py` from the repository folder.
 Keep the terminal open while using Hibiki; press **q** or **Ctrl+C** there to stop
 the runner and its services. Closing the browser tab does not stop them.
 
@@ -278,7 +278,7 @@ Choose how to open Hibiki from the repository folder:
 
 | Command | What opens |
 | --- | --- |
-| `python ./hibiki.py` | Terminal log dashboard and browser monitor |
+| `python ./hibiki.py` | Guided browser setup if needed, otherwise the terminal log dashboard and browser monitor |
 | `python ./hibiki.py run` | Terminal log dashboard only |
 | `python ./hibiki.py run --dashboard` | Terminal log dashboard and browser monitor, explicitly |
 | `python ./hibiki.py go` | Guided browser setup and browser runner |
@@ -286,8 +286,8 @@ Choose how to open Hibiki from the repository folder:
 
 You can replace `python ./hibiki.py` with `./hibiki.sh` on Linux/macOS or
 `hibiki.cmd` on Windows. Double-clicking **Start Hibiki** opens the guided browser
-flow. The default command checks the existing installation before starting;
-if checks fail, use `go` to finish setup.
+flow. The default command opens that same flow automatically when something
+still needs to be set up.
 
 The terminal dashboard appears when input and output are attached to a terminal.
 It uses Textual, whose
