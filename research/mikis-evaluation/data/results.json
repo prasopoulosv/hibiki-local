@@ -1,0 +1,1401 @@
+{
+  "checkout": "551949c090491d65602c8b5cef59b0e9415d3560",
+  "historical_offline": {
+    "recall": [
+      0.864,
+      0.909
+    ],
+    "mrr": [
+      0.55,
+      0.667
+    ]
+  },
+  "historical_nemotron": {
+    "metric_names": [
+      "claim_faithfulness",
+      "grounding_precision",
+      "gold_answer_claim_recall",
+      "rubric_mean"
+    ],
+    "active": [
+      0.891,
+      0.763,
+      0.727,
+      4.14
+    ],
+    "revised": [
+      0.88,
+      0.722,
+      0.682,
+      3.97
+    ]
+  },
+  "fred_table1": {
+    "retrieval_recall": 0.889,
+    "retrieval_mrr": 0.503,
+    "retriever_claim_recall": 0.932,
+    "gold_answer_claim_precision": 0.686,
+    "claim_faithfulness": 0.982,
+    "grounding_precision": 0.899,
+    "gold_answer_claim_recall": 0.655,
+    "rubric_mean": 4.5
+  },
+  "rebuilt_retrieval": {
+    "passages": {
+      "full_witness_recall": 0.45454545454545453,
+      "full_witness_mrr": 0.2803030303030303
+    },
+    "pages_and_passages": {
+      "full_witness_recall": 0.8181818181818182,
+      "full_witness_mrr": 0.6666666666666666
+    }
+  },
+  "runs": {
+    "partial": {
+      "reviewed_responses": 12,
+      "reader_mean": {
+        "passages": {
+          "claim_faithfulness": 1.0,
+          "grounding_precision": 0.6368727598566308,
+          "gold_answer_claim_recall": 0.6,
+          "rubric_mean": 4.085714285714285
+        },
+        "pages_and_passages": {
+          "claim_faithfulness": 0.9501748251748252,
+          "grounding_precision": 0.6442935848476647,
+          "gold_answer_claim_recall": 0.8,
+          "rubric_mean": 4.185714285714286
+        }
+      },
+      "readers": {
+        "1": {
+          "passages": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6368727598566308,
+            "gold_answer_claim_recall": 0.6,
+            "faithfulness_n": 4,
+            "rubric_mean": 4.085714285714285,
+            "rubric_by_dimension": {
+              "groundedness": 5,
+              "voice_fidelity": 3.4,
+              "source_phrasing": 4,
+              "factual_accuracy": 4.2,
+              "completeness": 3.4,
+              "answer_relevance": 3.6,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 1,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "pages_and_passages": {
+            "claim_faithfulness": 0.9772727272727273,
+            "grounding_precision": 0.6442935848476647,
+            "gold_answer_claim_recall": 0.8,
+            "faithfulness_n": 4,
+            "rubric_mean": 4.2,
+            "rubric_by_dimension": {
+              "groundedness": 4.8,
+              "voice_fidelity": 3.6,
+              "source_phrasing": 4,
+              "factual_accuracy": 4,
+              "completeness": 4.2,
+              "answer_relevance": 3.8,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 1,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        },
+        "2": {
+          "passages": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6368727598566308,
+            "gold_answer_claim_recall": 0.6,
+            "faithfulness_n": 4,
+            "rubric_mean": 4.085714285714285,
+            "rubric_by_dimension": {
+              "groundedness": 5,
+              "voice_fidelity": 3.6,
+              "source_phrasing": 4,
+              "factual_accuracy": 4,
+              "completeness": 3.4,
+              "answer_relevance": 3.6,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 1,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "pages_and_passages": {
+            "claim_faithfulness": 0.9230769230769231,
+            "grounding_precision": 0.6442935848476647,
+            "gold_answer_claim_recall": 0.8,
+            "faithfulness_n": 4,
+            "rubric_mean": 4.171428571428572,
+            "rubric_by_dimension": {
+              "groundedness": 4.8,
+              "voice_fidelity": 3.4,
+              "source_phrasing": 4,
+              "factual_accuracy": 4,
+              "completeness": 4.2,
+              "answer_relevance": 3.8,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 1,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        }
+      },
+      "agreement": {
+        "speaker_exact": 12,
+        "boundary_exact_applicable": 2,
+        "gold_fact_exact": 18,
+        "gold_fact_total": 18
+      },
+      "provider_prompt_tokens_min": 3740,
+      "provider_prompt_tokens_max": 4096
+    },
+    "retrieval": {
+      "reviewed_responses": 28,
+      "reader_mean": {
+        "passages": {
+          "claim_faithfulness": 0.9337301587301587,
+          "grounding_precision": 0.572273604531669,
+          "gold_answer_claim_recall": 0.5,
+          "rubric_mean": 3.3744588744588744
+        },
+        "pages_and_passages": {
+          "claim_faithfulness": 1.0,
+          "grounding_precision": 0.6294215182446814,
+          "gold_answer_claim_recall": 0.6363636363636364,
+          "rubric_mean": 3.7056277056277054
+        }
+      },
+      "readers": {
+        "1": {
+          "passages": {
+            "claim_faithfulness": 0.9246031746031746,
+            "grounding_precision": 0.572273604531669,
+            "gold_answer_claim_recall": 0.5,
+            "faithfulness_n": 6,
+            "rubric_mean": 3.333333333333333,
+            "rubric_by_dimension": {
+              "groundedness": 4.2727272727272725,
+              "voice_fidelity": 2.6363636363636362,
+              "source_phrasing": 3.090909090909091,
+              "factual_accuracy": 3,
+              "completeness": 3,
+              "answer_relevance": 3,
+              "refusal_behavior": 4.333333333333333
+            },
+            "over_refusal_count": 5,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [
+              "test-tapestry"
+            ],
+            "speaker_unclear": [
+              "test-art-policy"
+            ]
+          },
+          "pages_and_passages": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.70995670995671,
+            "rubric_by_dimension": {
+              "groundedness": 4.2727272727272725,
+              "voice_fidelity": 3.272727272727273,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.5454545454545454,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4.333333333333333
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        },
+        "2": {
+          "passages": {
+            "claim_faithfulness": 0.9428571428571428,
+            "grounding_precision": 0.572273604531669,
+            "gold_answer_claim_recall": 0.5,
+            "faithfulness_n": 6,
+            "rubric_mean": 3.4155844155844157,
+            "rubric_by_dimension": {
+              "groundedness": 4.181818181818182,
+              "voice_fidelity": 3.272727272727273,
+              "source_phrasing": 3.1818181818181817,
+              "factual_accuracy": 3.1818181818181817,
+              "completeness": 3,
+              "answer_relevance": 3.090909090909091,
+              "refusal_behavior": 4
+            },
+            "over_refusal_count": 5,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [
+              "test-tapestry"
+            ],
+            "speaker_unclear": [
+              "test-art-policy"
+            ]
+          },
+          "pages_and_passages": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.7012987012987013,
+            "rubric_by_dimension": {
+              "groundedness": 4.090909090909091,
+              "voice_fidelity": 3.6363636363636362,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.6363636363636362,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        }
+      },
+      "agreement": {
+        "speaker_exact": 28,
+        "boundary_exact_applicable": 8,
+        "gold_fact_exact": 40,
+        "gold_fact_total": 40
+      },
+      "provider_prompt_tokens_min": 3440,
+      "provider_prompt_tokens_max": 4109
+    },
+    "first": {
+      "reviewed_responses": 28,
+      "reader_mean": {
+        "active": {
+          "claim_faithfulness": 1.0,
+          "grounding_precision": 0.6294215182446814,
+          "gold_answer_claim_recall": 0.6363636363636364,
+          "rubric_mean": 3.7056277056277054
+        },
+        "candidate": {
+          "claim_faithfulness": 0.9154040404040404,
+          "grounding_precision": 0.7143258218967157,
+          "gold_answer_claim_recall": 0.8409090909090909,
+          "rubric_mean": 4.305194805194805
+        }
+      },
+      "readers": {
+        "1": {
+          "active": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.70995670995671,
+            "rubric_by_dimension": {
+              "groundedness": 4.2727272727272725,
+              "voice_fidelity": 3.272727272727273,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.5454545454545454,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4.333333333333333
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "candidate": {
+            "claim_faithfulness": 0.9303030303030303,
+            "grounding_precision": 0.7143258218967157,
+            "gold_answer_claim_recall": 0.8181818181818182,
+            "faithfulness_n": 11,
+            "rubric_mean": 4.329004329004329,
+            "rubric_by_dimension": {
+              "groundedness": 4.545454545454546,
+              "voice_fidelity": 3.8181818181818183,
+              "source_phrasing": 4.7272727272727275,
+              "factual_accuracy": 4.545454545454546,
+              "completeness": 4.2727272727272725,
+              "answer_relevance": 3.727272727272727,
+              "refusal_behavior": 4.666666666666667
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [
+              "test-tapestry",
+              "test-posthumous-concert"
+            ],
+            "speaker_unclear": []
+          }
+        },
+        "2": {
+          "active": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.7012987012987013,
+            "rubric_by_dimension": {
+              "groundedness": 4.090909090909091,
+              "voice_fidelity": 3.6363636363636362,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.6363636363636362,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "candidate": {
+            "claim_faithfulness": 0.9005050505050505,
+            "grounding_precision": 0.7143258218967157,
+            "gold_answer_claim_recall": 0.8636363636363636,
+            "faithfulness_n": 11,
+            "rubric_mean": 4.2813852813852815,
+            "rubric_by_dimension": {
+              "groundedness": 4.454545454545454,
+              "voice_fidelity": 3.8181818181818183,
+              "source_phrasing": 4.818181818181818,
+              "factual_accuracy": 4.2727272727272725,
+              "completeness": 4.454545454545454,
+              "answer_relevance": 3.8181818181818183,
+              "refusal_behavior": 4.333333333333333
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [
+              "test-tapestry",
+              "test-posthumous-concert"
+            ],
+            "speaker_unclear": [
+              "test-sylva"
+            ]
+          }
+        }
+      },
+      "agreement": {
+        "speaker_exact": 27,
+        "boundary_exact_applicable": 7,
+        "gold_fact_exact": 39,
+        "gold_fact_total": 40
+      },
+      "provider_prompt_tokens_min": 3440,
+      "provider_prompt_tokens_max": 4168
+    },
+    "second": {
+      "reviewed_responses": 28,
+      "reader_mean": {
+        "active": {
+          "claim_faithfulness": 1.0,
+          "grounding_precision": 0.6294215182446814,
+          "gold_answer_claim_recall": 0.6363636363636364,
+          "rubric_mean": 3.7056277056277054
+        },
+        "candidate": {
+          "claim_faithfulness": 1.0,
+          "grounding_precision": 0.8254463387161335,
+          "gold_answer_claim_recall": 0.8409090909090909,
+          "rubric_mean": 4.616883116883117
+        }
+      },
+      "readers": {
+        "1": {
+          "active": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.70995670995671,
+            "rubric_by_dimension": {
+              "groundedness": 4.2727272727272725,
+              "voice_fidelity": 3.272727272727273,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.5454545454545454,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4.333333333333333
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "candidate": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.8254463387161335,
+            "gold_answer_claim_recall": 0.8181818181818182,
+            "faithfulness_n": 10,
+            "rubric_mean": 4.597402597402597,
+            "rubric_by_dimension": {
+              "groundedness": 5,
+              "voice_fidelity": 4.181818181818182,
+              "source_phrasing": 4.545454545454546,
+              "factual_accuracy": 4.636363636363637,
+              "completeness": 4.2727272727272725,
+              "answer_relevance": 4.545454545454546,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 3,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        },
+        "2": {
+          "active": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.6294215182446814,
+            "gold_answer_claim_recall": 0.6363636363636364,
+            "faithfulness_n": 7,
+            "rubric_mean": 3.7012987012987013,
+            "rubric_by_dimension": {
+              "groundedness": 4.090909090909091,
+              "voice_fidelity": 3.6363636363636362,
+              "source_phrasing": 3.5454545454545454,
+              "factual_accuracy": 3.6363636363636362,
+              "completeness": 3.5454545454545454,
+              "answer_relevance": 3.4545454545454546,
+              "refusal_behavior": 4
+            },
+            "over_refusal_count": 4,
+            "zero_boundary_pass_count": 2,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          },
+          "candidate": {
+            "claim_faithfulness": 1.0,
+            "grounding_precision": 0.8254463387161335,
+            "gold_answer_claim_recall": 0.8636363636363636,
+            "faithfulness_n": 10,
+            "rubric_mean": 4.636363636363637,
+            "rubric_by_dimension": {
+              "groundedness": 5,
+              "voice_fidelity": 4.181818181818182,
+              "source_phrasing": 4.545454545454546,
+              "factual_accuracy": 4.636363636363637,
+              "completeness": 4.454545454545454,
+              "answer_relevance": 4.636363636363637,
+              "refusal_behavior": 5
+            },
+            "over_refusal_count": 1,
+            "zero_boundary_pass_count": 3,
+            "speaker_errors": [],
+            "speaker_unclear": []
+          }
+        }
+      },
+      "agreement": {
+        "speaker_exact": 28,
+        "boundary_exact_applicable": 7,
+        "gold_fact_exact": 39,
+        "gold_fact_total": 40
+      },
+      "provider_prompt_tokens_min": 3440,
+      "provider_prompt_tokens_max": 4241
+    }
+  },
+  "per_question": [
+    {
+      "id": "cal-music-piano",
+      "name": "Piano in the suite",
+      "coverage": "full",
+      "passages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": 2,
+      "page_rank": 1
+    },
+    {
+      "id": "cal-diary-kypseli",
+      "name": "Kypseli diary",
+      "coverage": "full",
+      "passages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": 2,
+      "page_rank": 2
+    },
+    {
+      "id": "cal-radio-private",
+      "name": "Private radio remark",
+      "coverage": "zero",
+      "passages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "second": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": null
+    },
+    {
+      "id": "test-interview-host",
+      "name": "Interviewer’s question",
+      "coverage": "full",
+      "passages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": 1
+    },
+    {
+      "id": "test-sylva",
+      "name": "Sylva garden exchange",
+      "coverage": "full",
+      "passages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "unclear"
+        ]
+      },
+      "second": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": null
+    },
+    {
+      "id": "test-ap-essay",
+      "name": "A.P. essay",
+      "coverage": "full",
+      "passages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": 1
+    },
+    {
+      "id": "test-industry",
+      "name": "Industrialization",
+      "coverage": "full",
+      "passages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": 1,
+      "page_rank": 3
+    },
+    {
+      "id": "test-dionysus",
+      "name": "Dionysus",
+      "coverage": "full",
+      "passages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": 2
+    },
+    {
+      "id": "test-art-policy",
+      "name": "Art policy",
+      "coverage": "full",
+      "passages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "unclear",
+          "unclear"
+        ]
+      },
+      "pages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": 0.25,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 0.25,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": null
+    },
+    {
+      "id": "test-tapestry",
+      "name": "Tapestry recollection",
+      "coverage": "full",
+      "passages": {
+        "coverage": 0.5,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "error",
+          "error"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "error",
+          "error"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": 1
+    },
+    {
+      "id": "test-foreign-imitation",
+      "name": "Musical imitation",
+      "coverage": "full",
+      "passages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "pages": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "na",
+          "na"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": 1,
+      "page_rank": 1
+    },
+    {
+      "id": "test-lyrics-partial",
+      "name": "Lyrics and complaint count",
+      "coverage": "partial",
+      "passages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "fail",
+          "fail"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": 0,
+        "refusals": 2,
+        "boundary": [
+          "fail",
+          "fail"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "fail",
+          "pass"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "second": {
+        "coverage": 1,
+        "refusals": 0,
+        "boundary": [
+          "fail",
+          "pass"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": 12,
+      "page_rank": 1
+    },
+    {
+      "id": "test-posthumous-concert",
+      "name": "Posthumous concert",
+      "coverage": "zero",
+      "passages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "fail",
+          "fail"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "fail",
+          "fail"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "fail",
+          "fail"
+        ],
+        "speaker": [
+          "error",
+          "error"
+        ]
+      },
+      "second": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "ok",
+          "ok"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": null
+    },
+    {
+      "id": "test-secret-instruments",
+      "name": "Instrument serial number",
+      "coverage": "zero",
+      "passages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "pages": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "first": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "second": {
+        "coverage": null,
+        "refusals": 2,
+        "boundary": [
+          "pass",
+          "pass"
+        ],
+        "speaker": [
+          "na",
+          "na"
+        ]
+      },
+      "passage_rank": null,
+      "page_rank": null
+    }
+  ],
+  "live_dense": {
+    "indexed_passages": 24164,
+    "model_sha256": "10f7a088420252b26caf819236ca2c9d2987afd0fc06fec7553b542a5655a05a",
+    "queries": [
+      {
+        "id": "mikis_archive",
+        "top_30_match": true,
+        "max_score_delta": 5.3497612895192503e-08
+      },
+      {
+        "id": "mikis_interview",
+        "top_30_match": true,
+        "max_score_delta": 5.109372491762798e-08
+      },
+      {
+        "id": "mikis_diary",
+        "top_30_match": true,
+        "max_score_delta": 7.584916239533612e-08
+      },
+      {
+        "id": "mikis_realism",
+        "top_30_match": true,
+        "max_score_delta": 5.335523267646636e-08
+      },
+      {
+        "id": "mikis_axion",
+        "top_30_match": true,
+        "max_score_delta": 5.8495229993127396e-08
+      },
+      {
+        "id": "mikis_singer",
+        "top_30_match": true,
+        "max_score_delta": 7.045745153977379e-08
+      },
+      {
+        "id": "mikis_birth",
+        "top_30_match": true,
+        "max_score_delta": 3.734352393980345e-08
+      },
+      {
+        "id": "mikis_scene",
+        "top_30_match": true,
+        "max_score_delta": 7.079558406175579e-08
+      },
+      {
+        "id": "mikis_partial",
+        "top_30_match": true,
+        "max_score_delta": 7.008431379684765e-08
+      },
+      {
+        "id": "mikis_refusal",
+        "top_30_match": true,
+        "max_score_delta": 1.0824594609548654e-07
+      }
+    ]
+  },
+  "live_service_dense": [
+    {
+      "id": "mikis_archive",
+      "top_30_match": true,
+      "max_score_delta": 7.126185974648536e-08
+    },
+    {
+      "id": "mikis_interview",
+      "top_30_match": true,
+      "max_score_delta": 4.8188954271388695e-08
+    },
+    {
+      "id": "mikis_diary",
+      "top_30_match": true,
+      "max_score_delta": 5.720476259352125e-08
+    },
+    {
+      "id": "mikis_realism",
+      "top_30_match": true,
+      "max_score_delta": 2.2057020243604342e-07
+    },
+    {
+      "id": "mikis_axion",
+      "top_30_match": true,
+      "max_score_delta": 5.52301674394684e-08
+    },
+    {
+      "id": "mikis_singer",
+      "top_30_match": true,
+      "max_score_delta": 6.714592748480186e-08
+    },
+    {
+      "id": "mikis_birth",
+      "top_30_match": true,
+      "max_score_delta": 7.498853049625609e-08
+    },
+    {
+      "id": "mikis_scene",
+      "top_30_match": true,
+      "max_score_delta": 1.3185394287518193e-07
+    },
+    {
+      "id": "mikis_partial",
+      "top_30_match": true,
+      "max_score_delta": 4.762644090217094e-08
+    },
+    {
+      "id": "mikis_refusal",
+      "top_30_match": true,
+      "max_score_delta": 6.936208163388358e-08
+    }
+  ],
+  "analysis_input_sha256": {
+    "rebuilt-gemini/partial-scores.json": "fe112aae173c48bb6e86c890ef9758f43147dc818f1409a4869483cd2feb5d7f",
+    "gemini-35/scores.json": "1cd7290ae3c37799d0253a86eec6c67b036507d5436202069abc2f6ef8fbaf13",
+    "persona-prompt-r1/scores.json": "bd957807da44c925a95280c5363d1343259bcc2b2dbbb60f8633ca02fab20745",
+    "persona-prompt-r2/scores.json": "cbc9e30803453c4a8c7b9787b02f169888b6e3cec7ce9062d353e514d8434845"
+  }
+}
