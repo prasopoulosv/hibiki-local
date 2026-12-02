@@ -249,12 +249,14 @@ def post_chat(
     persona: str,
     question: str,
     timeout: float,
+    *,
+    service_collection: str = COLLECTION,
 ) -> dict[str, Any]:
     payload = {
         "persona": persona,
         "collection_docs": COLLECTION,
         "collection_gallery": COLLECTION,
-        "collection_service": COLLECTION,
+        "collection_service": service_collection,
         "question": question,
         "prompt_variant": "active",
     }
@@ -283,11 +285,22 @@ def seed_cache_entry(
     persona: str,
     cache_root: Path,
 ) -> tuple[str, str]:
+    from core import engine, page_retrieval, rag
+
+    mode = page_retrieval.mode_for(persona, os.environ.get("HIBIKI_MIKIS_PAGE_RETRIEVAL"))
+    folder = PROJECT_ROOT / "data" / persona
+    page_data = page_retrieval.page_index(folder / "transcripts") if mode == page_retrieval.PAGES else None
+    metadata = engine._retrieval_metadata(folder, COLLECTION, mode, page_data,
+                                          rag.get_persona_prompt(persona), rag.resolve_llm())
+    version = metadata.get("answer_version")
+    if not version:
+        raise BenchmarkError("The benchmark persona has no versioned document collection")
+
     entry_id = str(uuid.uuid4())
     entry_dir = cache_root / entry_id
     entry_dir.mkdir(parents=True, exist_ok=True)
     (entry_dir / "job_data.json").write_text(
-        json.dumps({"uuid": entry_id, "response": {"answer": CACHE_ANSWER}}),
+        json.dumps({"uuid": entry_id, "configuration": metadata, "response": {"answer": CACHE_ANSWER}}),
         encoding="utf-8",
     )
 
@@ -314,6 +327,8 @@ def seed_cache_entry(
             },
             str(cache_root),
             entry_id,
+            answer_version=version,
+            has_video=False,
         )
         inserted = True
     except Exception:
@@ -349,12 +364,16 @@ def measure_chat_trials(
     name: str,
     trials: int,
     timeout: float,
+    *,
+    cold: bool = False,
 ) -> dict[str, Any]:
     samples: list[float] = []
     matches: list[bool] = []
-    for _ in range(trials):
+    for trial in range(trials):
+        # A text answer is saved after each miss. Keep later cold trials in empty collections.
+        collection = f"latency_miss_{trial}" if cold else COLLECTION
         started = time.perf_counter()
-        body = post_chat(port, persona, question, timeout)
+        body = post_chat(port, persona, question, timeout, service_collection=collection)
         samples.append(time.perf_counter() - started)
         matches.append(bool(body.get("service_match_found")))
     return {
@@ -376,7 +395,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         f"- Persona: `{report['metadata']['persona']}`",
         f"- Docs collection: `{report['metadata']['collection_docs']}`",
-        f"- Service collection: `{report['metadata']['collection_service']}`",
+        f"- Warm Service collection: `{report['metadata']['collection_service']}`",
+        "- Each cold request starts with a separate empty Service collection.",
         f"- Docs top-k: `{report['metadata']['docs_db_top_k']}`",
         f"- Evidence token limit: `{report['metadata']['evidence_token_limit']}`",
         f"- Component trials: `{report['metadata']['component_trials']}`",
@@ -459,6 +479,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
                 "chat_request_cache_miss",
                 args.request_trials,
                 args.timeout,
+                cold=True,
             )
         finally:
             stop_backend(miss_process)

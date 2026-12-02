@@ -296,12 +296,6 @@ def evaluate_video(args, folder: Path, samples: list[dict]) -> Path:
         similarity = {"persona": PERSONA, "collection_service": collection,
                       "query": item["question"], "vector_name": "question_embedding"}
 
-        def cached(timeout=10):
-            return local_json(upload_port, "/exists-similar-entry/", payload=similarity,
-                              headers={"X-Hibiki-Internal": token}, timeout=timeout)["similar"]
-
-        if cached() is not False:
-            raise RuntimeError(f"Video evaluation collection {collection} should be empty.")
         started = time.monotonic()
         cold = local_json(service_port, "/api/chat/", payload=chat_payload)
         cold_text_seconds = time.monotonic() - started
@@ -310,6 +304,17 @@ def evaluate_video(args, folder: Path, samples: list[dict]) -> Path:
             raise RuntimeError(f"{item['id']} did not start a fresh video job. Check that Generation is enabled.")
         job_id = cold["job_uuid"]
         UUID(job_id)
+        entry = DATA / "service_db" / "entries" / job_id
+        job_file = entry / "job_data.json"
+
+        def cached(timeout=10):
+            version = read_json(job_file).get("configuration", {}).get("answer_version")
+            if not version:
+                raise RuntimeError(f"Video job {job_id} has no answer version.")
+            return local_json(upload_port, "/exists-similar-entry/",
+                              payload={**similarity, "answer_version": version},
+                              headers={"X-Hibiki-Internal": token}, timeout=timeout)["similar"]
+
         ready_seconds = wait_for_video(service_port, job_id, cached, args.video_timeout) - started
         started = time.monotonic()
         warm = local_json(service_port, "/api/chat/", payload=chat_payload)
@@ -319,9 +324,8 @@ def evaluate_video(args, folder: Path, samples: list[dict]) -> Path:
                 or warm.get("generation_pending")
                 or not (warm.get("video_url") or "").startswith("/api/stream_video/?")):
             raise RuntimeError(f"{item['id']} did not reuse the original answer and video.")
-        entry = DATA / "service_db" / "entries" / job_id
         video = entry / "final_video.mp4"
-        timings = read_json(entry / "job_data.json")["timings"]
+        timings = read_json(job_file)["timings"]
         if not {"text_to_audio_seconds", "audio_to_video_seconds", "transition_and_smmm_seconds"} <= timings.keys():
             raise RuntimeError(f"Video job {job_id} did not run all three generation stages.")
         with LOCAL_HTTP.open(f"http://127.0.0.1:{service_port}{warm['video_url']}", timeout=10) as stream:
