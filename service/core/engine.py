@@ -176,8 +176,10 @@ def run_full_pipeline(
     if generate_mikis_video:
         cutaways = None
         if can_add_cutaways:
-            photos = [photo for photo in gallery_matches if photo.get("answer_score") is not None]
-            cutaways = select_cutaways(Path(project_root) / "data" / persona, answer, photos)
+            cutaways = select_cutaways(
+                Path(project_root) / "data" / persona, answer, gallery_matches,
+                search_sentence=lambda sentence: search_gallery(persona, collection_gallery, sentence),
+            )
             for photo in gallery_matches:
                 photo.pop("answer_score", None)
         send_to_video(job_data, cutaways)

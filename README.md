@@ -189,23 +189,32 @@ scores do not substitute for a reviewed evaluation set.
 
 ### Cutaways in Mikis’s videos
 
-New Mikis videos can show a relevant gallery image for up to four seconds
-while he speaks. If the answer names a song with a local excerpt, the video
-plays up to eight seconds of that excerpt after the narration, then returns
-to the listening loop. The MP4 includes the source credit in its metadata.
+New Mikis videos can show a gallery image for up to four seconds as he speaks
+the phrase it illustrates. The video shows an archival title and the documented
+date when available. It labels contextual images in Greek. Photos are used when
+the answer supports the match and OmniVoice can time the phrase from the audio.
 
-To add a song, create `service/data/mikis_theodorakis/assets/cutaways/` and
-place a recording excerpt you have permission to use in that folder. Add a
-`songs.json` file in the same folder. Use aliases for other spellings or forms
-the answer might use.
+If the answer names a configured song, the video plays up to eight seconds after
+the narration and shows the song title and performer, then returns to the
+listening loop. A playable song takes priority when both media match. Source
+credits are included in the exported MP4 metadata.
+
+Place recordings you have permission to use in
+`service/data/mikis_theodorakis/assets/cutaways/` with a `songs.json` catalog.
+Use aliases for other spellings or grammatical forms that Mikis might say.
+Specify the excerpt start and end in seconds, or omit `excerpt` for a file
+that already contains just the chosen passage. Each file can be up to 10 MiB.
 
 ```json
 [
   {
     "title": "Το γελαστό παιδί",
-    "aliases": ["Γελαστό παιδί"],
-    "file": "gelasto-paidi-excerpt.mp3",
-    "source": "Recording and performer credit"
+    "aliases": ["Γελαστό παιδί", "του γελαστού παιδιού"],
+    "file": "gelasto-paidi.mp3",
+    "performer": "Performer credited on the recording",
+    "source": "Recording and source credit",
+    "permission": "Where the permission for this recording is documented",
+    "excerpt": {"start": 12.5, "end": 19.5}
   }
 ]
 ```

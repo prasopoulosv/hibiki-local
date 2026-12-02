@@ -48,8 +48,12 @@ def main():
     import soundfile as sf
     import torch
     from omnivoice import OmniVoice
+    from cutaway_alignment import TIMING_FILE, transcribe_photo
     root = Path(os.environ["OMNIVOICE_ROOT"])
-    text = json.loads(args.job_data.read_text(encoding="utf-8"))
+    job = json.loads(args.job_data.read_text(encoding="utf-8"))
+    timing_file = args.output.parent / "cutaway_inputs" / TIMING_FILE
+    timing_file.unlink(missing_ok=True)
+    text = job
     for key in args.answer_path:
         text = text[key]
     device = f"cuda:{args.gpu_id}" if torch.cuda.is_available() else "cpu"
@@ -62,6 +66,18 @@ def main():
     audio = model.generate(text=text, language=args.language, ref_audio=str(args.reference_audio), **options)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     sf.write(str(args.output), audio[0], model.sampling_rate)
+    photo = job.get("cutaways", {}).get("photo", {})
+    if args.language == "el" and "anchor_start" in photo:
+        try:
+            # OmniVoice 0.2.1 already loads this pinned CPU Whisper pipeline to
+            # transcribe the reference. Its public transcribe() returns text only.
+            if model._asr_pipe is None:
+                model.load_asr_model()
+            interval = transcribe_photo(model._asr_pipe, args.output, text, photo)
+            if interval:
+                timing_file.write_text(json.dumps(interval), encoding="utf-8")
+        except Exception as exc:
+            print(f"[WARN] Couldn't time the photo cutaway: {type(exc).__name__}")
 
 
 if __name__ == "__main__":
