@@ -12,7 +12,7 @@ from unittest.mock import patch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from hibiki import app_state, checks, config, install, keys, persona_app, personas, procs, system, voice  # noqa: E402
+from hibiki import app_state, checks, config, dashboard, install, keys, persona_app, personas, procs, system, voice  # noqa: E402
 
 SAMPLES = ("sample_audio.wav", "reference_talking_video.mp4", "listening_video.mp4")
 
@@ -86,6 +86,27 @@ class VoiceVideoTests(unittest.TestCase):
 
     def test_the_terminal_runner_keeps_video_for_an_old_install(self):
         self.fred(indextts=True)
+        self.assertTrue(procs.has_generation_for_persona())
+
+    def test_terminal_dashboard_can_enable_video_from_text_mode(self):
+        self.choose_omnivoice()
+        settings_file = self.root / ".hibiki/setup.json"
+        personas.write_json(settings_file, {"persona": config.PERSONA, "video": False})
+        supervisor = procs.Supervisor([service for service in config.SERVICES if not service.gpu])
+        with patch.object(dashboard.app, "serve") as serve:
+            dashboard.serve(supervisor, gpu=True)
+        state = serve.call_args.args[0]
+        controller = persona_app.Personas(state)
+        settings = controller.settings()
+        self.assertTrue(settings["gpu_available"])
+        self.assertFalse(settings["video"])
+        self.assertFalse(state.gpu)
+        self.assertEqual(settings["video_blockers"]["omnivoice"], "")
+
+        with patch.object(state, "recheck"), patch.object(state, "advance"):
+            controller.action("settings", {"persona": config.PERSONA, "tts": "omnivoice", "video": True})
+        self.assertTrue(state.gpu)
+        self.assertTrue(any(service.gpu for service in supervisor.services))
         self.assertTrue(procs.has_generation_for_persona())
 
     # --- The Service sees the current voice choice -------------------------------

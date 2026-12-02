@@ -14,19 +14,18 @@ from .system import has_gpu, resolve
 
 def _gpu_from_args(args: argparse.Namespace) -> bool:
     env.load()
-    if args.no_gpu or not procs.has_generation_for_persona():
-        return False
-    return has_gpu()
+    return not args.no_gpu and has_gpu()
 
 
 def cmd_check(args: argparse.Namespace) -> int:
-    report = checks.run(gpu=_gpu_from_args(args))
+    gpu = _gpu_from_args(args) and procs.has_generation_for_persona()
+    report = checks.run(gpu=gpu)
     checks.print_report(report, verbose=args.verbose)
     return 0 if report.ok else 1
 
 
 def cmd_setup(args: argparse.Namespace) -> int:
-    gpu = _gpu_from_args(args)
+    gpu = _gpu_from_args(args) and procs.has_generation_for_persona()
     install.setup(gpu=gpu, skip_models=args.skip_models)
 
     report = checks.run(gpu=gpu)
@@ -122,7 +121,8 @@ def cmd_run(
         os.environ["HIBIKI_HOSTED"] = "1"
         if args.access:
             os.environ["HIBIKI_HOSTED_ACCESS"] = "1"
-    gpu = _gpu_from_args(args)
+    gpu_available = _gpu_from_args(args)
+    gpu = gpu_available and procs.has_generation_for_persona()
     # Ports another program holds move for this run; an older Hibiki's stay, so
     # the port checks below say to stop it.
     held = {s.port for s in config.SERVICES if s.name in {name for name, _ in procs.leftovers(config.SERVICES)}}
@@ -159,7 +159,7 @@ def cmd_run(
             supervisor.wait_until_ready()
 
         if args.dashboard:
-            server = dashboard.serve(supervisor, gpu=gpu)
+            server = dashboard.serve(supervisor, gpu=gpu_available)
             if server:
                 try:
                     webbrowser.open(f"http://{dashboard.HOST}:{server.server_port}")

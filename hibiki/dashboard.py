@@ -13,7 +13,7 @@ HOST, PORT = app.HOST, app.PORT
 
 def serve(supervisor: procs.Supervisor, *, gpu: bool, port: int = PORT) -> ThreadingHTTPServer | None:
     """Returns None if the port is taken, which is never worth failing the run over."""
-    state = app_state.AppState(gpu=gpu, supervisor=supervisor, already_running=True)
+    state = app_state.AppState(gpu=gpu, supervisor=supervisor, already_running=True, guided=True)
     try:
         return app.serve(state, secrets.token_urlsafe(32), port)
     except OSError as exc:

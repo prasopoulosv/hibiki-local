@@ -174,18 +174,22 @@ class SupervisionTests(unittest.TestCase):
         for error in (None, RuntimeError("display failed")):
             with self.subTest(error=error), ExitStack() as stack:
                 stack.enter_context(patch.object(cli, "_gpu_from_args", return_value=True))
+                stack.enter_context(patch.object(cli.procs, "has_generation_for_persona", return_value=False))
                 stack.enter_context(patch.object(cli.env, "load"))
                 stack.enter_context(patch.object(cli.procs, "leftovers", return_value=[]))
                 stack.enter_context(patch.object(cli.config, "choose_ports", return_value={}))
                 stack.enter_context(patch.object(cli.config, "use_ports"))
                 stack.enter_context(patch.object(cli.tui, "available", return_value=True))
-                supervisor = stack.enter_context(patch.object(cli.procs, "Supervisor")).return_value
-                server = stack.enter_context(patch.object(cli.dashboard, "serve")).return_value
+                supervisor_factory = stack.enter_context(patch.object(cli.procs, "Supervisor"))
+                supervisor = supervisor_factory.return_value
+                serve = stack.enter_context(patch.object(cli.dashboard, "serve"))
+                server = serve.return_value
                 server.server_port = 5055
                 browser = stack.enter_context(patch.object(cli.webbrowser, "open"))
                 runner = stack.enter_context(patch.object(cli.tui, "run", return_value=0, side_effect=error))
                 stack.enter_context(patch.object(cli.ui, "info"))
                 stack.enter_context(patch.object(cli.ui, "heading"))
+                stack.enter_context(patch.object(cli.ui, "warn"))
                 stack.enter_context(patch("builtins.print"))
                 if error:
                     with self.assertRaises(RuntimeError):
@@ -193,6 +197,8 @@ class SupervisionTests(unittest.TestCase):
                 else:
                     self.assertEqual(cli.cmd_run(args), 0)
                 runner.assert_called_once()
+                self.assertFalse(any(service.gpu for service in supervisor_factory.call_args.args[0]))
+                serve.assert_called_once_with(supervisor, gpu=True)
                 supervisor.stop_all.assert_called_once()
                 server.shutdown.assert_called_once()
                 browser.assert_called_once_with(f"http://{cli.dashboard.HOST}:5055")
