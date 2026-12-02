@@ -1,7 +1,6 @@
 import shutil, subprocess, sys, os, logging, json, time
 from sqlalchemy.orm import Session
 from typing import Optional, List
-from utils.embedding_utils import calculate_similarity
 from job_engine.gpu_management import allocate_gpu, free_gpu
 from job_engine.worker_logs import emit, watch
 from job_queue.models import Job, JobStatus
@@ -95,16 +94,11 @@ def should_bypass_duplicate_check() -> bool:
         globals.DEBUG_ENABLED
         and globals.DEBUG_BYPASS_DUPLICATE_CHECK
     )
-# trying to load from json instead, because "answer_embeedings.npy" does not exists
-def load_answer_embedding_from_json(uuid):
-    path = os.path.join(os.getcwd(), "data", "generation_db", uuid, "job_data.json")
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"job_data.json not found at {path}")
-    
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    
-    return data["response"]["answer_embedding"]
+def load_job_data(uuid):
+    path = os.path.join("data", "generation_db", uuid, "job_data.json")
+    with open(path, encoding="utf-8") as file:
+        return json.load(file)
+
 
 def calculate_similarity_vectors(embedding1, embedding2):
     """Calculate cosine similarity between two embedding vectors (lists)."""
@@ -119,71 +113,46 @@ def calculate_similarity_vectors(embedding1, embedding2):
         print(f"Error calculating similarity: {e}")
         return 0.0
 
-def is_similar(jobA, jobB):
-    emb1 = load_answer_embedding_from_json(jobA.uuid)
-    emb2 = load_answer_embedding_from_json(jobB.uuid)
-    if calculate_similarity_vectors(emb1, emb2):
-        return True
-    else:
-        return False
-
-def load_answer_from_json(uuid):
-    path = os.path.join(os.getcwd(), "data", "generation_db", uuid, "job_data.json")
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"job_data.json not found at {path}")
-    
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data["response"]["answer"]
-
-def load_info_from_json(uuid):
-    path = os.path.join(os.getcwd(), "data", "generation_db", uuid, "job_data.json")
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"job_data.json not found at {path}")
-    
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data["persona"], data.get("service_collection", data["collection"])
+def cache_scope(job_data):
+    return (
+        job_data["persona"],
+        str(job_data.get("service_collection", job_data["collection"])),
+        job_data.get("configuration", {}).get("answer_version"),
+    )
 
 
-def similar_job_exists(session, jobA):
-    #Check with running jobs for duplilcates
-    running_jobs = get_jobs_top_down(session, status=JobStatus.running)
-    for jobB in running_jobs:
-        if is_similar(jobA, jobB):
-            return True
-
-    # then we compare with Service DB for any jobs that may have been inserted while we checked running jobs
+def similar_job_exists(session, job):
     try:
-        #get answer to compare
-        answer_text = load_answer_from_json(jobA.uuid)
-        #if there is not a answer, something is very wrong, don't check (because there must be a bigger issue somehwere)
-        if not answer_text:
-            print(f"[WARN] No answer text found for {jobA.uuid}; skipping service DB check.")
+        job_data = load_job_data(job.uuid)
+        if job_data.get("force_fresh"):
             return False
-
-        #get the info needed to call the service db api
-        persona, collection = load_info_from_json(jobA.uuid)  
-        job_data_path = os.path.join(
-            os.getcwd(),
-            "data",
-            "generation_db",
-            jobA.uuid,
-            "job_data.json",
-        )
-
-        with open(job_data_path, "r", encoding="utf-8") as file:
-            job_data = json.load(file)
-    except Exception as e:
-        print(f"[WARN] Could not load info for job {jobA.uuid}: {e}")
+        persona, collection, version = cache_scope(job_data)
+        response = job_data["response"]
+        answer_text = response["answer"]
+        answer_embedding = response["answer_embedding"]
+    except (OSError, ValueError, KeyError) as exc:
+        print(f"[WARN] Could not load info for job {job.uuid}: {exc}")
         return False
 
-    # actually call api here
+    if not answer_text or (not version and not job_data.get("debug_run")):
+        return False
+
+    if version:
+        for running in get_jobs_top_down(session, status=JobStatus.running):
+            try:
+                other = load_job_data(running.uuid)
+                if cache_scope(other) == (persona, collection, version) and calculate_similarity_vectors(
+                    answer_embedding, other["response"]["answer_embedding"]
+                ):
+                    return True
+            except (OSError, ValueError, KeyError):
+                continue
+
     print("Checking Similarity with Service DB via API...")
     is_similar_flag, api_payload = check_similarity_api(
         answer_text,
         persona,
-        collection_service=collection if collection is not None else "1",
+        collection_service=collection,
         vector_name="answer_embedding",
         job_data=job_data,
     )
@@ -195,7 +164,7 @@ def similar_job_exists(session, jobA):
     if api_payload.get("status") == "error":
         # Safer behavior: do not silently permit the job when the check failed.
         print(
-            f"[WARN] Similarity check failed for {jobA.uuid}; "
+            f"[WARN] Similarity check failed for {job.uuid}; "
             "treating the job as not ready to proceed."
         )
         return True

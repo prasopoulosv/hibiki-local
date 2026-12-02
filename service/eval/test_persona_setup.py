@@ -10,15 +10,16 @@ import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from hibiki import config, persona_build, personas, steps
 from core import engine, persona_build as worker, persona_evaluation as evaluation
 from core import persona_generator as generator, prompt_store, rag
-from core import style_pipeline
+from core import page_retrieval, style_pipeline
 from core.speakers import parse_turns, speaker_map
-from db_schemas import docs_db_logic as docs, gallery_db_logic as gallery
+from db_schemas import docs_db_logic as docs, gallery_db_logic as gallery, service_db_logic as saved
 from qdrant_client import QdrantClient
 from utils import embedding_utils
 import globals
@@ -40,7 +41,7 @@ class BuildPersonaTests(unittest.TestCase):
                                    (engine, "project_root", str(data.parent))):
             self.stack.enter_context(patch.object(module, attr, value))
         self.vector = [1.] + [0.] * (globals.EMBEDDING_DIM - 1)
-        for module in (embedding_utils, docs, gallery, rag):
+        for module in (embedding_utils, docs, gallery, rag, saved):
             self.stack.enter_context(patch.object(module, "get_embedding", return_value=self.vector))
         for module, name, db in ((generator, "get_client_for_persona", "docs_db"),
                                  (docs, "get_client_for_persona", "docs_db"),
@@ -104,6 +105,55 @@ class BuildPersonaTests(unittest.TestCase):
         self.assertEqual(job["response"]["answer"], "Ζούσα κοντά στην Αθήνα.")
         self.assertFalse(job["generation_pending"])
         submit.assert_not_called()
+
+    def test_text_cache_reuses_only_current_answers_and_can_be_bypassed(self):
+        self.create()
+        self.build()
+        question = "Πού ζούσατε;"
+        args = (self.identifier, "1", "1", "1", question)
+        settings = rag.resolve_llm()
+        with patch.object(rag, "resolve_llm", return_value=settings), \
+                patch.object(rag, "generate_answer", side_effect=["First", "Fresh", "New model"]) as generate:
+            first, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertFalse(reused)
+            legacy = str(uuid4())
+            with closing(engine.get_service_client(self.identifier)) as client:
+                saved.add_service_entry(client, "1", {
+                    "question_embedding": self.vector, "answer_embedding": self.vector,
+                }, "legacy", legacy)
+            repeat, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertTrue(reused)
+            self.assertEqual(repeat["uuid"], first["uuid"])
+            fresh, _, _, reused, *_ = engine.run_full_pipeline(*args, force_fresh=True)
+            self.assertFalse(reused)
+            self.assertNotEqual(fresh["uuid"], first["uuid"])
+            self.assertEqual(fresh["response"]["answer"], "Fresh")
+            self.assertTrue((self.folder / "service_db" / "text_entries" / first["uuid"] / "job_data.json").is_file())
+            with closing(engine.get_service_client(self.identifier)) as client:
+                self.assertEqual(len(client.retrieve("1", [legacy])), 1)
+            settings = {**settings, "model": "another-model"}
+            with patch.object(rag, "resolve_llm", return_value=settings):
+                switched, _, _, reused, *_ = engine.run_full_pipeline(*args)
+            self.assertFalse(reused)
+            self.assertEqual(switched["response"]["answer"], "New model")
+            self.assertEqual(generate.call_count, 3)
+
+    def test_answer_version_tracks_prompt_retrieval_and_corpus(self):
+        folder = self.root / "persona"
+        index = folder / "docs_db" / "collection" / "1" / "storage.sqlite"
+        index.parent.mkdir(parents=True)
+        index.write_bytes(b"first corpus")
+        settings = rag.resolve_llm()
+
+        def version(prompt="first prompt", mode=page_retrieval.DENSE):
+            return engine._retrieval_metadata(folder, "1", mode, None, prompt, settings)["answer_version"]
+
+        original = version()
+        self.assertEqual(original, version())
+        self.assertNotEqual(original, version(prompt="updated prompt"))
+        self.assertNotEqual(original, version(mode=page_retrieval.PAGES))
+        index.write_bytes(b"updated corpus")
+        self.assertNotEqual(original, version())
 
     def test_draft_resume_and_evidence_verification_reject_other_speaker(self):
         self.create()

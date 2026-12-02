@@ -137,6 +137,17 @@ class IndexCleanupTests(unittest.TestCase):
 
 
 class ChatReplyTests(unittest.TestCase):
+    def test_chat_can_request_a_fresh_answer(self):
+        job = {"uuid": "new", "response": {"answer": "A fresh answer.", "sources": []}}
+        with patch.object(api_client.CORE_ENGINE, "run_full_pipeline",
+                          return_value=(job, 0, "/nowhere", False, [], False, "/nowhere")) as run:
+            reply = TestClient(api_client.app, base_url="http://127.0.0.1:5002").post("/api/chat/", json={
+                "persona": globals.PERSONA_NAME, "collection_docs": "1", "collection_gallery": "1",
+                "collection_service": "1", "question": "Where did you grow up?", "force_fresh": True})
+        self.assertEqual(reply.status_code, 200)
+        self.assertTrue(run.call_args.kwargs["force_fresh"])
+        self.assertEqual(reply.json()["job_uuid"], "new")
+
     def test_the_page_is_told_why_an_answer_is_text_only(self):
         job = {"uuid": "u", "response": {"answer": "I grew up in Fowler.", "sources": []},
                "generation_pending": False, "video_skipped": "busy"}

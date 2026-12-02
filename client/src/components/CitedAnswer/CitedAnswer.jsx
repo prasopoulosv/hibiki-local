@@ -121,7 +121,7 @@ export function PassagePopup({ ownWords, open, onClose }) {
   return (
     <div className="passage-popup" ref={box} role="dialog" aria-label={`Passage ${open}`}>
       <div className="passage-popup-head">
-        <span>{open} · {passageTitle(passage.source)}</span>
+        <span>{open} · {passageTitle(passage)}</span>
         <button type="button" className="passage-close" aria-label="Close" onClick={onClose}>✕</button>
       </div>
       <div className="passage-scroll">

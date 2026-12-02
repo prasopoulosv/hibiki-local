@@ -20,6 +20,7 @@ if root_dir not in sys.path:
 import globals
 from utils.embedding_utils import count_tokens, get_embedding
 from db_schemas.docs_db_logic import query_database
+from core.page_retrieval import pack_evidence
 from core.prompt_store import (
     PromptSetupError,
     get_persona_prompt,
@@ -325,6 +326,8 @@ def get_response(
     prompt_variant: str = "active",
     *,
     llm_settings: dict | None = None,
+    prompt_template: str | None = None,
+    page_data=None,
 ):
     try:
         settings = (
@@ -333,7 +336,8 @@ def get_response(
             else resolve_llm()
         )
 
-        prompt_template = get_persona_prompt(persona, prompt_variant)
+        if prompt_template is None:
+            prompt_template = get_persona_prompt(persona, prompt_variant)
         validate_prompt_placeholders(prompt_template, persona)
 
         available_tokens = get_available_context_tokens(
@@ -344,12 +348,19 @@ def get_response(
             "Available tokens for context: %s",
             available_tokens,
         )
-
         results = query_database(
             persona,
             collection,
             question,
+            None if page_data else available_tokens,
+        )
+        base_tokens = count_tokens(fill_prompt(prompt_template, "", question))
+        results = pack_evidence(
+            results,
+            lambda context: count_tokens(fill_prompt(prompt_template, context, question)) - base_tokens,
             available_tokens,
+            page_data=page_data,
+            question=question,
         )
 
         context = []
@@ -395,6 +406,8 @@ def build_job_data_entry(
     context: list | None = None,
     *,
     llm_settings: dict | None = None,
+    prompt_template: str | None = None,
+    retrieval_metadata: dict | None = None,
 ) -> dict:
     """Build job metadata, including the provider actually used."""
     settings = (
@@ -411,7 +424,8 @@ def build_job_data_entry(
             "score": score,
         }
         if context is not None and index < len(context):
-            entry["text"] = context[index][:500]
+            entry["text"] = context[index]
+            entry["text_complete"] = True
         source_entries.append(entry)
 
     uses_temperature = not settings["reasoning_model"]
@@ -422,10 +436,7 @@ def build_job_data_entry(
         "persona": persona,
         "collection": collection,
         "query": {
-            "prompt_template": get_persona_prompt(
-                persona,
-                prompt_variant,
-            ),
+            "prompt_template": prompt_template if prompt_template is not None else get_persona_prompt(persona, prompt_variant),
             "question": question,
             "query_embedding": get_embedding(question),
         },
@@ -457,6 +468,7 @@ def build_job_data_entry(
             "docs_db_top_k": globals.DOCS_DB_TOP_K,
             "docs_db_min_score": globals.DOCS_DB_MIN_SCORE,
             "docs_db_token_budget": globals.MAX_TOKENS,
+            **(retrieval_metadata or {}),
         },
     }
 
@@ -466,9 +478,16 @@ def run_query_and_build_job_data(
     collection: str,
     question: str,
     prompt_variant: str = "active",
+    *,
+    llm_settings: dict | None = None,
+    prompt_template: str | None = None,
+    page_data=None,
+    retrieval_metadata: dict | None = None,
 ) -> dict:
     """Generate an answer and record the same provider/model selection."""
-    settings = resolve_llm()
+    settings = llm_settings if llm_settings is not None else resolve_llm()
+    if prompt_template is None:
+        prompt_template = get_persona_prompt(persona, prompt_variant)
 
     answer, sources, scores, context = get_response(
         persona,
@@ -476,6 +495,8 @@ def run_query_and_build_job_data(
         question,
         prompt_variant,
         llm_settings=settings,
+        prompt_template=prompt_template,
+        page_data=page_data,
     )
 
     return build_job_data_entry(
@@ -488,6 +509,8 @@ def run_query_and_build_job_data(
         prompt_variant=prompt_variant,
         context=context,
         llm_settings=settings,
+        prompt_template=prompt_template,
+        retrieval_metadata=retrieval_metadata,
     )
 
 

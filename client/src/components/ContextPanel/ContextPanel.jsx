@@ -23,7 +23,7 @@ function ContextPanel({ images }) {
           <h6 className="context-heading">About {name}</h6>
           {config.ABOUT && <p className="context-about">{config.ABOUT}</p>}
           <p className="context-note">
-            Every answer comes only from {name}'s {config.SOURCES.length ? 'interviews below' : 'oral history interviews'}.
+            Each answer draws on {config.SOURCES.length ? 'the sources listed below' : 'the available source material'}.
             A small number in an answer opens the passage those words come from, and Sources lists them all.
           </p>
           {config.SOURCES.length > 0 && (

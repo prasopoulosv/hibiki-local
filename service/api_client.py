@@ -43,6 +43,7 @@ class MessagePayload(BaseModel):
     question: str
     # Internal eval/admin control. Normal clients should omit this and use active.
     prompt_variant: str = "active"
+    force_fresh: bool = False
 
 
 """
@@ -164,7 +165,8 @@ async def create_message(payload: MessagePayload = Body(...)):
             collection_gallery=payload.collection_gallery,
             collection_service=payload.collection_service,
             question=payload.question,
-            prompt_variant=payload.prompt_variant
+            prompt_variant=payload.prompt_variant,
+            force_fresh=payload.force_fresh,
         )
 
         # Get the images for the gallery

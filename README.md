@@ -79,7 +79,17 @@ limits to free models.
 
 You can also set `OPENROUTER_MODEL` in `.env`. Hibiki keeps any model you already
 configured. Restart Hibiki after editing `.env` by hand. Model changes apply to
-new answers. Hibiki still reuses saved answers when it can.
+new answers. Hibiki reuses saved answers made with the current prompt, model,
+source collection, and retrieval settings. In local chat, select **Generate again**
+under an answer to get a fresh response and keep both answers in the conversation.
+
+### Try page retrieval for Mikis
+
+If you have the Mikis persona and its page-level transcripts, add
+`HIBIKI_MIKIS_PAGE_RETRIEVAL=1` to the `.env` file next to `hibiki.py` and
+restart Hibiki. The Service can include up to two complete pages and fills
+the rest of the evidence budget with passages. Remove the setting and restart
+to return to passage retrieval.
 
 ## Make your own persona
 

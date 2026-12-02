@@ -290,6 +290,7 @@ def check_similarity_api(
         "persona": persona,
         "collection_service": str(collection_service),
         "vector_name": vector_name,
+        "answer_version": job_data.get("configuration", {}).get("answer_version"),
     }
 
     try:

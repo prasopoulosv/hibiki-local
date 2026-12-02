@@ -8,13 +8,15 @@ those words underlined. Runs from the same passage share a number.
 
 Words are compared by their letters only, ignoring case, accents, spaces and
 punctuation, so words the transcript scans broke apart ("truthful ly") still match.
-The passages saved with an answer are cut to 500 characters (core/rag.py), so the
-full passages are read from the Document DB.
+Older saved answers contain shortened passages. Read those in full from the
+Document DB when available.
 """
 import json
 import os
 import re
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 
 from core import speakers as spk
 from core.persona_prompt_renderer import REFUSALS
@@ -76,14 +78,35 @@ def _speakers(persona):
 
 def full_passages(persona, collection, sources):
     """The answer's passages in full, in the order they were retrieved."""
-    chunks = _all_chunks(persona, collection)
+    chunks = []
+    if any(not source.get("text_complete") for source in sources):
+        try:
+            chunks = _all_chunks(persona, collection)
+        except (OSError, RuntimeError, ValueError):
+            pass  # Older answers can still show their saved excerpts.
+    manifest = Path(_SERVICE_DIR) / "data" / persona / "transcripts" / "sources.json"
+    try:
+        labels = _citation_labels(manifest, manifest.stat().st_mtime_ns)
+    except (OSError, ValueError, KeyError, TypeError):
+        labels = {}
     passages = []
     for source in sources:
         saved = source.get("text", "")
-        whole = next((c["text"] for c in chunks if c["source"] == source.get("source") and saved
-                      and c["text"].startswith(saved)), saved)
-        passages.append({"source": source.get("source", ""), "text": whole})
+        whole = saved
+        if not source.get("text_complete"):
+            whole = next((c["text"] for c in chunks if c["source"] == source.get("source") and saved
+                          and c["text"].startswith(saved)), saved)
+        credit = source.get("source", "")
+        passages.append({"source": credit, "text": whole, **labels.get(credit, {})})
     return passages
+
+
+@lru_cache(maxsize=8)
+def _citation_labels(manifest, stamp):
+    return {
+        row["source"]: {key: row[key] for key in ("title", "page") if row.get(key)}
+        for row in json.loads(manifest.read_text(encoding="utf-8"))
+    }
 
 
 def find(answer, passages, speakers):
@@ -150,7 +173,7 @@ def find(answer, passages, speakers):
     order = sorted(range(len(passages)), key=lambda k: (-shared[k], k))
     return {
         "marks": marks,
-        "passages": [{"ref": refs.get(k), "source": passages[k]["source"], "text": passages[k]["text"],
+        "passages": [{**passages[k], "ref": refs.get(k),
                       "words": sorted(underlined.get(k, []))} for k in order],
     }
 

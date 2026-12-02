@@ -217,7 +217,9 @@ def preview(payload: dict) -> dict:
             (destination / imported).write_text(text, encoding="utf-8")
             entry = citations.get(filename, {})
             sources.append({"file": imported, "source": entry.get("source") or filename,
-                            "format": entry.get("format", "interview"), "original": filename})
+                            "format": entry.get("format", "interview"), "original": filename,
+                            **{key: entry[key] for key in ("title", "page")
+                               if isinstance(entry.get(key), (str, int)) and entry[key]}})
             texts.append(text)
         if not texts:
             raise ValueError("The transcripts are empty")

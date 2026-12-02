@@ -114,7 +114,7 @@ def query_similar(client, collection_name, query_embedding, remaining_response_t
 
     for r in results:
         chunk_tokens = r.payload["tokens"]
-        if total_tokens + chunk_tokens > remaining_response_token_limit:
+        if remaining_response_token_limit is not None and total_tokens + chunk_tokens > remaining_response_token_limit:
             # A large high-ranked chunk should not prevent smaller relevant
             # chunks later in the ranked list from fitting the budget.
             continue
@@ -237,7 +237,7 @@ def query_all_above(client, collection_name, query_embedding, score_threshold=No
         for i, r in enumerate(results)
     ]
 
-def query_database(persona: str, collection_name: str, query: str, remaining_response_token_limit: int, top_k: int = globals.DOCS_DB_TOP_K, score_threshold: float = globals.DOCS_DB_MIN_SCORE):
+def query_database(persona: str, collection_name: str, query: str, remaining_response_token_limit: int | None, top_k: int = globals.DOCS_DB_TOP_K, score_threshold: float = globals.DOCS_DB_MIN_SCORE):
     """
     Query the database for similar entries to the given query.
 

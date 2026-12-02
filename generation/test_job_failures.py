@@ -5,6 +5,7 @@
 """
 import os
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from sqlalchemy import create_engine
@@ -45,6 +46,33 @@ class GPUAssignmentTests(unittest.TestCase):
         self.assertEqual(env["CUDA_VISIBLE_DEVICES"], "3")
         self.assertNotIn("HIP_VISIBLE_DEVICES", env)
 
+
+class DuplicateAnswerTests(unittest.TestCase):
+    def test_video_reuse_checks_the_job_version_and_respects_generate_again(self):
+        queued = SimpleNamespace(uuid="queued")
+        running = SimpleNamespace(uuid="running")
+        job = {
+            "persona": "test_persona", "collection": "1",
+            "configuration": {"answer_version": "current"},
+            "response": {"answer": "Answer", "answer_embedding": [1.0, 0.0]},
+        }
+        old = {**job, "configuration": {"answer_version": "old"}}
+        with patch.object(job_management, "get_jobs_top_down", return_value=[running]), \
+                patch.object(job_management, "load_job_data", side_effect=[job, old]), \
+                patch.object(job_management, "check_similarity_api", return_value=(False, {})) as lookup:
+            self.assertFalse(job_management.similar_job_exists(None, queued))
+            self.assertEqual(lookup.call_args.kwargs["job_data"], job)
+        with patch.object(job_management, "get_jobs_top_down", return_value=[running]), \
+                patch.object(job_management, "load_job_data", return_value=job), \
+                patch.object(job_management, "check_similarity_api") as lookup:
+            self.assertTrue(job_management.similar_job_exists(None, queued))
+            lookup.assert_not_called()
+        with patch.object(job_management, "load_job_data", return_value={**job, "force_fresh": True}), \
+                patch.object(job_management, "get_jobs_top_down") as running_jobs, \
+                patch.object(job_management, "check_similarity_api") as lookup:
+            self.assertFalse(job_management.similar_job_exists(None, queued))
+            running_jobs.assert_not_called()
+            lookup.assert_not_called()
 
 class FailedJobTests(unittest.TestCase):
     def setUp(self):

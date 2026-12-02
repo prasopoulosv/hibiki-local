@@ -2,8 +2,8 @@
 
 import csv
 import json
-import math
 import shutil
+import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
@@ -12,7 +12,10 @@ from zipfile import ZipFile
 
 from qdrant_client import QdrantClient
 
-from common import AUDIT, PERSONA, PREFIX, RUN, dump, normalized
+from common import AUDIT, PERSONA, PREFIX, REPO, RUN, dump
+
+sys.path.insert(0, str(REPO / "service"))
+from core.lexical import BM25
 
 CANDIDATES = 30
 BUDGET = 4096
@@ -41,30 +44,6 @@ def passages():
     expected = json.loads((PERSONA / "build/chunks.json").read_text())
     assert Counter(map(key, rows.values())) == Counter((row["Source"], row["Chunk"]) for row in expected)
     return rows
-
-
-class BM25:
-    def __init__(self, corpus):
-        self.postings = defaultdict(list)
-        lengths = {}
-        for point, row in corpus.items():
-            tokens = normalized(row["text"]).split()
-            lengths[point] = len(tokens)
-            for term, freq in Counter(tokens).items():
-                self.postings[term].append((point, freq))
-        mean = sum(lengths.values()) / len(lengths)
-        self.length_penalty = {point: 1.2 * (0.25 + 0.75 * length / mean)
-                               for point, length in lengths.items()}
-        self.size = len(lengths)
-
-    def rank(self, question):
-        scores = defaultdict(float)
-        for term in dict.fromkeys(normalized(question).split()):
-            posting = self.postings.get(term, [])
-            idf = math.log1p((self.size - len(posting) + 0.5) / (len(posting) + 0.5))
-            for point, freq in posting:
-                scores[point] += idf * (2.2 * freq) / (freq + self.length_penalty[point])
-        return sorted(scores, key=lambda point: (-scores[point], point))
 
 
 def fuse(*rankings):

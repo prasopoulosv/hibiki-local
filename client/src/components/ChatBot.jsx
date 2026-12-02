@@ -113,14 +113,14 @@ function ChatBot({ messages, isWaiting, onSendMessage, onReplay }) {
               <div className="system-notice">
                 {msg.message}
                 {msg.retry && (
-                  <button type="button" className="retry-button" disabled={isWaiting} onClick={() => onSendMessage(msg.retry)}>
+                  <button type="button" className="retry-button" disabled={isWaiting} onClick={() => onSendMessage(msg.retry, msg.retryFresh)}>
                     Try again
                   </button>
                 )}
               </div>
             ) : (
               <>
-                <div className="sender-label">{msg.sender === 'User' ? 'You' : msg.sender}</div>
+                <div className="sender-label">{msg.sender === 'User' ? (msg.regenerated ? 'You · Asked again' : 'You') : msg.sender}</div>
                 <div className={`message-bubble ${msg.sender === 'User' ? 'user-message' : 'persona-message'}`}>
                   {msg.sender === 'User' ? msg.message : (
                     <AnswerText
@@ -131,7 +131,7 @@ function ChatBot({ messages, isWaiting, onSendMessage, onReplay }) {
                     />
                   )}
                 </div>
-                {msg.sender !== 'User' && ((msg.videoUrl && onReplay) || msg.ownWords?.passages?.length > 0) && (
+                {msg.sender !== 'User' && ((!config.HOSTED && msg.question) || (msg.videoUrl && onReplay) || msg.ownWords?.passages?.length > 0) && (
                   <div className="answer-actions">
                     {msg.videoUrl && onReplay && (
                       <button type="button" className="replay-button" onClick={() => onReplay(msg.videoUrl)}>
@@ -143,6 +143,11 @@ function ChatBot({ messages, isWaiting, onSendMessage, onReplay }) {
                       open={openPassage?.index === index ? openPassage.what : null}
                       onOpen={(what) => setOpenPassage(what == null ? null : { index, what })}
                     />
+                    {!config.HOSTED && msg.question && (
+                      <button type="button" className="replay-button" disabled={isWaiting} onClick={() => onSendMessage(msg.question, true)}>
+                        Generate again
+                      </button>
+                    )}
                   </div>
                 )}
                 {openPassage?.index === index && (

@@ -14,6 +14,7 @@ data/*/persona_meta.json
 
 # Generated media (too large for git)
 data/*/service_db/entries/
+data/*/service_db/text_entries/
 data/*/placeholders/*.mp4
 
 # Local evaluation outputs

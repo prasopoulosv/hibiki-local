@@ -15,8 +15,17 @@ export function loadConversation(storage, persona, greeting) {
     const pendingVideo = pending && typeof pending.uuid === 'string' && typeof pending.startedAt === 'number' ? pending : null;
     // A recording the page no longer watches would spin forever: say it's late instead.
     return {
-      messages: messages.map((m) => (m.videoStatus === 'recording' && m.videoJob !== pendingVideo?.uuid
-        ? { ...m, videoStatus: 'late' } : m)),
+      messages: messages.map((message, index) => {
+        const previous = messages[index - 1];
+        const restored = { ...message };
+        if (!message.question && message.sender !== 'System' && message.sender !== 'User' && previous?.sender === 'User') {
+          restored.question = previous.message;
+        }
+        if (message.videoStatus === 'recording' && message.videoJob !== pendingVideo?.uuid) {
+          restored.videoStatus = 'late';
+        }
+        return restored;
+      }),
       pendingVideo,
     };
   } catch {

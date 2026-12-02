@@ -10,12 +10,12 @@ if project_root not in sys.path:
     print(f"Added project root to Python path: {project_root}")
 
 from core.local_access import internal_only
+from core.engine import _saved_answer
 from core.video_entries import install_entry_archive
 from db_schemas.service_db_logic import (
     add_service_entry,
     get_or_create_service_client,
     init_service_collection,
-    search_service_entry,
 )
 import globals
 
@@ -57,7 +57,8 @@ async def upload_service_entry(
         try:
             init_service_collection(client, collection)
             folder_path = os.path.join("data", persona, "service_db", "entries")
-            add_service_entry(client, collection, embeddings, folder_path, uuid)
+            add_service_entry(client, collection, embeddings, folder_path, uuid,
+                              answer_version=job_data.get("configuration", {}).get("answer_version"))
         finally:
             client.close()
 
@@ -81,13 +82,17 @@ async def exists_similar_entry(payload: dict = Body(...)):
     query = payload.get("query")
     collection = str(payload.get("collection_service", "1"))
     vector_name = payload.get("vector_name", "answer_embedding")
+    version = payload.get("answer_version")
     if not persona or not query:
         return {"similar": False, "error": "persona and query are required"}
+    if not isinstance(version, str) or not version:
+        return {"similar": False, "score": None}
 
     client = get_or_create_service_client(persona)
     try:
         init_service_collection(client, collection)
-        result = search_service_entry(client, collection, query, vector_name=vector_name)
+        result = _saved_answer(client, collection, query, vector_name,
+                               answer_version=version, require_video=True)
     finally:
         client.close()
     return {"similar": result is not None, "score": result["score"] if result else None}

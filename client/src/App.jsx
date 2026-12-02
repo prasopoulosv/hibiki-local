@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import ChatBot from './components/ChatBot';
 import VideoPlayer from './components/VideoPlayer';
@@ -67,6 +67,7 @@ function AppContent() {
   const [videoSrc, setVideoSrc] = useState(null);
   const [images, setImages] = useState([]);
   const [isWaiting, setIsWaiting] = useState(false);
+  const requestInProgress = useRef(false);
   // The newest answer whose video is still being made: { uuid, startedAt }.
   const [pendingVideo, setPendingVideo] = useState(saved.pendingVideo);
   useEffect(() => { saveConversation(sessionStore, config.PERSONA, { messages, pendingVideo }); }, [messages, pendingVideo]);
@@ -136,7 +137,9 @@ function AppContent() {
     };
   }, [pendingVideo]);
 
-  const handleSendMessage = async (message) => {
+  const handleSendMessage = async (message, forceFresh = false) => {
+    if (requestInProgress.current) return;
+    requestInProgress.current = true;
     // A new question moves on from the previous answer: its video, if still being made,
     // must not start playing over the new one.
     if (pendingVideo) {
@@ -144,7 +147,7 @@ function AppContent() {
       setPendingVideo(null);
     }
     // Add user message
-    setMessages(prev => [...prev, { sender: 'User', message }]);
+    setMessages(prev => [...prev, { sender: 'User', message, regenerated: forceFresh }]);
     setImages([]);
     setIsWaiting(true);
 
@@ -156,6 +159,7 @@ function AppContent() {
         collection_gallery:'1',
         collection_service:'1',
         question: message,
+        ...(forceFresh ? { force_fresh: true } : {}),
       });
 
       // Extract the response from the API
@@ -171,6 +175,7 @@ function AppContent() {
       setMessages(prev => [...prev, {
         sender: config.PERSONA_DISPLAY_NAME,
         message: chatResponse,
+        question: message,
         videoJob,
         // Hosted runs say why a new answer isn't being recorded: 'busy' or 'declined'.
         videoStatus: videoJob ? 'recording' : (response.data.video_skipped || null),
@@ -213,6 +218,7 @@ function AppContent() {
       setMessages(prev => [...prev, {
         sender: 'System',
         retry: retryable ? message : undefined,
+        retryFresh: forceFresh,
         // Hosted, the server's messages are already written for visitors.
         message: detail
           ? (config.HOSTED ? detail : `Hibiki couldn't answer that: ${detail}`)
@@ -222,6 +228,7 @@ function AppContent() {
       }]);
       setIsTalking(false);
     } finally {
+      requestInProgress.current = false;
       setIsWaiting(false);
     }
   };

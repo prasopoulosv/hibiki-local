@@ -1,6 +1,6 @@
 import os
 from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct, Distance, VectorParams
+from qdrant_client.models import PointStruct, Distance, VectorParams, Filter, FieldCondition, MatchValue
 import sys
 sys.path.append((os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from utils.embedding_utils import get_embedding
@@ -48,11 +48,14 @@ def init_service_collection(client, collection_name: str = "1"):
         )
 
 # --- Add or update service entry ---
-def add_service_entry(client, collection_name: str, embeddings: dict, folder_path: str, entry_id: str):
+def add_service_entry(client, collection_name: str, embeddings: dict, folder_path: str, entry_id: str,
+                      *, answer_version: str | None = None, has_video: bool = True):
     """
     embeddings: dict like {"answer_embedding": [...], "question_embedding": [...]}
     """
     payload = {"folder_path": os.path.join(folder_path, entry_id)}
+    if answer_version:
+        payload.update(answer_version=answer_version, has_video=has_video)
 
     client.upsert(
         collection_name=collection_name,
@@ -67,7 +70,8 @@ def add_service_entry(client, collection_name: str, embeddings: dict, folder_pat
     print(f"Upserted service entry with ID: {entry_id}")
 
 # --- Search for similar entry ---
-def search_service_entry(client, collection_name: str, query: str, vector_name: str = "answer_embedding", limit: int = 1):
+def search_service_entry(client, collection_name: str, query: str, vector_name: str = "answer_embedding", limit: int = 1,
+                         *, answer_version: str | None = None, require_video: bool = False):
     """
     Search for similar entries in the service database.
     
@@ -86,6 +90,12 @@ def search_service_entry(client, collection_name: str, query: str, vector_name: 
     elif vector_name == "question_embedding":
         score_threshold = globals.SERVICE_DB_QUESTION_SIMILARITY_THRESHOLD
 
+    filters = []
+    if answer_version:
+        filters.append(FieldCondition(key="answer_version", match=MatchValue(value=answer_version)))
+    if require_video:
+        filters.append(FieldCondition(key="has_video", match=MatchValue(value=True)))
+
     try:
         query_embedding = get_embedding(query)
         
@@ -94,7 +104,8 @@ def search_service_entry(client, collection_name: str, query: str, vector_name: 
             collection_name=collection_name,
             query_vector=(vector_name, query_embedding),
             limit=limit,
-            score_threshold=score_threshold
+            score_threshold=score_threshold,
+            query_filter=Filter(must=filters) if filters else None,
         )
 
         if results:

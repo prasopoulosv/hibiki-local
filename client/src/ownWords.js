@@ -46,10 +46,10 @@ function marked(text, words, start, end) {
   return parts;
 }
 
-// "From the 1980 interview", from a citation like "Hirasuna, F. (1980, December 19). …".
-export function passageTitle(source = '') {
-  const year = source.match(/\((\d{4})\b/);
-  return year ? `From the ${year[1]} interview` : 'From the interview';
+export function passageTitle({ source = '', title, page } = {}) {
+  const label = title || source.match(/«([^»]+)»/)?.[1] || 'Source passage';
+  const locator = page || source.match(/(?:σελ\.|σ\.)\s*(?:PDF\s+)?\d+(?:[–-]\d+)?/u)?.[0];
+  return locator ? `${label} · ${locator}` : label;
 }
 
 // What the gallery keeps (it lives in the tab's small session storage): the numbered
