@@ -122,8 +122,10 @@ class AppState:
         identifier, meta = personas.active()
         self.guided = guided
         saved = personas.read_json(personas.root() / ".hibiki" / "setup.json", {}) if guided else {}
-        self.persona_confirmed = not guided or saved.get("persona") == identifier
-        if guided and "video" in saved:
+        self.persona_confirmed = already_running or not guided or saved.get("persona") == identifier
+        if already_running and supervisor is not None:
+            self.video_requested = any(service.gpu for service in supervisor.services)
+        elif guided and "video" in saved:
             self.video_requested = bool(saved["video"])
         else:
             # No choice saved yet: keep video on where it already works (an
