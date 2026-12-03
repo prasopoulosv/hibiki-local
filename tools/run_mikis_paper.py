@@ -20,6 +20,9 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 SERVICE = ROOT / "service"
 RESEARCH = ROOT / "research/mikis-initialization"
+sys.path.insert(0, str(SERVICE))
+from eval import ollama_judge
+
 LUNA = "gpt-5.6-luna"
 QWEN = "Qwen3.6-35B-A3B-NVFP4"
 OPENAI = "https://api.openai.com/v1"
@@ -110,6 +113,24 @@ def count_input(key: str, body: dict) -> int:
 
 def preflight(args, env):
     key = api_key(env)
+    if getattr(args, "qwen_backend", "vllm") == "ollama":
+        url = ollama_judge.local_url(args.qwen_url)
+        local_key = env.get("QWEN_API_KEY", "").strip()
+        args.ollama_details = ollama_judge.model_details(url, args.qwen_model, local_key)
+        ollama_judge.chat(url, args.qwen_model, [{"role": "user", "content": "Reply with OK."}],
+                          key=local_key, context=args.ollama_context, max_tokens=64)
+        print(f"Ollama judge {args.qwen_model} ({args.ollama_details['quantization'] or 'unknown quantization'}).", flush=True)
+    else:
+        url, local_key = preflight_vllm(args, env)
+    model = fetch(OPENAI, "/models/" + LUNA, key, timeout=12)
+    if model.get("id") != LUNA:
+        raise RunError(f"The OpenAI API project did not confirm {LUNA}.")
+    count_input(key, {"model": LUNA, "input": "Token-count preflight."})
+    print(f"Preflight passed for {LUNA} and local {args.qwen_model}.", flush=True)
+    return key, url, local_key
+
+
+def preflight_vllm(args, env):
     url = local_url(args.qwen_url)
     local_key = env.get("QWEN_API_KEY", "").strip() or "local"
     if args.qwen_model_path and not (
@@ -130,12 +151,7 @@ def preflight(args, env):
     if (not (message.get("content") or "").strip() or message.get("reasoning_content")
             or message.get("reasoning") or "<think>" in message["content"]):
         raise RunError("The local Qwen judge must return a visible answer with hidden thinking disabled.")
-    model = fetch(OPENAI, "/models/" + LUNA, key, timeout=12)
-    if model.get("id") != LUNA:
-        raise RunError(f"The OpenAI API project did not confirm {LUNA}.")
-    count_input(key, {"model": LUNA, "input": "Token-count preflight."})
-    print(f"Preflight passed for {LUNA} and local {args.qwen_model}.", flush=True)
-    return key, url, local_key
+    return url, local_key
 
 
 def load_inputs(bundle: Path, retriever: str):
@@ -311,8 +327,13 @@ def verify_judge_output(path, data, model, base_url):
 
 def grade(args, folder, data, env, qwen_url, local_key):
     luna = ["--model", LUNA, "--base-url", OPENAI, "--api-key-env", "OPENAI_API_KEY", "--reasoning-model"]
-    local = ["--model", args.qwen_model, "--base-url", qwen_url, "--api-key-env", "QWEN_API_KEY",
+    backend = getattr(args, "qwen_backend", "vllm")
+    local = ["--model", args.qwen_model, "--base-url", qwen_url,
              "--no-reasoning-model", "--no-json-mode", "--disable-thinking", "--temperature", "0", "--top-p", "1"]
+    if backend == "ollama":
+        local.extend(["--judge-backend", "ollama", "--ollama-context", str(args.ollama_context)])
+    if local_key:
+        local.extend(["--api-key-env", "QWEN_API_KEY"])
     local_env = {key: value for key, value in env.items()
                  if key not in {"OPENAI_API", "OPENAI_API_KEY", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
                                 "http_proxy", "https_proxy", "all_proxy"}}
@@ -323,6 +344,12 @@ def grade(args, folder, data, env, qwen_url, local_key):
     qwen = run_stage(args.python, local_env, folder / "qwen-absolute", "eval.judge_absolute",
                      [data, *local], "judged_absolute_*.json")
     qwen_meta = verify_judge_output(qwen, data, args.qwen_model, qwen_url)
+    if backend == "ollama" and (qwen_meta.get("judge_backend") != "ollama"
+            or qwen_meta.get("ollama_context") != args.ollama_context
+            or any(qwen_meta.get(name) != value for name, value in args.ollama_details.items())):
+        raise RunError("The saved Ollama verdicts use a different backend, context size, or model digest.")
+    if backend == "vllm" and qwen_meta.get("judge_backend", "openai") != "openai":
+        raise RunError("The saved verdicts belong to a different local judge backend.")
     if (qwen_meta.get("thinking_disabled") is not True or qwen_meta.get("temperature") != 0
             or qwen_meta.get("top_p") != 1 or qwen_meta.get("response_format") != "prompt_only"):
         raise RunError("The saved Qwen verdicts do not use the paper's local judge settings.")
@@ -416,20 +443,34 @@ def cli():
     parser.add_argument("--check", action="store_true", help="Check OpenAI access and the local Qwen endpoint only")
     parser.add_argument("--plan", action="store_true", help="Validate the frozen input files without contacting either endpoint")
     parser.add_argument("--bundle", type=Path, default=RESEARCH / "mikis-70-question-evaluation.zip")
-    parser.add_argument("--out", type=Path, default=ROOT / ".hibiki/evaluations/mikis-paper-luna")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--python", type=Path, default=local_python(), help="Python for the Hibiki Service environment")
-    parser.add_argument("--qwen-url", default=os.environ.get("QWEN_BASE_URL", "http://127.0.0.1:1919/v1"))
-    parser.add_argument("--qwen-model", default=QWEN, help="Local served ID or repository ID for the paper's NVFP4 model")
+    parser.add_argument("--qwen-backend", choices=("vllm", "ollama"), default="vllm")
+    parser.add_argument("--qwen-url", help="Local OpenAI-compatible /v1 endpoint or native Ollama server URL")
+    parser.add_argument("--qwen-model", help="Served model name for the selected local backend")
+    parser.add_argument("--ollama-context", type=int, default=ollama_judge.CONTEXT)
     parser.add_argument("--qwen-model-path", type=Path, help="Also verify that this local model directory holds weights")
     parser.add_argument("--retriever", choices=("dense", "bm25"), default="dense")
     parser.add_argument("--system-inputs", type=Path, help="Prepared manifests for paper §§6.4–6.6")
     parser.add_argument("--prepare-system-data", type=Path,
                         help="Generate the two new Luna simulation corpora in the given directory, then stop")
     args = parser.parse_args()
+    ollama = args.qwen_backend == "ollama"
+    args.qwen_model = args.qwen_model or (ollama_judge.MODEL if ollama else QWEN)
+    args.qwen_url = args.qwen_url or (
+        ollama_judge.URL if ollama else os.environ.get("QWEN_BASE_URL") or "http://127.0.0.1:1919/v1"
+    )
+    args.out = args.out or ROOT / ".hibiki/evaluations" / (
+        "mikis-paper-luna-ollama" if ollama else "mikis-paper-luna"
+    )
     args.out = args.out.resolve()
     args.python = args.python.absolute()
-    if args.qwen_model.rsplit("/", 1)[-1].casefold() != QWEN.casefold():
+    if not ollama and args.qwen_model.rsplit("/", 1)[-1].casefold() != QWEN.casefold():
         parser.error(f"--qwen-model must identify the paper's {QWEN} checkpoint")
+    if ollama and args.qwen_model_path:
+        parser.error("Use an installed Ollama model tag with --qwen-model.")
+    if ollama and args.ollama_context < 12096:
+        parser.error("--ollama-context must be at least 12,096 tokens for the local judge.")
     if args.prepare_system_data and (args.check or args.plan or args.system_inputs):
         parser.error("--prepare-system-data is a separate paid run.")
     if args.check and args.plan:
@@ -449,6 +490,8 @@ def main():
         system_inputs = load_system_inputs(args.system_inputs)
     if args.plan:
         print(f"70 questions × 2 prompts using frozen {args.retriever} retrieval. The run grades with Luna and local Qwen.")
+        if args.qwen_backend == "ollama":
+            print(f"Ollama judge: {args.qwen_model}. Record these as alternate local-judge results.")
         print("The 44-turn holdout supplies the Greek textual voice metrics.")
         if args.system_inputs:
             print("System manifests passed validation.")
@@ -497,6 +540,6 @@ if __name__ == "__main__":
             save(results.parent / "greek-voice.json", greek_voice_report(results, reference))
         else:
             main()
-    except (RunError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+    except (RunError, ollama_judge.OllamaError, OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         print(f"Paper run stopped. {exc}", file=sys.stderr)
         raise SystemExit(1) from None

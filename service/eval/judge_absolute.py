@@ -39,6 +39,7 @@ try:
     )
     from .attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
     from .persona_grading import ABSOLUTE_PROMPT, ABSOLUTE_RUBRIC, is_fred, persona_context
+    from . import ollama_judge
 except ImportError:
     from judge_results import (
         JudgeError,
@@ -57,6 +58,7 @@ except ImportError:
     )
     from attribution import GRADING_VERSION, SPEAKER_MAP_VERSION, render_attributed_evidence
     from persona_grading import ABSOLUTE_PROMPT, ABSOLUTE_RUBRIC, is_fred, persona_context
+    import ollama_judge
 
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_PROMPT_PATH = EVAL_DIR / "judge_prompt_absolute.md"
@@ -264,6 +266,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         results = results[: args.limit]
 
     reasoning = getattr(args, "reasoning_model", False)
+    backend = getattr(args, "judge_backend", "openai")
     metadata = {
         "judge_model": args.model,
         "judge_base_url": args.base_url or "openai-default",
@@ -288,6 +291,16 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         "selected_question_count": len(results),
         "timestamp": datetime.now().isoformat(timespec="seconds"),
     }
+    if backend == "ollama":
+        if reasoning or args.json_mode or not args.disable_thinking or args.temperature != 0 or args.top_p != 1:
+            raise JudgeError("The Ollama judge needs prompt-only JSON, disabled thinking, temperature 0, and top-p 1.")
+        if args.ollama_context < args.max_tokens + 4096:
+            raise JudgeError("Set the Ollama context to at least 4,096 tokens plus the judge output limit.")
+        args.base_url = ollama_judge.local_url(args.base_url or ollama_judge.URL)
+        metadata["judge_base_url"] = args.base_url
+        metadata["judge_backend"] = backend
+        metadata["ollama_context"] = args.ollama_context
+        metadata.update(ollama_judge.model_details(args.base_url, args.model, args.api_key))
 
     ckpt = checkpoint_path(input_path, out_dir)
     records: list[dict[str, Any]] = []
@@ -302,6 +315,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
                 "response_format", "thinking_disabled",
                 "grading_version", "speaker_map_version",
                 "judge_prompt_hash", "judge_rubric_hash",
+                "judge_backend", "model_digest", "ollama_context",
                 "input_results_hash", "selected_question_ids_hash", "selected_question_count",
             ),
         )
@@ -310,7 +324,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
     elif ckpt.exists() and args.fresh:
         ckpt.unlink()
 
-    client = openai.OpenAI(api_key=args.api_key, base_url=args.base_url)
+    client = openai.OpenAI(api_key=args.api_key, base_url=args.base_url) if backend == "openai" else None
     pending = [
         (item, label)
         for item in results
@@ -323,17 +337,21 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         item_id = f"{item.get('id')}::{label}"
         print(f"judging: {item_id}")
         messages = build_absolute_messages(item, label, judge_prompt, rubric, args.evidence_limit)
-        raw = call_judge(
-            client=client,
-            model=args.model,
-            messages=messages,
-            temperature=args.temperature,
-            top_p=args.top_p,
-            max_tokens=args.max_tokens,
-            reasoning_model=reasoning,
-            json_mode=args.json_mode,
-            disable_thinking=args.disable_thinking,
-        )
+        if backend == "ollama":
+            raw = ollama_judge.chat(args.base_url, args.model, messages, key=args.api_key,
+                                    context=args.ollama_context, max_tokens=args.max_tokens)
+        else:
+            raw = call_judge(
+                client=client,
+                model=args.model,
+                messages=messages,
+                temperature=args.temperature,
+                top_p=args.top_p,
+                max_tokens=args.max_tokens,
+                reasoning_model=reasoning,
+                json_mode=args.json_mode,
+                disable_thinking=args.disable_thinking,
+            )
         parsed = parse_absolute_response(raw, item_id)
         scores = normalize_scores_for_coverage(
             parsed["scores"], item.get("retrieval_coverage", "")
@@ -401,10 +419,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Absolute single-answer judge for a Hibiki eval run")
     parser.add_argument("results_json", type=Path, help="Path to eval/results_*.json")
     parser.add_argument("--model", default=os.getenv("HIBIKI_JUDGE_MODEL", "gpt-5.6-luna"))
+    parser.add_argument("--judge-backend", choices=("openai", "ollama"), default="openai")
+    parser.add_argument("--ollama-context", type=int, default=ollama_judge.CONTEXT)
     parser.add_argument(
         "--base-url",
-        default=os.getenv("OPENAI_BASE_URL"),
-        help="OpenAI-compatible API base URL",
+        help="OpenAI-compatible API base URL or the root of a local Ollama server",
     )
     parser.add_argument(
         "--reasoning-model",
@@ -443,6 +462,8 @@ def parse_args() -> argparse.Namespace:
 
 if __name__ == "__main__":
     ns = parse_args()
+    if not ns.base_url:
+        ns.base_url = ollama_judge.URL if ns.judge_backend == "ollama" else os.getenv("OPENAI_BASE_URL")
     if ns.api_key_env:
         ns.api_key = os.environ.get(ns.api_key_env)
         if not ns.api_key:
@@ -453,7 +474,7 @@ if __name__ == "__main__":
         ns.api_key = load_api_key_from_config()
     try:
         json_path, summary_path = run(ns)
-    except JudgeError as exc:
+    except (JudgeError, ollama_judge.OllamaError) as exc:
         print(f"Judge error: {exc}")
         raise SystemExit(1)
     print(f"Absolute judgments written to: {json_path}")

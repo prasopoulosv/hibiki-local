@@ -19,6 +19,20 @@ python tools/run_mikis_paper.py --plan
 
 The check queries the local model list, tests a short local response with thinking disabled, verifies Luna access, and checks OpenAI's input-token counting endpoint. It submits no answer-generation or grading requests to Luna. Set `QWEN_API_KEY` for an authenticated local server. Use `--qwen-url` for another loopback endpoint, `--qwen-model` for the whole repository ID of the served model, and optionally `--qwen-model-path` to check the model files as well.
 
+### Use an alternate local judge through Ollama
+
+Start Ollama locally and pull the [Qwen3.6 35B-A3B Q4_K_M model](https://ollama.com/library/qwen3.6%3A35b-a3b-q4_K_M). This is an alternate quantization for supplemental scores. The paper's exact configuration uses the NVFP4 checkpoint with the OpenAI-compatible local backend.
+
+```bash
+ollama pull qwen3.6:35b-a3b-q4_K_M
+python tools/run_mikis_paper.py --qwen-backend ollama --check
+python tools/run_mikis_paper.py --qwen-backend ollama
+```
+
+The Ollama option uses the native loopback API at `http://127.0.0.1:11434`. Use `--qwen-url` for a different loopback server and `--qwen-model` for the exact tag shown by `ollama list`. It runs the absolute local judge with thinking disabled, temperature 0, top-p 1, and prompt-enforced JSON. The output records the installed model digest, quantization, and context size. The default judge context is 16,384 tokens and can be increased with `--ollama-context`.
+
+Ollama results go to `.hibiki/evaluations/mikis-paper-luna-ollama/` by default. Keep each local judge configuration in its own output directory. GPT-5.6 Luna still generates the answers and runs the Luna grades through OpenAI.
+
 ## Run the 70-question text evaluation
 
 ```bash
