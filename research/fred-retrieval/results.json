@@ -1,0 +1,1503 @@
+{
+  "protocol": "Supplemental Fred Hirasuna ablation on unchanged questions_v2.1, the 138 supplied DocDB chunks, and the same persona prompt and 4096-token budget. Passage text is unmodified.",
+  "benchmark_sha256": "db7be542ea1a43b66f6b1b7983ddf84b9c31bef6530618c38d047066378bf179",
+  "corpus_sha256": "329406eb679e51247338eea62efc2b9487cbdd2bd343a9ca14c67ec92935ec16",
+  "persona_sha256": "f1aa96a6e98c9bece7ae176ce4145448ea609fedcbd43d4e830a07e044f3f14a",
+  "token_count_model": "gemini-3.1-flash-lite",
+  "n_questions": 70,
+  "n_answerable": 60,
+  "n_exact_gold_match_in_corpus": 54,
+  "exact_gold_unmatched_question_ids": [
+    "voice_004",
+    "voice_008",
+    "voice_010",
+    "partial_002",
+    "partial_005",
+    "ethics_009"
+  ],
+  "quote_rule": "Question-level hit if one packed chunk includes at least 60% of the distinct content words of any frozen quote.",
+  "exact_rule": "Question-level hit if one packed chunk includes a complete contiguous sequence of words of any frozen quote after Unicode, case and punctuation normalization. Fred lacks designated chunk IDs in the question file.",
+  "continuation_rule": "Insert the next stored chunk after each of the top three stemming hits only within the same interview, deduplicate, then truncate to 30. Fred has no common same-page metadata in the DocDB.",
+  "fusion_rule": "Equal-weight reciprocal rank fusion of independent stemming and lemmatization rankings, top 30 from each, k=60.",
+  "packages": {
+    "snowballstemmer": "3.0.1",
+    "simplemma": "1.1.2"
+  },
+  "school_probe": {
+    "question_id": "direct_007",
+    "witness_chunk_id": "f9c97b9f-cec8-4f0e-bb85-fc07813bcfa3",
+    "source": "Fred & Setsu Hirasuna interview, supplied transcript lines 28–30"
+  },
+  "summary": {
+    "bm25": {
+      "quote_hits_in_prompt": 51,
+      "exact_gold_passages_in_prompt": 39,
+      "school_testimony_in_prompt": true
+    },
+    "stemming": {
+      "quote_hits_in_prompt": 52,
+      "exact_gold_passages_in_prompt": 42,
+      "school_testimony_in_prompt": true
+    },
+    "stem-lemma-rrf": {
+      "quote_hits_in_prompt": 52,
+      "exact_gold_passages_in_prompt": 42,
+      "school_testimony_in_prompt": true
+    },
+    "stemming-continuation": {
+      "quote_hits_in_prompt": 51,
+      "exact_gold_passages_in_prompt": 39,
+      "school_testimony_in_prompt": true
+    }
+  },
+  "per_question": {
+    "bm25": {
+      "direct_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4092,
+        "school_testimony_in_prompt": null
+      },
+      "direct_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4056,
+        "school_testimony_in_prompt": true
+      },
+      "direct_008": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 3960,
+        "school_testimony_in_prompt": null
+      },
+      "direct_009": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4076,
+        "school_testimony_in_prompt": null
+      },
+      "direct_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4052,
+        "school_testimony_in_prompt": null
+      },
+      "direct_011": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3995,
+        "school_testimony_in_prompt": null
+      },
+      "direct_012": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4093,
+        "school_testimony_in_prompt": null
+      },
+      "direct_013": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4071,
+        "school_testimony_in_prompt": null
+      },
+      "direct_014": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4056,
+        "school_testimony_in_prompt": null
+      },
+      "direct_015": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4084,
+        "school_testimony_in_prompt": null
+      },
+      "detail_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4009,
+        "school_testimony_in_prompt": null
+      },
+      "detail_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4076,
+        "school_testimony_in_prompt": null
+      },
+      "detail_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "detail_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "detail_005": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "detail_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4050,
+        "school_testimony_in_prompt": null
+      },
+      "detail_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4029,
+        "school_testimony_in_prompt": null
+      },
+      "detail_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4052,
+        "school_testimony_in_prompt": null
+      },
+      "detail_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "detail_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4040,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4051,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_003": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4032,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_004": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4027,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4072,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4050,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4053,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4024,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4089,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_010": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4070,
+        "school_testimony_in_prompt": null
+      },
+      "voice_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3991,
+        "school_testimony_in_prompt": null
+      },
+      "voice_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3982,
+        "school_testimony_in_prompt": null
+      },
+      "voice_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4065,
+        "school_testimony_in_prompt": null
+      },
+      "voice_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4093,
+        "school_testimony_in_prompt": null
+      },
+      "voice_005": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4083,
+        "school_testimony_in_prompt": null
+      },
+      "voice_006": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4090,
+        "school_testimony_in_prompt": null
+      },
+      "voice_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4043,
+        "school_testimony_in_prompt": null
+      },
+      "voice_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4045,
+        "school_testimony_in_prompt": null
+      },
+      "voice_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4073,
+        "school_testimony_in_prompt": null
+      },
+      "voice_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4087,
+        "school_testimony_in_prompt": null
+      },
+      "partial_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3939,
+        "school_testimony_in_prompt": null
+      },
+      "partial_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4096,
+        "school_testimony_in_prompt": null
+      },
+      "partial_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4068,
+        "school_testimony_in_prompt": null
+      },
+      "partial_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4024,
+        "school_testimony_in_prompt": null
+      },
+      "partial_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4020,
+        "school_testimony_in_prompt": null
+      },
+      "partial_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4024,
+        "school_testimony_in_prompt": null
+      },
+      "partial_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4009,
+        "school_testimony_in_prompt": null
+      },
+      "partial_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "partial_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4039,
+        "school_testimony_in_prompt": null
+      },
+      "partial_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4071,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_001": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4019,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4067,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4036,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3999,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4025,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4083,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4095,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4066,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4010,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4071,
+        "school_testimony_in_prompt": null
+      }
+    },
+    "stemming": {
+      "direct_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4026,
+        "school_testimony_in_prompt": null
+      },
+      "direct_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4000,
+        "school_testimony_in_prompt": true
+      },
+      "direct_008": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4090,
+        "school_testimony_in_prompt": null
+      },
+      "direct_009": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4076,
+        "school_testimony_in_prompt": null
+      },
+      "direct_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4096,
+        "school_testimony_in_prompt": null
+      },
+      "direct_011": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4077,
+        "school_testimony_in_prompt": null
+      },
+      "direct_012": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4093,
+        "school_testimony_in_prompt": null
+      },
+      "direct_013": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4044,
+        "school_testimony_in_prompt": null
+      },
+      "direct_014": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4027,
+        "school_testimony_in_prompt": null
+      },
+      "direct_015": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4085,
+        "school_testimony_in_prompt": null
+      },
+      "detail_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4039,
+        "school_testimony_in_prompt": null
+      },
+      "detail_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4082,
+        "school_testimony_in_prompt": null
+      },
+      "detail_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4007,
+        "school_testimony_in_prompt": null
+      },
+      "detail_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4083,
+        "school_testimony_in_prompt": null
+      },
+      "detail_005": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4033,
+        "school_testimony_in_prompt": null
+      },
+      "detail_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4050,
+        "school_testimony_in_prompt": null
+      },
+      "detail_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4029,
+        "school_testimony_in_prompt": null
+      },
+      "detail_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3994,
+        "school_testimony_in_prompt": null
+      },
+      "detail_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "detail_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4057,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3986,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4090,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_003": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4032,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_004": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4085,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4090,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4064,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4074,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4001,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_010": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "voice_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3991,
+        "school_testimony_in_prompt": null
+      },
+      "voice_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3982,
+        "school_testimony_in_prompt": null
+      },
+      "voice_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4001,
+        "school_testimony_in_prompt": null
+      },
+      "voice_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4063,
+        "school_testimony_in_prompt": null
+      },
+      "voice_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4066,
+        "school_testimony_in_prompt": null
+      },
+      "voice_006": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4027,
+        "school_testimony_in_prompt": null
+      },
+      "voice_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4043,
+        "school_testimony_in_prompt": null
+      },
+      "voice_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4045,
+        "school_testimony_in_prompt": null
+      },
+      "voice_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3969,
+        "school_testimony_in_prompt": null
+      },
+      "voice_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4037,
+        "school_testimony_in_prompt": null
+      },
+      "partial_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3939,
+        "school_testimony_in_prompt": null
+      },
+      "partial_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4092,
+        "school_testimony_in_prompt": null
+      },
+      "partial_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3978,
+        "school_testimony_in_prompt": null
+      },
+      "partial_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4062,
+        "school_testimony_in_prompt": null
+      },
+      "partial_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4020,
+        "school_testimony_in_prompt": null
+      },
+      "partial_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4038,
+        "school_testimony_in_prompt": null
+      },
+      "partial_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4088,
+        "school_testimony_in_prompt": null
+      },
+      "partial_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "partial_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4039,
+        "school_testimony_in_prompt": null
+      },
+      "partial_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4063,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_001": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4067,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3969,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4089,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4025,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3973,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4095,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4082,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4010,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4071,
+        "school_testimony_in_prompt": null
+      }
+    },
+    "stem-lemma-rrf": {
+      "direct_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4031,
+        "school_testimony_in_prompt": null
+      },
+      "direct_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3977,
+        "school_testimony_in_prompt": true
+      },
+      "direct_008": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4094,
+        "school_testimony_in_prompt": null
+      },
+      "direct_009": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4063,
+        "school_testimony_in_prompt": null
+      },
+      "direct_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4096,
+        "school_testimony_in_prompt": null
+      },
+      "direct_011": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4055,
+        "school_testimony_in_prompt": null
+      },
+      "direct_012": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4059,
+        "school_testimony_in_prompt": null
+      },
+      "direct_013": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4071,
+        "school_testimony_in_prompt": null
+      },
+      "direct_014": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4027,
+        "school_testimony_in_prompt": null
+      },
+      "direct_015": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4085,
+        "school_testimony_in_prompt": null
+      },
+      "detail_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4009,
+        "school_testimony_in_prompt": null
+      },
+      "detail_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4060,
+        "school_testimony_in_prompt": null
+      },
+      "detail_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4002,
+        "school_testimony_in_prompt": null
+      },
+      "detail_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4083,
+        "school_testimony_in_prompt": null
+      },
+      "detail_005": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4017,
+        "school_testimony_in_prompt": null
+      },
+      "detail_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4050,
+        "school_testimony_in_prompt": null
+      },
+      "detail_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4029,
+        "school_testimony_in_prompt": null
+      },
+      "detail_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3992,
+        "school_testimony_in_prompt": null
+      },
+      "detail_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4091,
+        "school_testimony_in_prompt": null
+      },
+      "detail_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4076,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4030,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_003": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4016,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_004": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4080,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4050,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4090,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4037,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4001,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_010": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4058,
+        "school_testimony_in_prompt": null
+      },
+      "voice_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3959,
+        "school_testimony_in_prompt": null
+      },
+      "voice_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3982,
+        "school_testimony_in_prompt": null
+      },
+      "voice_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4001,
+        "school_testimony_in_prompt": null
+      },
+      "voice_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4009,
+        "school_testimony_in_prompt": null
+      },
+      "voice_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4092,
+        "school_testimony_in_prompt": null
+      },
+      "voice_006": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4095,
+        "school_testimony_in_prompt": null
+      },
+      "voice_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4047,
+        "school_testimony_in_prompt": null
+      },
+      "voice_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 3948,
+        "school_testimony_in_prompt": null
+      },
+      "voice_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4082,
+        "school_testimony_in_prompt": null
+      },
+      "voice_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4038,
+        "school_testimony_in_prompt": null
+      },
+      "partial_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3939,
+        "school_testimony_in_prompt": null
+      },
+      "partial_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4092,
+        "school_testimony_in_prompt": null
+      },
+      "partial_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4000,
+        "school_testimony_in_prompt": null
+      },
+      "partial_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4096,
+        "school_testimony_in_prompt": null
+      },
+      "partial_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 3972,
+        "school_testimony_in_prompt": null
+      },
+      "partial_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4038,
+        "school_testimony_in_prompt": null
+      },
+      "partial_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3931,
+        "school_testimony_in_prompt": null
+      },
+      "partial_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4067,
+        "school_testimony_in_prompt": null
+      },
+      "partial_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4047,
+        "school_testimony_in_prompt": null
+      },
+      "partial_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4035,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_001": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4067,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3969,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3999,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4025,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3991,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4094,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3976,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4046,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4017,
+        "school_testimony_in_prompt": null
+      }
+    },
+    "stemming-continuation": {
+      "direct_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4088,
+        "school_testimony_in_prompt": null
+      },
+      "direct_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4078,
+        "school_testimony_in_prompt": true
+      },
+      "direct_008": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4048,
+        "school_testimony_in_prompt": null
+      },
+      "direct_009": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4020,
+        "school_testimony_in_prompt": null
+      },
+      "direct_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4094,
+        "school_testimony_in_prompt": null
+      },
+      "direct_011": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4072,
+        "school_testimony_in_prompt": null
+      },
+      "direct_012": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4033,
+        "school_testimony_in_prompt": null
+      },
+      "direct_013": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4065,
+        "school_testimony_in_prompt": null
+      },
+      "direct_014": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "direct_015": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4033,
+        "school_testimony_in_prompt": null
+      },
+      "detail_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4054,
+        "school_testimony_in_prompt": null
+      },
+      "detail_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4036,
+        "school_testimony_in_prompt": null
+      },
+      "detail_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4095,
+        "school_testimony_in_prompt": null
+      },
+      "detail_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4014,
+        "school_testimony_in_prompt": null
+      },
+      "detail_005": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4085,
+        "school_testimony_in_prompt": null
+      },
+      "detail_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3996,
+        "school_testimony_in_prompt": null
+      },
+      "detail_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4096,
+        "school_testimony_in_prompt": null
+      },
+      "detail_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4057,
+        "school_testimony_in_prompt": null
+      },
+      "detail_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "detail_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4065,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4095,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4019,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_003": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4021,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_004": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4072,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4048,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4069,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4070,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4014,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4045,
+        "school_testimony_in_prompt": null
+      },
+      "reflective_010": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4081,
+        "school_testimony_in_prompt": null
+      },
+      "voice_001": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4031,
+        "school_testimony_in_prompt": null
+      },
+      "voice_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4066,
+        "school_testimony_in_prompt": null
+      },
+      "voice_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3981,
+        "school_testimony_in_prompt": null
+      },
+      "voice_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4089,
+        "school_testimony_in_prompt": null
+      },
+      "voice_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4002,
+        "school_testimony_in_prompt": null
+      },
+      "voice_006": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4088,
+        "school_testimony_in_prompt": null
+      },
+      "voice_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4030,
+        "school_testimony_in_prompt": null
+      },
+      "voice_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4049,
+        "school_testimony_in_prompt": null
+      },
+      "voice_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3949,
+        "school_testimony_in_prompt": null
+      },
+      "voice_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4088,
+        "school_testimony_in_prompt": null
+      },
+      "partial_001": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4017,
+        "school_testimony_in_prompt": null
+      },
+      "partial_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "partial_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4028,
+        "school_testimony_in_prompt": null
+      },
+      "partial_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4039,
+        "school_testimony_in_prompt": null
+      },
+      "partial_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 3968,
+        "school_testimony_in_prompt": null
+      },
+      "partial_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4038,
+        "school_testimony_in_prompt": null
+      },
+      "partial_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3983,
+        "school_testimony_in_prompt": null
+      },
+      "partial_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4093,
+        "school_testimony_in_prompt": null
+      },
+      "partial_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4072,
+        "school_testimony_in_prompt": null
+      },
+      "partial_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4063,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_001": {
+        "quote_hit_in_prompt": false,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 3971,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_002": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4083,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_003": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3983,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_004": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4089,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_005": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4074,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_006": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4080,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_007": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4075,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_008": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 4073,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_009": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": false,
+        "prompt_tokens": 4080,
+        "school_testimony_in_prompt": null
+      },
+      "ethics_010": {
+        "quote_hit_in_prompt": true,
+        "exact_gold_passage_in_prompt": true,
+        "prompt_tokens": 3995,
+        "school_testimony_in_prompt": null
+      }
+    }
+  }
+}
