@@ -13,6 +13,10 @@ class OllamaError(RuntimeError):
     pass
 
 
+class OllamaIncompleteResponse(OllamaError):
+    """The requested judge returned a response that did not finish normally."""
+
+
 class _NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -67,11 +71,16 @@ def chat(url, model, messages, *, key=None, context=CONTEXT, max_tokens=8000, js
     response = _call(url, "/api/chat", key, payload)
     message = response.get("message", {})
     text = (message.get("content") or "").strip()
-    if (response.get("model") != model or response.get("done") is not True
-            or response.get("done_reason") != "stop" or not text):
-        raise OllamaError("Ollama did not return a complete answer from the requested judge model.")
+    if response.get("model") != model:
+        raise OllamaError(f"Ollama returned model {response.get('model')!r} instead of {model!r}.")
     if message.get("thinking") or "<think>" in text.lower():
         raise OllamaError("The Ollama judge returned thinking output despite think=false.")
     if response.get("prompt_eval_count", 0) >= context:
         raise OllamaError("The Ollama judge prompt reached the context limit. Increase the judge context.")
+    done_reason = response.get("done_reason")
+    if response.get("done") is not True or done_reason != "stop" or not text:
+        raise OllamaIncompleteResponse(
+            f"Ollama returned an incomplete response (done_reason={done_reason!r}, "
+            f"output tokens={response.get('eval_count', 'unknown')}, limit={max_tokens})."
+        )
     return text

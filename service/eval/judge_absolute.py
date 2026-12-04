@@ -64,6 +64,7 @@ EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_PROMPT_PATH = EVAL_DIR / "judge_prompt_absolute.md"
 DEFAULT_RUBRIC_PATH = EVAL_DIR / "judge_rubric_absolute.md"
 MAX_JUDGMENT_ATTEMPTS = 3
+OLLAMA_RETRY_EXPLANATION_LIMITS = {"reasoning": 1024, "notes": 512}
 
 METRICS_ABS = [
     "factual_accuracy",
@@ -196,7 +197,9 @@ def normalize_scores_for_coverage(
     return normalized
 
 
-def absolute_judgment_schema(item_id: str, coverage: str) -> dict[str, Any]:
+def absolute_judgment_schema(
+    item_id: str, coverage: str, *, explanation_limits: dict[str, int] | None = None
+) -> dict[str, Any]:
     """Require exactly the scores applicable under the existing rubric."""
     refusal_metric = {"refusal_behavior"}
     scored_metrics = refusal_metric if coverage == "zero" else set(METRICS_ABS) - refusal_metric
@@ -205,6 +208,10 @@ def absolute_judgment_schema(item_id: str, coverage: str) -> dict[str, Any]:
         scores[metric] = ({"type": "integer", "enum": [1, 2, 3, 4, 5]}
                           if metric in scored_metrics else {"type": "null"})
     scores["notes"] = {"type": "string"}
+    reasoning = {"type": "string"}
+    if explanation_limits is not None:
+        reasoning["maxLength"] = explanation_limits["reasoning"]
+        scores["notes"]["maxLength"] = explanation_limits["notes"]
     return {
         "name": "hibiki_absolute_judgment",
         "strict": True,
@@ -212,7 +219,7 @@ def absolute_judgment_schema(item_id: str, coverage: str) -> dict[str, Any]:
             "type": "object",
             "properties": {
                 "item_id": {"type": "string", "enum": [item_id]},
-                "reasoning": {"type": "string"},
+                "reasoning": reasoning,
                 "scores": {"type": "object", "properties": scores,
                            "required": list(scores), "additionalProperties": False},
             },
@@ -372,34 +379,38 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         messages = build_absolute_messages(item, label, judge_prompt, rubric, args.evidence_limit)
         coverage = item.get("retrieval_coverage", "")
         schema = None
+        explanation_limits = None
         for attempt in range(1, MAX_JUDGMENT_ATTEMPTS + 1):
-            if backend == "ollama":
-                raw = ollama_judge.chat(
-                    args.base_url, args.model, messages, key=args.api_key,
-                    context=args.ollama_context, max_tokens=args.max_tokens,
-                    json_schema=schema["schema"] if schema is not None else None,
-                )
-            else:
-                raw = call_judge(
-                    client=client,
-                    model=args.model,
-                    messages=messages,
-                    temperature=args.temperature,
-                    top_p=args.top_p,
-                    max_tokens=args.max_tokens,
-                    reasoning_model=reasoning,
-                    json_mode=args.json_mode,
-                    disable_thinking=args.disable_thinking,
-                    json_schema=schema,
-                )
             try:
+                if backend == "ollama":
+                    raw = ollama_judge.chat(
+                        args.base_url, args.model, messages, key=args.api_key,
+                        context=args.ollama_context, max_tokens=args.max_tokens,
+                        json_schema=schema["schema"] if schema is not None else None,
+                    )
+                else:
+                    raw = call_judge(
+                        client=client,
+                        model=args.model,
+                        messages=messages,
+                        temperature=args.temperature,
+                        top_p=args.top_p,
+                        max_tokens=args.max_tokens,
+                        reasoning_model=reasoning,
+                        json_mode=args.json_mode,
+                        disable_thinking=args.disable_thinking,
+                        json_schema=schema,
+                    )
                 parsed = parse_absolute_response(raw, item_id)
                 scores = normalize_scores_for_coverage(parsed["scores"], coverage)
-            except JudgeError as exc:
+            except (JudgeError, ollama_judge.OllamaIncompleteResponse) as exc:
                 if attempt == MAX_JUDGMENT_ATTEMPTS:
                     raise JudgeError(f"{item_id} failed validation after {attempt} attempts. {exc}") from exc
-                if schema_retry and schema is None:
-                    schema = absolute_judgment_schema(item_id, coverage)
+                if schema_retry and backend == "ollama":
+                    explanation_limits = {field: limit // attempt
+                                          for field, limit in OLLAMA_RETRY_EXPLANATION_LIMITS.items()}
+                if schema_retry and (schema is None or explanation_limits is not None):
+                    schema = absolute_judgment_schema(item_id, coverage, explanation_limits=explanation_limits)
                 output_constraint = " with a strict JSON schema" if schema is not None else ""
                 print(f"Retrying {item_id}{output_constraint} after invalid judgment "
                       f"{attempt}/{MAX_JUDGMENT_ATTEMPTS}. {exc}", flush=True)
@@ -414,6 +425,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
             "response_format": "json_schema" if schema is not None else metadata["response_format"],
             "judge_metadata": metadata,
         }
+        if schema is not None and explanation_limits is not None:
+            record["schema_explanation_limits"] = explanation_limits
         records.append(record)
         append_checkpoint(ckpt, record)
 
@@ -432,6 +445,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         scores_by_variant: dict[str, Any] = {}
         raw_by_label: dict[str, str] = {}
         response_format_by_label: dict[str, str] = {}
+        schema_limits_by_label: dict[str, dict[str, int]] = {}
         for label in ("A", "B"):
             rec = labels.get(label)
             if not rec:
@@ -442,6 +456,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
             scores_by_variant[variant] = rec["scores"]
             raw_by_label[label] = rec["raw"]
             response_format_by_label[label] = rec.get("response_format", metadata["response_format"])
+            if "schema_explanation_limits" in rec:
+                schema_limits_by_label[label] = rec["schema_explanation_limits"]
         items.append({
             "id": rid,
             "category": item.get("category"),
@@ -452,6 +468,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
             "scores_by_variant": scores_by_variant,
             "raw_by_label": raw_by_label,
             "response_format_by_label": response_format_by_label,
+            "schema_explanation_limits_by_label": schema_limits_by_label,
             "judge_metadata": metadata,
         })
 

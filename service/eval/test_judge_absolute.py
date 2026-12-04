@@ -87,7 +87,7 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
                     else:
                         self.assertEqual(definition, {"type": "null"})
 
-    def test_ollama_retries_with_native_schema_and_same_settings(self):
+    def test_ollama_retries_malformed_and_truncated_json_with_same_settings(self):
         model = judge_absolute.ollama_judge.MODEL
         item = {"id": "direct-02", "retrieval_coverage": "full",
                 "blind_mapping": {"A": "active", "B": "baseline"},
@@ -107,16 +107,28 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
                     "--no-json-mode", "--schema-retry"]
             with patch.object(sys, "argv", argv):
                 args = judge_absolute.parse_args()
+            broken = response("B", scores)
+            broken["message"]["content"] = broken["message"]["content"].replace("Test reasoning", "Test\nreasoning")
+            truncated = {"model": model, "done": True, "done_reason": "length", "eval_count": 8000,
+                         "message": {"content": '{"item_id":'}}
             api_responses = [{"models": [{"name": model, "digest": "test-digest"}]},
-                             response("A", scores), response("B", {"refusal_behavior": 4}), response("B", scores)]
+                             response("A", scores), broken, truncated, response("B", scores)]
             with patch.object(judge_absolute.ollama_judge, "_call", side_effect=api_responses) as api:
                 result_path, _ = judge_absolute.run(args)
 
-            self.assertEqual(api.call_count, 4)
-            initial, retried = (call.args[3].copy() for call in api.call_args_list[2:])
-            self.assertEqual(retried.pop("format"),
-                             judge_absolute.absolute_judgment_schema("direct-02::B", "full")["schema"])
+            self.assertEqual(api.call_count, 5)
+            initial, retried, last = (call.args[3].copy() for call in api.call_args_list[2:])
+            limits = judge_absolute.OLLAMA_RETRY_EXPLANATION_LIMITS
+            schema = retried.pop("format")
+            last_limits = {field: limit // 2 for field, limit in limits.items()}
+            last_schema = last.pop("format")
+            self.assertEqual(schema["properties"]["reasoning"]["maxLength"], limits["reasoning"])
+            self.assertEqual(schema["properties"]["scores"]["properties"]["notes"]["maxLength"], limits["notes"])
+            self.assertEqual(last_schema,
+                             judge_absolute.absolute_judgment_schema("direct-02::B", "full",
+                                                                    explanation_limits=last_limits)["schema"])
             self.assertEqual(initial, retried)
+            self.assertEqual(initial, last)
             self.assertFalse(initial["think"])
             self.assertEqual(initial["options"]["temperature"], 0)
             self.assertEqual(initial["options"]["top_p"], 1)
@@ -124,3 +136,4 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
             self.assertEqual(result["metadata"]["response_format"], "prompt_only")
             self.assertEqual(result["items"][0]["response_format_by_label"],
                              {"A": "prompt_only", "B": "json_schema"})
+            self.assertEqual(result["items"][0]["schema_explanation_limits_by_label"], {"B": last_limits})
