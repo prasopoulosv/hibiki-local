@@ -86,3 +86,41 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
                         self.assertEqual(definition, {"type": "integer", "enum": [1, 2, 3, 4, 5]})
                     else:
                         self.assertEqual(definition, {"type": "null"})
+
+    def test_ollama_retries_with_native_schema_and_same_settings(self):
+        model = judge_absolute.ollama_judge.MODEL
+        item = {"id": "direct-02", "retrieval_coverage": "full",
+                "blind_mapping": {"A": "active", "B": "baseline"},
+                "_run_metadata": {"persona": "mikis_theodorakis"}}
+        scores = dict.fromkeys(judge_absolute.METRICS_ABS, 4)
+        scores.update(refusal_behavior=None, notes="Test judgment")
+
+        def response(label, scores):
+            raw = json.dumps({"item_id": f"direct-02::{label}", "reasoning": "Test reasoning", "scores": scores})
+            return {"model": model, "done": True, "done_reason": "stop", "message": {"content": raw}}
+
+        with tempfile.TemporaryDirectory() as folder:
+            results_path = Path(folder) / "results.json"
+            results_path.write_text(json.dumps([item]), encoding="utf-8")
+            argv = ["judge_absolute", str(results_path), "--out-dir", folder, "--model", model,
+                    "--judge-backend", "ollama", "--no-reasoning-model", "--disable-thinking",
+                    "--no-json-mode", "--schema-retry"]
+            with patch.object(sys, "argv", argv):
+                args = judge_absolute.parse_args()
+            api_responses = [{"models": [{"name": model, "digest": "test-digest"}]},
+                             response("A", scores), response("B", {"refusal_behavior": 4}), response("B", scores)]
+            with patch.object(judge_absolute.ollama_judge, "_call", side_effect=api_responses) as api:
+                result_path, _ = judge_absolute.run(args)
+
+            self.assertEqual(api.call_count, 4)
+            initial, retried = (call.args[3].copy() for call in api.call_args_list[2:])
+            self.assertEqual(retried.pop("format"),
+                             judge_absolute.absolute_judgment_schema("direct-02::B", "full")["schema"])
+            self.assertEqual(initial, retried)
+            self.assertFalse(initial["think"])
+            self.assertEqual(initial["options"]["temperature"], 0)
+            self.assertEqual(initial["options"]["top_p"], 1)
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+            self.assertEqual(result["metadata"]["response_format"], "prompt_only")
+            self.assertEqual(result["items"][0]["response_format_by_label"],
+                             {"A": "prompt_only", "B": "json_schema"})

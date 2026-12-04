@@ -335,7 +335,7 @@ def grade(args, folder, data, env, qwen_url, local_key):
     local = ["--model", args.qwen_model, "--base-url", qwen_url,
              "--no-reasoning-model", "--no-json-mode", "--disable-thinking", "--temperature", "0", "--top-p", "1"]
     if backend == "ollama":
-        local.extend(["--judge-backend", "ollama", "--ollama-context", str(args.ollama_context)])
+        local.extend(["--judge-backend", "ollama", "--ollama-context", str(args.ollama_context), "--schema-retry"])
     if local_key:
         local.extend(["--api-key-env", "QWEN_API_KEY"])
     local_env = {key: value for key, value in env.items()

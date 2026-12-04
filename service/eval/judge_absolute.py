@@ -298,8 +298,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
     reasoning = getattr(args, "reasoning_model", False)
     backend = getattr(args, "judge_backend", "openai")
     schema_retry = getattr(args, "schema_retry", False)
-    if schema_retry and (backend != "openai" or not args.json_mode):
-        raise JudgeError("Schema retries require an OpenAI judge with JSON mode enabled.")
+    if schema_retry and backend == "openai" and not args.json_mode:
+        raise JudgeError("An OpenAI-compatible judge needs JSON mode enabled for schema retries.")
     metadata = {
         "judge_model": args.model,
         "judge_base_url": args.base_url or "openai-default",
@@ -374,8 +374,11 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         schema = None
         for attempt in range(1, MAX_JUDGMENT_ATTEMPTS + 1):
             if backend == "ollama":
-                raw = ollama_judge.chat(args.base_url, args.model, messages, key=args.api_key,
-                                        context=args.ollama_context, max_tokens=args.max_tokens)
+                raw = ollama_judge.chat(
+                    args.base_url, args.model, messages, key=args.api_key,
+                    context=args.ollama_context, max_tokens=args.max_tokens,
+                    json_schema=schema["schema"] if schema is not None else None,
+                )
             else:
                 raw = call_judge(
                     client=client,
@@ -492,7 +495,7 @@ def parse_args() -> argparse.Namespace:
         help="Request constrained JSON output when supported by the endpoint",
     )
     parser.add_argument("--schema-retry", action="store_true",
-                        help="Constrain invalid OpenAI JSON judgments to the rubric's score schema on retry")
+                        help="Require the rubric's score schema when retrying an invalid judgment")
     parser.add_argument(
         "--disable-thinking",
         action="store_true",

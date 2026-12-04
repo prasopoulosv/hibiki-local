@@ -54,14 +54,17 @@ def model_details(url, model, key=None):
     raise OllamaError(f"Ollama did not list {model}. Pull that model and check the server with ollama list.")
 
 
-def chat(url, model, messages, *, key=None, context=CONTEXT, max_tokens=8000):
-    response = _call(url, "/api/chat", key, {
+def chat(url, model, messages, *, key=None, context=CONTEXT, max_tokens=8000, json_schema=None):
+    payload = {
         "model": model,
         "messages": messages,
         "stream": False,
         "think": False,
         "options": {"temperature": 0, "top_p": 1, "num_ctx": context, "num_predict": max_tokens},
-    })
+    }
+    if json_schema is not None:
+        payload["format"] = json_schema
+    response = _call(url, "/api/chat", key, payload)
     message = response.get("message", {})
     text = (message.get("content") or "").strip()
     if (response.get("model") != model or response.get("done") is not True
