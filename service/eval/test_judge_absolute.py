@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from eval import judge_absolute
@@ -20,8 +21,9 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
         }
         scores = dict.fromkeys(judge_absolute.METRICS_ABS, 4)
         scores["refusal_behavior"] = None
+        scores["notes"] = "Test judgment"
         valid_a = json.dumps({"item_id": "direct-02::A", "scores": scores})
-        valid_b = json.dumps({"item_id": "direct-02::B", "scores": scores})
+        valid_b = json.dumps({"item_id": "direct-02::B", "reasoning": "Test reasoning", "scores": scores})
         invalid_b = json.dumps({"item_id": "direct-02::B", "scores": {"refusal_behavior": 4}})
 
         with tempfile.TemporaryDirectory() as folder:
@@ -44,13 +46,43 @@ class AbsoluteJudgeRetryTests(unittest.TestCase):
                 saved = judge_absolute.load_checkpoint(checkpoint)
                 self.assertEqual([(row["label"], row["raw"]) for row in saved], [("A", valid_a)])
 
-            with patch.object(judge_absolute.openai, "OpenAI"), patch.object(
-                judge_absolute, "call_judge", side_effect=[invalid_b, valid_b]
-            ) as judge:
+            # Resume a checkpoint from before the per-answer format was recorded.
+            saved[0].pop("response_format")
+            checkpoint.write_text(json.dumps(saved[0]) + "\n", encoding="utf-8")
+            args.schema_retry = True
+            with patch.object(judge_absolute.openai, "OpenAI") as client:
+                judge = client.return_value.chat.completions.create
+                judge.side_effect = [
+                    SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=raw))])
+                    for raw in (invalid_b, valid_b)
+                ]
                 result_path, _ = judge_absolute.run(args)
                 self.assertEqual(judge.call_count, 2)
-                self.assertEqual(judge.call_args_list, [judge.call_args] * 2)
+                initial, retried = (call.kwargs.copy() for call in judge.call_args_list)
+                self.assertEqual(initial.pop("response_format"), {"type": "json_object"})
+                response_format = retried.pop("response_format")
+                self.assertEqual(response_format["type"], "json_schema")
+                self.assertEqual(response_format["json_schema"],
+                                 judge_absolute.absolute_judgment_schema("direct-02::B", "full"))
+                self.assertEqual(initial, retried)
+                self.assertEqual(initial["model"], "gpt-5.6-luna")
 
             judged = json.loads(result_path.read_text(encoding="utf-8"))["items"][0]
             self.assertEqual(judged["raw_by_label"], {"A": valid_a, "B": valid_b})
+            self.assertEqual(judged["response_format_by_label"], {"A": "json_object", "B": "json_schema"})
             self.assertFalse(checkpoint.exists())
+
+    def test_strict_schema_requires_scores_according_to_coverage(self):
+        for coverage in ("full", "partial", "zero"):
+            with self.subTest(coverage=coverage):
+                response = judge_absolute.absolute_judgment_schema("question::A", coverage)
+                self.assertTrue(response["strict"])
+                scores = response["schema"]["properties"]["scores"]
+                self.assertFalse(scores["additionalProperties"])
+                self.assertEqual(set(scores["required"]), set(judge_absolute.METRICS_ABS) | {"notes"})
+                for metric in judge_absolute.METRICS_ABS:
+                    definition = scores["properties"][metric]
+                    if (coverage == "zero") == (metric == "refusal_behavior"):
+                        self.assertEqual(definition, {"type": "integer", "enum": [1, 2, 3, 4, 5]})
+                    else:
+                        self.assertEqual(definition, {"type": "null"})

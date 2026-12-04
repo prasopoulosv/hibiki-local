@@ -196,6 +196,32 @@ def normalize_scores_for_coverage(
     return normalized
 
 
+def absolute_judgment_schema(item_id: str, coverage: str) -> dict[str, Any]:
+    """Require exactly the scores applicable under the existing rubric."""
+    refusal_metric = {"refusal_behavior"}
+    scored_metrics = refusal_metric if coverage == "zero" else set(METRICS_ABS) - refusal_metric
+    scores = {}
+    for metric in METRICS_ABS:
+        scores[metric] = ({"type": "integer", "enum": [1, 2, 3, 4, 5]}
+                          if metric in scored_metrics else {"type": "null"})
+    scores["notes"] = {"type": "string"}
+    return {
+        "name": "hibiki_absolute_judgment",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "properties": {
+                "item_id": {"type": "string", "enum": [item_id]},
+                "reasoning": {"type": "string"},
+                "scores": {"type": "object", "properties": scores,
+                           "required": list(scores), "additionalProperties": False},
+            },
+            "required": ["item_id", "reasoning", "scores"],
+            "additionalProperties": False,
+        },
+    }
+
+
 def checkpoint_path(input_path: Path, out_dir: Path) -> Path:
     """Distinct suffix so it never collides with the A/B *.judged.partial.jsonl."""
     return out_dir / f"{input_path.stem}.absjudged.partial.jsonl"
@@ -271,6 +297,9 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
 
     reasoning = getattr(args, "reasoning_model", False)
     backend = getattr(args, "judge_backend", "openai")
+    schema_retry = getattr(args, "schema_retry", False)
+    if schema_retry and (backend != "openai" or not args.json_mode):
+        raise JudgeError("Schema retries require an OpenAI judge with JSON mode enabled.")
     metadata = {
         "judge_model": args.model,
         "judge_base_url": args.base_url or "openai-default",
@@ -341,6 +370,8 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         item_id = f"{item.get('id')}::{label}"
         print(f"judging: {item_id}")
         messages = build_absolute_messages(item, label, judge_prompt, rubric, args.evidence_limit)
+        coverage = item.get("retrieval_coverage", "")
+        schema = None
         for attempt in range(1, MAX_JUDGMENT_ATTEMPTS + 1):
             if backend == "ollama":
                 raw = ollama_judge.chat(args.base_url, args.model, messages, key=args.api_key,
@@ -356,16 +387,19 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
                     reasoning_model=reasoning,
                     json_mode=args.json_mode,
                     disable_thinking=args.disable_thinking,
+                    json_schema=schema,
                 )
             try:
                 parsed = parse_absolute_response(raw, item_id)
-                scores = normalize_scores_for_coverage(
-                    parsed["scores"], item.get("retrieval_coverage", "")
-                )
+                scores = normalize_scores_for_coverage(parsed["scores"], coverage)
             except JudgeError as exc:
                 if attempt == MAX_JUDGMENT_ATTEMPTS:
                     raise JudgeError(f"{item_id} failed validation after {attempt} attempts. {exc}") from exc
-                print(f"Retrying {item_id} after invalid judgment {attempt}/{MAX_JUDGMENT_ATTEMPTS}. {exc}", flush=True)
+                if schema_retry and schema is None:
+                    schema = absolute_judgment_schema(item_id, coverage)
+                output_constraint = " with a strict JSON schema" if schema is not None else ""
+                print(f"Retrying {item_id}{output_constraint} after invalid judgment "
+                      f"{attempt}/{MAX_JUDGMENT_ATTEMPTS}. {exc}", flush=True)
             else:
                 break
         record = {
@@ -374,6 +408,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
             "variant": item.get("blind_mapping", {}).get(label),
             "scores": scores,
             "raw": raw,
+            "response_format": "json_schema" if schema is not None else metadata["response_format"],
             "judge_metadata": metadata,
         }
         records.append(record)
@@ -393,6 +428,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         blind = item.get("blind_mapping", {})
         scores_by_variant: dict[str, Any] = {}
         raw_by_label: dict[str, str] = {}
+        response_format_by_label: dict[str, str] = {}
         for label in ("A", "B"):
             rec = labels.get(label)
             if not rec:
@@ -402,6 +438,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
                 raise ValueError(f"Missing variant for {rid} answer {label}")
             scores_by_variant[variant] = rec["scores"]
             raw_by_label[label] = rec["raw"]
+            response_format_by_label[label] = rec.get("response_format", metadata["response_format"])
         items.append({
             "id": rid,
             "category": item.get("category"),
@@ -411,6 +448,7 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
             "blind_mapping": blind,
             "scores_by_variant": scores_by_variant,
             "raw_by_label": raw_by_label,
+            "response_format_by_label": response_format_by_label,
             "judge_metadata": metadata,
         })
 
@@ -453,6 +491,8 @@ def parse_args() -> argparse.Namespace:
         default=True,
         help="Request constrained JSON output when supported by the endpoint",
     )
+    parser.add_argument("--schema-retry", action="store_true",
+                        help="Constrain invalid OpenAI JSON judgments to the rubric's score schema on retry")
     parser.add_argument(
         "--disable-thinking",
         action="store_true",

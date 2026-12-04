@@ -343,7 +343,7 @@ def grade(args, folder, data, env, qwen_url, local_key):
                                 "http_proxy", "https_proxy", "all_proxy"}}
     local_env["QWEN_API_KEY"] = local_key
     absolute = run_stage(args.python, env, folder / "luna-absolute", "eval.judge_absolute",
-                         [data, *luna], "judged_absolute_*.json")
+                         [data, *luna, "--schema-retry"], "judged_absolute_*.json")
     verify_judge_output(absolute, data, LUNA, OPENAI)
     qwen = run_stage(args.python, local_env, folder / "qwen-absolute", "eval.judge_absolute",
                      [data, *local], "judged_absolute_*.json")

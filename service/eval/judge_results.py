@@ -237,9 +237,12 @@ def call_judge(
     reasoning_model: bool = False,
     json_mode: bool = True,
     disable_thinking: bool = False,
+    json_schema: dict[str, Any] | None = None,
 ) -> str:
     optional: dict[str, Any] = {}
-    if json_mode:
+    if json_schema is not None:
+        optional["response_format"] = {"type": "json_schema", "json_schema": json_schema}
+    elif json_mode:
         optional["response_format"] = {"type": "json_object"}
     if disable_thinking:
         optional["extra_body"] = {
