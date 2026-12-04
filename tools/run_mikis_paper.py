@@ -178,8 +178,12 @@ def load_inputs(bundle: Path, retriever: str):
     active = baseline.replace("<BEHAVIORAL_GUIDELINES>", block + "<BEHAVIORAL_GUIDELINES>")
     archive_path = SERVICE / "data/mikis_theodorakis/build/chunks.json"
     documents = archive_path.read_bytes()
-    if digest(documents) != benchmark["archive_sha256"]:
-        raise RunError("The Mikis archive differs from the frozen benchmark. Use its matching Hibiki checkout.")
+    archive_sha256 = benchmark["archive_sha256"]
+    if digest(documents) != archive_sha256:
+        # Git can convert the frozen LF line endings to CRLF on Windows.
+        documents = documents.replace(b"\r\n", b"\n")
+        if digest(documents) != archive_sha256:
+            raise RunError("The Mikis archive differs from the frozen benchmark. Use its matching Hibiki checkout.")
     docs = {row["id"]: row for row in json.loads(documents)}
     ranking_rows = earlier["arms"][retriever]["rows"]
     rankings = {row["id"]: row["ranked_ids"] for row in ranking_rows}
@@ -187,7 +191,7 @@ def load_inputs(bundle: Path, retriever: str):
             or any(len(ids) > 30 or len(ids) != len(set(ids)) or not set(ids) <= docs.keys() for ids in rankings.values())):
         raise RunError("The selected retriever needs a verified top-30 candidate list for every question.")
     manifest = {"bundle_sha256": digest(bundle.read_bytes()), "benchmark_sha256": expected,
-                "retriever": retriever, "model": LUNA, "archive_sha256": digest(documents),
+                "retriever": retriever, "model": LUNA, "archive_sha256": archive_sha256,
                 "style_block_sha256": digest(block.encode()), "voice_reference_sha256": digest(encode(voice)),
                 "input_cap": LIMIT, "output_cap": LIMIT, "sampling": "provider defaults",
                 "notes": "Frozen Greek prompt initialization and benchmark. OpenAI Responses API token accounting."}
