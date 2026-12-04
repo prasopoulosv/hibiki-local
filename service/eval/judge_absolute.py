@@ -63,6 +63,7 @@ except ImportError:
 EVAL_DIR = Path(__file__).resolve().parent
 DEFAULT_PROMPT_PATH = EVAL_DIR / "judge_prompt_absolute.md"
 DEFAULT_RUBRIC_PATH = EVAL_DIR / "judge_rubric_absolute.md"
+MAX_JUDGMENT_ATTEMPTS = 3
 
 METRICS_ABS = [
     "factual_accuracy",
@@ -146,6 +147,9 @@ def parse_absolute_response(raw_content: str, expected_item_id: str) -> dict[str
             f"Judge returned invalid JSON for {expected_item_id}: {exc}"
         ) from exc
 
+    if not isinstance(parsed, dict):
+        raise JudgeError(f"Judge response for {expected_item_id} must be a JSON object")
+
     if parsed.get("item_id") != expected_item_id:
         raise JudgeError(
             f"Judge item_id mismatch: expected {expected_item_id}, got {parsed.get('item_id')}"
@@ -159,7 +163,7 @@ def parse_absolute_response(raw_content: str, expected_item_id: str) -> dict[str
         value = scores.get(metric)
         if value is None:
             continue
-        if not isinstance(value, int) or value < 1 or value > 5:
+        if type(value) is not int or value < 1 or value > 5:
             raise JudgeError(
                 f"Invalid {metric} score for {expected_item_id}: {value!r}"
             )
@@ -337,25 +341,33 @@ def run(args: argparse.Namespace) -> tuple[Path, Path]:
         item_id = f"{item.get('id')}::{label}"
         print(f"judging: {item_id}")
         messages = build_absolute_messages(item, label, judge_prompt, rubric, args.evidence_limit)
-        if backend == "ollama":
-            raw = ollama_judge.chat(args.base_url, args.model, messages, key=args.api_key,
-                                    context=args.ollama_context, max_tokens=args.max_tokens)
-        else:
-            raw = call_judge(
-                client=client,
-                model=args.model,
-                messages=messages,
-                temperature=args.temperature,
-                top_p=args.top_p,
-                max_tokens=args.max_tokens,
-                reasoning_model=reasoning,
-                json_mode=args.json_mode,
-                disable_thinking=args.disable_thinking,
-            )
-        parsed = parse_absolute_response(raw, item_id)
-        scores = normalize_scores_for_coverage(
-            parsed["scores"], item.get("retrieval_coverage", "")
-        )
+        for attempt in range(1, MAX_JUDGMENT_ATTEMPTS + 1):
+            if backend == "ollama":
+                raw = ollama_judge.chat(args.base_url, args.model, messages, key=args.api_key,
+                                        context=args.ollama_context, max_tokens=args.max_tokens)
+            else:
+                raw = call_judge(
+                    client=client,
+                    model=args.model,
+                    messages=messages,
+                    temperature=args.temperature,
+                    top_p=args.top_p,
+                    max_tokens=args.max_tokens,
+                    reasoning_model=reasoning,
+                    json_mode=args.json_mode,
+                    disable_thinking=args.disable_thinking,
+                )
+            try:
+                parsed = parse_absolute_response(raw, item_id)
+                scores = normalize_scores_for_coverage(
+                    parsed["scores"], item.get("retrieval_coverage", "")
+                )
+            except JudgeError as exc:
+                if attempt == MAX_JUDGMENT_ATTEMPTS:
+                    raise JudgeError(f"{item_id} failed validation after {attempt} attempts. {exc}") from exc
+                print(f"Retrying {item_id} after invalid judgment {attempt}/{MAX_JUDGMENT_ATTEMPTS}. {exc}", flush=True)
+            else:
+                break
         record = {
             "id": item.get("id"),
             "label": label,
