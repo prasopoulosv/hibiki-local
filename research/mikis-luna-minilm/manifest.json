@@ -1,0 +1,14 @@
+{
+  "bundle_sha256": "d6e2c0bea25a86f31ad5d8418807341bf2a33272031d92641a681e577bb65170",
+  "benchmark_sha256": "620f556043884c0414be0ab737bd0ecc6faa1b6466ba0e3e11f5d4ea638924c6",
+  "retriever": "dense",
+  "model": "gpt-5.6-luna",
+  "archive_sha256": "15ea1efa7f2d598725da13fdf527e4db1820c838603a463c350aea7b44a18f4c",
+  "style_block_sha256": "4d1fa9b53372e762f51245d8baaf17727a21bf2e1e0c1a04046543328a60f0bc",
+  "voice_reference_sha256": "9eaf246da52a3a402bb75337cec90c057ee0299b1de32ff1d34c84a446e3de6e",
+  "input_cap": 4096,
+  "output_cap": 4096,
+  "sampling": "provider defaults",
+  "notes": "New Luna / MiniLM initialization. Fred always-on controls only. Shared evidence for both conditions.",
+  "findings_sha256": "71351b782f3c8d217d3091cc0b98f1b6d16554368a0a84cd60c81f9a3da19449"
+}

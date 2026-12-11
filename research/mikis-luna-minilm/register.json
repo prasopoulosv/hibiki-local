@@ -1,0 +1,83 @@
+{
+  "stage": "Greek counterparts; exploratory language adaptation",
+  "model": "el_core_news_sm 3.8.0",
+  "release": "https://github.com/explosion/spacy-models/releases/tag/el_core_news_sm-3.8.0",
+  "caution": "Greek news tagger misclassified the explicit pronoun Εγώ in a speech-like smoke test. POS results are exploratory and excluded from unattended prompt instructions.",
+  "window_words": 200,
+  "mikis_windows": 14,
+  "model_windows": 2,
+  "features": [
+    {
+      "feature": "present_verbs",
+      "definition": "VERB or AUX tagged present",
+      "mikis_mean": 111.07142857142857,
+      "model_mean": 87.5,
+      "p": 0.4262406025790172,
+      "rank_biserial": 0.3928571428571428,
+      "q": 0.4871321172331625
+    },
+    {
+      "feature": "first_person_pronouns",
+      "definition": "PRON with grammatical first person",
+      "mikis_mean": 24.642857142857142,
+      "model_mean": 5.0,
+      "p": 0.0654369481634397,
+      "rank_biserial": 0.8571428571428572,
+      "q": 0.10469911706150352
+    },
+    {
+      "feature": "second_person_pronouns",
+      "definition": "PRON with grammatical second person",
+      "mikis_mean": 2.857142857142857,
+      "model_mean": 0,
+      "p": 0.3060560794913767,
+      "rank_biserial": 0.4285714285714286,
+      "q": 0.40807477265516895
+    },
+    {
+      "feature": "common_nouns",
+      "definition": "NOUN",
+      "mikis_mean": 139.64285714285714,
+      "model_mean": 225.0,
+      "p": 0.031318135645777206,
+      "rank_biserial": -1.0,
+      "q": 0.06364287635542258
+    },
+    {
+      "feature": "attributive_adjectives",
+      "definition": "ADJ with amod dependency",
+      "mikis_mean": 42.5,
+      "model_mean": 87.5,
+      "p": 0.029329732152833354,
+      "rank_biserial": -1.0,
+      "q": 0.06364287635542258
+    },
+    {
+      "feature": "adpositions",
+      "definition": "ADP",
+      "mikis_mean": 67.5,
+      "model_mean": 72.5,
+      "p": 0.8729146709938747,
+      "rank_biserial": -0.1071428571428571,
+      "q": 0.8729146709938747
+    },
+    {
+      "feature": "mean_word_length",
+      "definition": "Unicode letters per token",
+      "mikis_mean": 4.63,
+      "model_mean": 5.452500000000001,
+      "p": 0.03182143817771129,
+      "rank_biserial": -1.0,
+      "q": 0.06364287635542258
+    },
+    {
+      "feature": "mattr_100",
+      "definition": "mean type-token ratio in overlapping 100-token windows",
+      "mikis_mean": 0.7153748231966054,
+      "model_mean": 0.7996039603960396,
+      "p": 0.016666666666666666,
+      "rank_biserial": -1.0,
+      "q": 0.06364287635542258
+    }
+  ]
+}

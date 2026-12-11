@@ -1,0 +1,8 @@
+{
+  "results_sha256": "c2e6ae4e58fd00c87870c6421a9fd919349438d5cb0203d4b9769ccb8c67773d",
+  "style_wins": 3,
+  "bare_wins": 5,
+  "ties_on_differing_answers": 1,
+  "identical_answers": 61,
+  "exact_two_sided_binomial_p": 0.7265625
+}

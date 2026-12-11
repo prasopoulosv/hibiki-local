@@ -1,0 +1,9 @@
+{
+  "reference_sha256": "8daf80c9378192e92651f8a3ae9fb42d335d2a2f338eccfa714177ed3f082ade",
+  "kept": 16,
+  "excluded": 184,
+  "tested": 44,
+  "passed": [],
+  "reverse_tested": 214,
+  "reverse_passed": []
+}
